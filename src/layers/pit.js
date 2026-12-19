@@ -83,11 +83,11 @@ function build(Rc){const q=laneOf(Rc);if(!q)return null;const {L,f}=q,c=L.pts.ma
  const near=(x,z)=>{let b=0,bd=1e18;for(let i=0;i<X.length;i++){const d=(X[i]-x)**2+(Z[i]-z)**2;if(d<bd){bd=d;b=i}}return{i:b,d:Math.sqrt(bd)}};
  const boxes=L.boxes.map((p,bi)=>{const x=p[0]*f,z=p[1]*f,i=cl(near(x,z).i,1,X.length-2),tx=X[i+1]-X[i-1],tz=Z[i+1]-Z[i-1],tl=Math.hypot(tx,tz)||1;/* to the centimetre, not the nearest path step */
   return{s:S[i]+((x-X[i])*tx+(z-Z[i])*tz)/tl,by:null,crew:null,side:L.boxSide?L.boxSide[bi]:null,shift:L.boxShift?L.boxShift[bi]:null}});
- return{X,Z,S,len:s,boxes,side:L.side,shift:L.shift*f,entry:L.entry,near,box:14,towards:L.towards,D:L.D||0,knot:!!L.knot,hit:L.hit||0}}
+ return{X,Z,S,len:s,boxes,side:L.side,shift:L.shift*f,entry:L.entry,near,box:14,boxA:18,boxE:16,towards:L.towards,D:L.D||0,knot:!!L.knot,hit:L.hit||0}}
 /* a point on the lane at distance s, pulled sideways into box b around its stop point */
 function at(PL,s,b,out){const S=PL.S;let i=Math.min(S.length-2,Math.max(0,Math.floor(s/PL.len*(S.length-1))));while(i>0&&S[i]>s)i--;while(i<S.length-2&&S[i+1]<s)i++;
  const t=cl((s-S[i])/Math.max(1e-6,S[i+1]-S[i]),0,1);let x=PL.X[i]+(PL.X[i+1]-PL.X[i])*t,z=PL.Z[i]+(PL.Z[i+1]-PL.Z[i])*t;
- if(b){const w=sm((PL.box-Math.abs(s-b.s))/(PL.box-2));/* flat for 2 m either side of the stop, so the parked car is dead straight */const sd=b.side||PL.side,sh=b.shift!=null?b.shift:PL.shift;x+=sd[0]*sh*w;z+=sd[1]*sh*w}
+ if(b){const d=s-b.s,A=PL.boxA||18,E=PL.boxE||16,u=d<0?(A+d)/(A-1.5):(E-d)/(E-1.5),w=u<=0?0:u>=1?1:u*u*u*(u*(u*6-15)+10);/* Dec 19 (Hakan: pulling into the box looked clunky): a long smootherstep S-curve, 18 m in and 16 m out, so the car visibly turns into its box and back out *//* flat for 2 m either side of the stop, so the parked car is dead straight */const sd=b.side||PL.side,sh=b.shift!=null?b.shift:PL.shift;x+=sd[0]*sh*w;z+=sd[1]*sh*w}
  out.x=x;out.z=z;return out}
 const _a={x:0,z:0},_b={x:0,z:0};
 function pose(PL,s,b){at(PL,s,b,_a);at(PL,Math.min(PL.len,s+.6),b,_b);let dx=_b.x-_a.x,dz=_b.z-_a.z;if(dx*dx+dz*dz<1e-6){at(PL,Math.max(0,s-.6),b,_b);dx=_a.x-_b.x;dz=_a.z-_b.z}return{x:_a.x,z:_a.z,yaw:Math.atan2(dx,dz)}}
@@ -190,7 +190,7 @@ function propLib(){if(!PROPS)return null;const L={},find=(k,re)=>(PROPS[k]||[]).
  const ta=find('traffic',/TrafficAssets/);if(ta){ta.updateMatrixWorld(true);for(const G of islands(ta)){G.computeBoundingBox();const g2=G.clone();g2.applyMatrix4(ta.matrixWorld);g2.computeBoundingBox();const z=g2.boundingBox.getSize(V());
   const nm=z.y>.5&&z.y<.7&&z.x<.5&&z.z<.5&&G.index.count/3>300?'cone':z.y>.9&&z.x>.8?'barrel':z.y>.9&&z.x<.5&&z.z<.4&&z.x>.3?'panel':z.y>1&&z.x<.2?'post':null;if(nm&&!L[nm])add(nm,ta,G)}}
  return L}
-function dress(Rc,PL){const q=laneOf(Rc);if(!q||!q.L.tents||PL.dressed)return;PL.dressed=1;const {L,f}=q,T=Rc.T,o=L.o,u=L.u,n=L.side,yawU=Math.atan2(u[0],u[1]),lib=propLib();if(!lib)return;
+function dress(Rc,PL){let q=laneOf(Rc);{/* Dec 19: Road Atlanta's lane is now a measured path; its tent row still comes from the old hand-placed lane */const pk=Rc.T&&Rc.T.d&&Rc.T.d.cartoon,LL=pk&&LANES[pk.replaces];if(q&&!q.L.tents&&LL&&LL.tents)q={L:LL,f:pk.sf||1}}if(!q||!q.L.tents||PL.dressed)return;PL.dressed=1;const {L,f}=q,T=Rc.T,o=L.o,u=L.u,n=L.side,yawU=Math.atan2(u[0],u[1]),lib=propLib();if(!lib)return;
  const inst={};/* one instanced mesh per model */
  const used=[];/* footprints already taken: [t, a0, a1, d0, d1] in tent space, tent t's row coordinate */
  const hit=(t,a,d,ra,rd)=>used.some(r=>Math.abs(r[0]-t)<.001&&a-ra<r[2]&&a+ra>r[1]&&d-rd<r[4]&&d+rd>r[3]);
@@ -315,14 +315,14 @@ const pitOK=Rc=>!!(Rc&&Rc.T&&Rc.cars&&Rc.state==='race'&&Rc.cars.filter(c=>c.hum
 function lane(Rc){if(Rc._pl===undefined){Rc._pl=build(Rc);if(Rc._pl){const PL=Rc._pl;PL.boxes.forEach((b,i)=>b.n=i);loadProps().then(()=>{if(typeof RACE!=='undefined'&&RACE===Rc)try{dress(Rc,PL)}catch(e){console.warn('pit dress',e)}})
    /* every box has its crew standing by from the start, each in its own colour */
    loadCrew().then(()=>{if(typeof RACE!=='undefined'&&RACE===Rc)for(const b of PL.boxes)try{mkCrew(Rc,PL,b)}catch(e){console.warn('pit crew',e)}})}}return Rc._pl}
-function enter(Rc,c,PL,i){const b=PL.boxes.find(q=>!q.by&&q.s>PL.S[i]+PL.box+4)||PL.boxes.find(q=>!q.by);if(!b)return;b.by=c;const h=Rc.T.surf(c.x,c.z,c.y).h;
+function enter(Rc,c,PL,i){const b=PL.boxes.find(q=>!q.by&&q.s>PL.S[i]+(PL.boxA||18)+4)||PL.boxes.find(q=>!q.by);if(!b)return;b.by=c;const h=Rc.T.surf(c.x,c.z,c.y).h;
  b.svc=null;c.camX=0;c._pit={ph:'in',svc:null,sel:-1,s:PL.S[i],b,v:Math.max(MPH15,c.sp||0),ox:c.x-PL.X[i],oz:c.z-PL.Z[i],oy:c.yaw,rh:cl(c.y-h,.25,1.3),lift:0,t:0,T:0,q:null,qi:0,stg:0,pen:0,wait:0};
  const p=pose(PL,c._pit.s,b);c._pit.oy=wr(c.yaw-p.yaw);mkCrew(Rc,PL,b);try{P.sfx&&P.sfx('click')}catch(e){}}
 function leave(Rc,c){const st=c._pit;if(!st)return;fadeEl(c,0);if(st.b.by===c)st.b.by=null;c._pit=null;c._pitOut=Rc.t;qHide(c);hudPit(c,false)}
 function rail(Rc,c,dt){const st=c._pit,PL=Rc._pl,T=Rc.T,b=st.b;st.t+=dt;if(st.ph==='qte'||st.ph==='back')st.T+=dt;
  /* speed: hard on the brakes down to the lane limit, 15 mph for the last metres, to a stop on the box, away again at the limit */
- let vt=LANE_V;const left=b.s-st.s;if(st.ph==='in')vt=left>9?Math.min(LANE_V,Math.sqrt(MPH15*MPH15+2*5*(left-9))):Math.min(MPH15,Math.sqrt(Math.max(0,2*2.6*left))+.03);else if(st.ph!=='go')vt=0;
- st.v+=cl(vt-st.v,-(st.v>LANE_V+.5?17:8)*dt,5.2*dt);if(st.ph==='in'&&left<.04){st.v=0;st.s=b.s}st.s=Math.min(PL.len,st.s+st.v*dt);
+ let vt=LANE_V;const left=b.s-st.s;/* one steady braking curve into the box (about 3 m/s2), instead of a hard stop to 15 mph and a crawl */if(st.ph==='in')vt=Math.min(LANE_V,Math.sqrt(Math.max(0,2*3*left))+.03);else if(st.ph!=='go')vt=0;
+ st.v+=cl(vt-st.v,-(st.v>LANE_V+.5?17:st.ph==='in'?6:8)*dt,(st.ph==='go'?3.2:5.2)*dt);if(st.ph==='in'&&left<.04){st.v=0;st.s=b.s}st.s=Math.min(PL.len,st.s+st.v*dt);
  const k=Math.exp(-dt*3.2);st.ox*=k;st.oz*=k;st.oy*=k;const p=pose(PL,st.s,b);
  c.x=p.x+st.ox;c.z=p.z+st.oz;c.yaw=p.yaw+st.oy;
  /* the body follows the ground under it: height from the middle, nose and roll from the slope fore-aft and across (it used to level out and float its nose on the hill) */
