@@ -27,7 +27,7 @@ P.trackPacks={};
    (road, heights, scenery, walls, start boxes) and the file then counts as carScale 1: cars drawn at their real size, no dial factor, no time
    scale, no extra top speed or pickup, so the handling is the Quick Play one. PTO.mapScale=false switches it off. */
 const MEDSC={ra:73.7,imola:71.4,laguna:68.0,suzuka:93.4,hungaroring:79.5,bathurst:100.9,spa:109.8,nurburg:76.6,oval:70,monza:100,interlagos:85,silverstone:95,florence:90};
-function mapScalePack(pack){if(pack._sc||!(pack.stage||pack.carScale>1)||(window.PTO&&window.PTO.mapScale===false))return;const k=pack.carScale||1;if(!(k>1))return;const f=(1/k)*(pack.stage?1.12:.94)*(({oval:2.1,silverstone:1.3})[pack.replaces]||1);/* Nov 16 (Hakan: some maps are not to scale): the Oval was a 0.8 km lap and Silverstone about a third of the real one, the rest sit near half *//* Nov 12 (Hakan): rally stages a little bigger, circuits a little smaller than car scale */
+function mapScalePack(pack){if(pack._sc||!(pack.stage||pack.carScale>1)||(window.PTO&&window.PTO.mapScale===false))return;const k=pack.carScale||1;if(!(k>1))return;const f=(1/k)*(pack.stage?1.12:.94)*(({oval:1.5,silverstone:1.3})[pack.replaces]||1);/* Nov 16 (Hakan: some maps are not to scale): the Oval was a 0.8 km lap and Silverstone about a third of the real one, the rest sit near half *//* Nov 12 (Hakan): rally stages a little bigger, circuits a little smaller than car scale */
  pack.pts=pack.pts.map(q=>[q[0]*f,q[1]*f,q[2]*f,q[3]*f]);pack.S=(pack.S||1)*f;const G=pack.grid;G.x0*=f;G.z0*=f;G.cell*=f;G.hs=f;
  pack.over=(pack.over||[]).map(a=>[a[0]*f,a[1]*f]);pack.slots=(pack.slots||[]).map(q=>[q[0]*f,q[1]*f,q[2]*f]);pack.sf=f;
  for(const m of pack.meshes){m.q*=f;m.o=m.o.map(v=>v*f)}
@@ -40,6 +40,7 @@ P.addTrackPack=pack=>{if(pack.stage){/* a rally stage file (rallymaps.js loads a
  {const nr=(window.PT8_PACKREV||{})[pack.replaces]||0;if((pack.rev||0)<nr){const e=new Error('This '+pack.name+' file is an older version: add the new '+({ra:'road-atlanta',suzuka:'suzuka',laguna:'laguna-seca',hungaroring:'hungaroring',bathurst:'bathurst',spa:'spa',nurburg:'nurburgring'}[pack.replaces]||pack.replaces)+'.ptrack');e.older=true;throw e}}
  if(d.cartoon&&(d.cartoon.rev||0)>(pack.rev||0)){const e=new Error('This is an older version of '+pack.name+' than the one already in the game');e.older=true;throw e}
  if(!d._orig)d._orig={pts:d.pts,bank:d.bank,medal:P.MEDAL_REF[i]};
+ {const fx=(window.PT8_TRACKFIX||{})[pack.replaces];if(fx&&!pack._fx&&!pack._sc){const a=new Float32Array(dec(fx).buffer),q=[];for(let i=0;i<a.length;i+=4)q.push([a[i],a[i+1],a[i+2],a[i+3]]);pack.pts=q;pack._fx=1;pack._gi=null}const sx=(window.PT8_SLOTFIX||{})[pack.replaces];if(sx&&!pack._sx&&!pack._sc){pack.slots=sx.map(v=>v.slice());pack._sx=1;pack._gi=null}}
  mapScalePack(pack);d.pts=pack.pts;d.bank=0;d.cartoon=pack;if(pack.medal)P.MEDAL_REF[i]=pack.medal*(MEDK[pack.replaces]||1);/* Nov 12: on the shrunk maps the gold time is the CPU's measured lap (skill 1, same car, 1 lap from the grid) */if(pack.mapScaled&&MEDSC[pack.replaces])P.MEDAL_REF[i]=MEDSC[pack.replaces]*.94;P.trackPacks[pack.id]=pack;
  if(P.ui&&P.ui.trClear)P.ui.trClear(i);return i};
 /* physics: road and ground heights come from the model's surfaces, so the car sits exactly on what is drawn */
@@ -328,21 +329,36 @@ P.simGrip=gripAt;/* Nov 8: the Sim handling layer (sim.js) uses the same tyre bu
 /* grid: each car stands in one of the boxes painted on the model's start straight (front row first) */
 /* Nov 16 (Hakan: the grids are misaligned): the painted boxes are used while they sit on the road. Packs with fewer boxes than cars carry the pattern on
    backwards (same columns, the same row gap), and a pack whose boxes lie off the road (the Florence pit side) falls back to the plain two-wide grid. */
-function gridInfo(T,pk){if(pk._gi&&pk._giT===T.N)return pk._gi;const N=T.N,sl=pk.slots||[];let bad=0,al=[];
- for(const q of sl){let bi=0,bd=1e18;for(let i=0;i<N;i++){const d=(T.x[i]-q[0])**2+(T.z[i]-q[1])**2;if(d<bd){bd=d;bi=i}}const lat=(q[0]-T.x[bi])*Math.cos(T.psi[bi])-(q[1]-T.z[bi])*Math.sin(T.psi[bi]);if(Math.abs(lat)>T.hw[bi]+.5)bad++;al.push(bi>N/2?bi-N:bi)}
- const m=sl.length,rows=Math.max(1,(m-1)/2),gap=m>2?Math.max(8/T.sp,Math.abs(al[0]-al[m-1])/rows):12/T.sp;
- pk._giT=T.N;return pk._gi={ok:m>0&&bad<=m*.2,m,gap}}
-P.gridHook=(T,c,slot)=>{const pk=T.d&&T.d.cartoon;if(!pk||!pk.slots)return false;const gi=gridInfo(T,pk);if(!gi.ok)return false;let s=pk.slots[slot],back=0;if(!s&&gi.m>1){const k=slot-gi.m,base=gi.m-2+(k&1);s=pk.slots[base];back=(k>>1)+1}if(!s)return false;const N=T.N;let bi=0,bd=1e18;
- for(let i=0;i<N;i++){const d=(T.x[i]-s[0])**2+(T.z[i]-s[1])**2;if(d<bd){bd=d;bi=i}}
- /* the slot is the painted line across the front of the box: the car stands with its nose just behind it */
- const bk=2.45*K(),sx=s[0]-Math.sin(T.psi[bi])*bk,sz=s[1]-Math.cos(T.psi[bi])*bk;s=[sx,sz];
- bd=1e18;for(let i=0;i<N;i++){const d=(T.x[i]-s[0])**2+(T.z[i]-s[1])**2;if(d<bd){bd=d;bi=i}}
- c.lane0=(s[0]-T.x[bi])*Math.cos(T.psi[bi])-(s[1]-T.z[bi])*Math.sin(T.psi[bi]);
- if(back){const j=(((bi-Math.round(back*gi.gap))%N)+N)%N,co=Math.cos(T.psi[j]),sn=Math.sin(T.psi[j]);s=[T.x[j]+co*c.lane0,T.z[j]-sn*c.lane0];bi=j}
- c.x=s[0];c.z=s[1];
+/* Dec 18 (Hakan: cars on the wrong side or off centre on the newer maps): the painted boxes are fitted to a clean two-column pattern (each column's offset
+   from the centreline, its front box, one row gap for the whole grid), and every car is placed from that pattern: always square to the road, nose
+   forward, in its column, never two cars in one box. A pack whose boxes do not make two sensible columns uses the plain two-wide grid. */
+function gridInfo(T,pk){if(pk._gi&&pk._giT===T.N)return pk._gi;const N=T.N,sl=pk.slots||[],sp=T.sp,L=N*sp;const pts=[];
+ for(const q of sl){let bi=0,bd=1e18;for(let i=0;i<N;i++){const d=(T.x[i]-q[0])**2+(T.z[i]-q[1])**2;if(d<bd){bd=d;bi=i}}
+  const ps=T.psi[bi],tx=Math.sin(ps),tz=Math.cos(ps),dx=q[0]-T.x[bi],dz=q[1]-T.z[bi];let a=bi*sp+dx*tx+dz*tz;if(a>L/2)a-=L;
+  pts.push({a,l:dx*Math.cos(ps)-dz*Math.sin(ps),hw:T.hw[bi]})}
+ /* only the 16 boxes nearest the line: stray painted marks further back (Florence) used to break the two-column split */
+ pts.sort((x,y)=>y.a-x.a);pts.length=Math.min(pts.length,16);
+ let gi={ok:false};
+ if(pts.length>=4){const ls=pts.map(p=>p.l).sort((x,y)=>x-y);let g=0,gk=0;for(let i=1;i<ls.length;i++)if(ls[i]-ls[i-1]>g){g=ls[i]-ls[i-1];gk=i}const cut=(ls[gk-1]+ls[gk])/2;
+  const med=v=>{const w=v.slice().sort((x,y)=>x-y);return w.length?w[w.length>>1]:0};
+  const mk=c=>{c=c.sort((x,y)=>y.a-x.a).slice(0,8);const d=[];for(let i=1;i<c.length;i++)d.push(c[i-1].a-c[i].a);return{n:c.length,a:c.length?c[0].a:0,l:med(c.map(p=>p.l)),d:med(d),hw:c.length?c[0].hw:0,s:c.map(p=>({a:p.a,l:p.l}))}};
+  let A=mk(pts.filter(p=>p.l>cut)),B=mk(pts.filter(p=>p.l<=cut));
+  /* Dec 19: where the painted grid runs into a bend the race line drifts across it, so no clean lateral gap: take the boxes in turn (they alternate sides) */
+  if(!(g>2.5&&A.n>=3&&B.n>=3)){const o=pts.slice().sort((x,y)=>y.a-x.a),P0=mk(o.filter((p,i)=>!(i&1))),P1=mk(o.filter((p,i)=>i&1));if(Math.abs(P0.l-P1.l)>2.5){A=P0.l>P1.l?P0:P1;B=A===P0?P1:P0;g=Math.abs(P0.l-P1.l)}}
+  const gap=med([A.d,B.d].filter(x=>x>0));
+  const ok=A.n>=3&&B.n>=3&&g>2.5&&gap>4.5&&gap<26&&Math.abs(A.l)<A.hw+.5&&Math.abs(B.l)<B.hw+.5&&A.a<6&&B.a<6&&A.a>-40&&B.a>-40;
+  if(ok){const pole=A.a>=B.a?A:B,two=pole===A?B:A;/* side-by-side rows keep their stagger; a staggered pattern keeps its half-row offset */gi={ok:true,cols:[pole,two],gap}}}
+ pk._giT=T.N;return pk._gi=gi}
+P.gridInfo=gridInfo;
+P.gridHook=(T,c,slot)=>{const pk=T.d&&T.d.cartoon;if(!pk)return false;const gi=gridInfo(T,pk);if(!gi.ok)return false;const N=T.N,sp=T.sp;
+ const C=gi.cols[slot&1],r=slot>>1;/* the slot is the painted line across the front of the box: the car stands with its nose just behind it */
+ /* each car sits in its own painted box (so a grid that runs into a bend is followed box by box); past the last box the spacing carries on */
+ const sl=C.s&&C.s[r],lb=C.s&&C.s[C.s.length-1],a=(sl?sl.a:lb?lb.a-(r-C.s.length+1)*gi.gap:C.a-r*gi.gap)-2.45*K(),lat=sl?sl.l:C.l;let f=a/sp;f=((f%N)+N)%N;const i=Math.floor(f)%N,j=(i+1)%N,t=f-Math.floor(f);
+ const x=T.x[i]+(T.x[j]-T.x[i])*t,z=T.z[i]+(T.z[j]-T.z[i])*t,ps=T.psi[i]+Math.atan2(Math.sin(T.psi[j]-T.psi[i]),Math.cos(T.psi[j]-T.psi[i]))*t;
+ c.lane0=lat;c.x=x+Math.cos(ps)*lat;c.z=z-Math.sin(ps)*lat;let bi=t<.5?i:j;
  /* Nov 12 (Hakan: the cars still do not start 100 m ahead of the line): on a rally stage the painted boxes are moved 100 m up the road, keeping each car's lane */
- if(T.stage&&RACE&&RACE.cfg&&RACE.cfg.rally){const j=Math.min(N-2,(bi>N/2?bi-N:bi)+Math.round(100/(T.sp||3))),jj=((j%N)+N)%N,co=Math.cos(T.psi[jj]),sn=Math.sin(T.psi[jj]);c.x=T.x[jj]+co*c.lane0;c.z=T.z[jj]-sn*c.lane0;bi=jj}
- c.y=T.surf(c.x,c.z,T.y[bi]+2).h+1.1;c.yaw=T.psi[bi];c.idx=bi;c.unw=bi>N/2?bi-N:bi;c.unw0=c.unw;c.cy=c.yaw;c.camY=c.y;return true};
+ if(T.stage&&RACE&&RACE.cfg&&RACE.cfg.rally){const jj=(((bi>N/2?bi-N:bi)+Math.round(100/(T.sp||3)))%N+N)%N,co=Math.cos(T.psi[jj]),sn=Math.sin(T.psi[jj]);c.x=T.x[jj]+co*c.lane0;c.z=T.z[jj]-sn*c.lane0;bi=jj}
+ c.y=T.surf(c.x,c.z,T.y[bi]+2).h+1.1;c.yaw=T.stage&&RACE&&RACE.cfg&&RACE.cfg.rally?T.psi[bi]:ps;c.idx=bi;c.unw=bi>N/2?bi-N:bi;c.unw0=c.unw;c.cy=c.yaw;c.camY=c.y;return true};
 /* car-to-car contact (every track): boxes the size of the drawn car (grown with carScale here), not a circle, so cars side by side no
    longer touch at a car's width apart; a softer bounce so two cars don't ping-pong off each other, and one knock gives one set of sparks
    (a pair can't spark/shake again for 0.6 s while they are still rubbing) */

@@ -45,7 +45,33 @@ function autoLane(Rc){const T=Rc.T,pk=T.d&&T.d.cartoon,g=pk&&pk._g;if(!g||!T.psi
    const c0=ctr(0),side=[sg*Math.cos(c0[2]),-sg*Math.sin(c0[2])],bt=[-32,-16,0,16,32],at0=t=>{const c=ctr(t);return[c[0]+sg*Math.cos(c[2])*D,c[1]-sg*Math.sin(c[2])*D]};
    return{pts,boxes:bt.map(at0),boxT:bt,tents:null,side,shift:S,entry:[10,70],auto:1,sg,D,S,towards:(c,T2)=>{const sp=Math.hypot(c.vx,c.vz)||1,ps=T2.psi[((c.idx|0)%N+N)%N];return(c.vx*sg*Math.cos(ps)-c.vz*sg*Math.sin(ps))/sp>.03}}}}
  return null}
-const laneOf=Rc=>{const d=Rc&&Rc.T&&Rc.T.d,pk=d&&d.cartoon;if(!pk)return null;if(LANES[pk.replaces])return{L:LANES[pk.replaces],f:pk.sf||1};
+/* Dec 18 (Hakan: the pit lanes do not follow the real pit road, the entry hitbox is terrible): every circuit's pit road measured off a top-down render
+   of its model. A lane is the circuit's own centreline plus a sideways offset that changes along the way (knots: distance from the start line, offset,
+   both in model units; negative is left of the direction of travel), so it bends with the real road. Boxes sit at a distance along it and are pulled
+   sideways into the working lane in front of the garages. The entry only triggers on the pit road itself: from where the lane leaves the edge of the
+   circuit, within a few metres of the lane, heading along it. */
+function knotLane(Rc,K0){const T=Rc.T,pk=T.d.cartoon,f=pk.sf||1,N=T.N,ds=T.sp;if(!(ds>0))return null;
+ /* Dec 19: a lane traced point by point from close-up renders (file units), for pit roads that leave the track through a chicane (Spa) */
+ if(K0.path){const P=K0.path.map(q=>[q[0]*f,q[1]*f]),D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const Lp=D[D.length-1];
+  const at=d=>{let i=1;while(i<P.length-1&&D[i]<d)i++;const t=Math.max(0,Math.min(1,(d-D[i-1])/Math.max(1e-6,D[i]-D[i-1])));return[P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t]};
+  /* corner-cut the polyline a little (two passes of a 3-point average) so the rail does not snap at the traced corners */
+  let pts=[];for(let d=0;d<=Lp+.01;d+=3)pts.push(at(d));for(let k=0;k<2;k++)pts=pts.map((p,i)=>i===0||i===pts.length-1?p:[(pts[i-1][0]+2*p[0]+pts[i+1][0])/4,(pts[i-1][1]+2*p[1]+pts[i+1][1])/4]);
+  const bx=(K0.boxes||[]).map(q=>{const d=q[0]*f,p=at(d),p2=at(d+2),p1=at(d-2),a=Math.atan2(p2[0]-p1[0],p2[1]-p1[1]),sg=Math.sign(q[1])||1;return{p,side:[Math.cos(a)*sg,-Math.sin(a)*sg],shift:Math.abs(q[1])*f}});
+  const mid=bx[bx.length>>1]||{side:[1,0],shift:4},e0=(K0.ent||0)*f;
+  return{pts,boxes:bx.map(b=>b.p),boxSide:bx.map(b=>b.side),boxShift:bx.map(b=>b.shift),side:mid.side,shift:mid.shift,entry:[e0,e0+(K0.win||60)*f],knot:1,hit:(K0.hit||3.6)}}
+ const kn=K0.knots.map(q=>[q[0]*f,q[1]*f]),L=N*ds;
+ const ctr=s=>{let u=((s%L)+L)%L/ds;const i=Math.floor(u)%N,j=(i+1)%N,t=u-Math.floor(u),a=T.psi[i],b=T.psi[j],d=Math.atan2(Math.sin(b-a),Math.cos(b-a));return[T.x[i]+(T.x[j]-T.x[i])*t,T.z[i]+(T.z[j]-T.z[i])*t,a+d*t,T.hw[i]+(T.hw[j]-T.hw[i])*t]};
+ /* smooth offset: monotone cubic (Fritsch-Carlson) through the knots */
+ const n=kn.length,X=kn.map(q=>q[0]),Y=kn.map(q=>q[1]),dl=[],m=new Array(n).fill(0);for(let i=0;i<n-1;i++)dl.push((Y[i+1]-Y[i])/(X[i+1]-X[i]));
+ for(let i=1;i<n-1;i++)m[i]=dl[i-1]*dl[i]<=0?0:3*(X[i+1]-X[i-1])/((2*X[i+1]-X[i]-X[i-1])/dl[i-1]+(X[i+1]+X[i]-2*X[i-1])/dl[i]);m[0]=dl[0];m[n-1]=dl[n-2];
+ const lat=s=>{if(s<=X[0])return Y[0];if(s>=X[n-1])return Y[n-1];let i=0;while(i<n-2&&s>X[i+1])i++;const h=X[i+1]-X[i],t=(s-X[i])/h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*Y[i]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*Y[i+1]+(t3-t2)*h*m[i+1]};
+ const pts=[];let eS=null,acc=0,prev=null;for(let s=X[0];s<=X[n-1]+.01;s+=3){const c=ctr(s),l=lat(s),p=[c[0]+Math.cos(c[2])*l,c[1]-Math.sin(c[2])*l];if(prev)acc+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);prev=p;pts.push(p);if(eS==null&&Math.abs(l)>(K0.et?K0.et*f:c[3]+1.2))eS=acc}/* et: where the lane counts as off the racing surface, for maps whose racing width runs past the painted edge */
+ const bx=(K0.boxes||[]).map(q=>{const s=q[0]*f,c=ctr(s),l=lat(s),sg=Math.sign(q[1])||1;return{p:[c[0]+Math.cos(c[2])*l,c[1]-Math.sin(c[2])*l],side:[Math.cos(c[2])*sg,-Math.sin(c[2])*sg],shift:Math.abs(q[1])*f}});
+ const mid=bx[bx.length>>1]||{side:[1,0],shift:4};
+ return{pts,boxes:bx.map(b=>b.p),boxSide:bx.map(b=>b.side),boxShift:bx.map(b=>b.shift),side:mid.side,shift:mid.shift,entry:[eS==null?0:eS,(eS==null?0:eS)+(K0.win||60)*f],knot:1,hit:(K0.hit||3.6)}}
+const laneOf=Rc=>{const d=Rc&&Rc.T&&Rc.T.d,pk=d&&d.cartoon;if(!pk)return null;const KL=(window.PT8_PITLANES||{})[pk.replaces];
+ if(KL&&(KL.knots||KL.path)){if(Rc._kl===undefined){Rc._kl=null;try{const L=knotLane(Rc,KL);Rc._kl=L?{L,f:1}:null;console.log('pit lane',pk.replaces,'drawn, entry at',L&&L.entry[0].toFixed(0),'m')}catch(e){console.warn('pit lane',e)}}if(Rc._kl)return Rc._kl}
+ if(LANES[pk.replaces])return{L:LANES[pk.replaces],f:pk.sf||1};
  if(Rc._ln===undefined){Rc._ln=null;try{const L=autoLane(Rc);Rc._ln=L?{L,f:1}:null;console.log('pit lane',pk.replaces,L?'built, side '+L.sg+' D '+L.D.toFixed(1)+' S '+L.S:'none')}catch(e){console.warn('pit lane',e)}}return Rc._ln}
 /* dense path (about a metre a step) through the points, Catmull-Rom */
 function build(Rc){const q=laneOf(Rc);if(!q)return null;const {L,f}=q,c=L.pts.map(p=>[p[0]*f,p[1]*f]),X=[],Z=[],S=[];
@@ -55,13 +81,13 @@ function build(Rc){const q=laneOf(Rc);if(!q)return null;const {L,f}=q,c=L.pts.ma
  X.push(c[c.length-1][0]);Z.push(c[c.length-1][1]);
  let s=0;for(let i=0;i<X.length;i++){if(i)s+=Math.hypot(X[i]-X[i-1],Z[i]-Z[i-1]);S.push(s)}
  const near=(x,z)=>{let b=0,bd=1e18;for(let i=0;i<X.length;i++){const d=(X[i]-x)**2+(Z[i]-z)**2;if(d<bd){bd=d;b=i}}return{i:b,d:Math.sqrt(bd)}};
- const boxes=L.boxes.map(p=>{const x=p[0]*f,z=p[1]*f,i=cl(near(x,z).i,1,X.length-2),tx=X[i+1]-X[i-1],tz=Z[i+1]-Z[i-1],tl=Math.hypot(tx,tz)||1;/* to the centimetre, not the nearest path step */
-  return{s:S[i]+((x-X[i])*tx+(z-Z[i])*tz)/tl,by:null,crew:null}});
- return{X,Z,S,len:s,boxes,side:L.side,shift:L.shift*f,entry:L.entry,near,box:14,towards:L.towards,D:L.D||0}}
+ const boxes=L.boxes.map((p,bi)=>{const x=p[0]*f,z=p[1]*f,i=cl(near(x,z).i,1,X.length-2),tx=X[i+1]-X[i-1],tz=Z[i+1]-Z[i-1],tl=Math.hypot(tx,tz)||1;/* to the centimetre, not the nearest path step */
+  return{s:S[i]+((x-X[i])*tx+(z-Z[i])*tz)/tl,by:null,crew:null,side:L.boxSide?L.boxSide[bi]:null,shift:L.boxShift?L.boxShift[bi]:null}});
+ return{X,Z,S,len:s,boxes,side:L.side,shift:L.shift*f,entry:L.entry,near,box:14,towards:L.towards,D:L.D||0,knot:!!L.knot,hit:L.hit||0}}
 /* a point on the lane at distance s, pulled sideways into box b around its stop point */
 function at(PL,s,b,out){const S=PL.S;let i=Math.min(S.length-2,Math.max(0,Math.floor(s/PL.len*(S.length-1))));while(i>0&&S[i]>s)i--;while(i<S.length-2&&S[i+1]<s)i++;
  const t=cl((s-S[i])/Math.max(1e-6,S[i+1]-S[i]),0,1);let x=PL.X[i]+(PL.X[i+1]-PL.X[i])*t,z=PL.Z[i]+(PL.Z[i+1]-PL.Z[i])*t;
- if(b){const w=sm((PL.box-Math.abs(s-b.s))/(PL.box-2));/* flat for 2 m either side of the stop, so the parked car is dead straight */x+=PL.side[0]*PL.shift*w;z+=PL.side[1]*PL.shift*w}
+ if(b){const w=sm((PL.box-Math.abs(s-b.s))/(PL.box-2));/* flat for 2 m either side of the stop, so the parked car is dead straight */const sd=b.side||PL.side,sh=b.shift!=null?b.shift:PL.shift;x+=sd[0]*sh*w;z+=sd[1]*sh*w}
  out.x=x;out.z=z;return out}
 const _a={x:0,z:0},_b={x:0,z:0};
 function pose(PL,s,b){at(PL,s,b,_a);at(PL,Math.min(PL.len,s+.6),b,_b);let dx=_b.x-_a.x,dz=_b.z-_a.z;if(dx*dx+dz*dz<1e-6){at(PL,Math.max(0,s-.6),b,_b);dx=_a.x-_b.x;dz=_a.z-_b.z}return{x:_a.x,z:_a.z,yaw:Math.atan2(dx,dz)}}
@@ -102,7 +128,7 @@ function teamMat(T,team){const m0=T.sm.material,map=m0&&m0.map,key=(map?map.uuid
    Until the car has stopped nobody goes past the first point of their way, which is always on the wall side, clear of the car coming in. */
 const WAYS=[[[1.5,1.35]],[[1.5,-1.35]],[[1.8,3.3],[-1.75,3.3],[-1.5,1.35]],[[1.8,-3.3],[-1.75,-3.3],[-1.5,-1.35]],[[1.55,2.95],[.05,3.0]],[[1.55,-2.95],[.05,-3.0]]];
 const HOME=[[1.95,.7],[1.95,-.7],[1.95,3.3],[1.95,-3.3],[1.95,2.1],[1.95,-2.1]],ROLE=['work','work','work','work','pump','pump'];
-function mkCrew(Rc,PL,b){if(!CREW||!CREW.length||b.crew)return;const p=pose(PL,b.s,b),T=Rc.T,sd=PL.side,rt=[Math.cos(p.yaw),-Math.sin(p.yaw)],sg=Math.sign(rt[0]*sd[0]+rt[1]*sd[1])||1;b.p=p;b.sg=sg;b.rt=[rt[0]*sg,rt[1]*sg];
+function mkCrew(Rc,PL,b){if(!CREW||!CREW.length||b.crew)return;const p=pose(PL,b.s,b),T=Rc.T,sd=b.side||PL.side,rt=[Math.cos(p.yaw),-Math.sin(p.yaw)],sg=Math.sign(rt[0]*sd[0]+rt[1]*sd[1])||1;b.p=p;b.sg=sg;b.rt=[rt[0]*sg,rt[1]*sg];
  const W=b.W=(lx,lz)=>{const x=p.x+rt[0]*lx*sg+Math.sin(p.yaw)*lz,z=p.z+rt[1]*lx*sg+Math.cos(p.yaw)*lz;return V(x,T.surf(x,z,T.terr(x,z)).h,z)};/* the ground the car stands on (the model's own surface), not the terrain under it */
  b.crew=WAYS.map((w,i)=>{const Tm=CREW[(i+b.n*2)%CREW.length],R=BK.makeRiderFrom(Tm,{});try{R.body.material=teamMat(Tm,b.n)}catch(e){}R.g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.layers.set(0)}});R.arms.visible=false;
   const home=W(HOME[i][0],HOME[i][1]),path=[home,...w.map(q=>W(q[0],q[1]))],e=w[w.length-1],look=ROLE[i]==='pump'?W(0,e[1]*.4):W(e[0]*.55,e[1]);
@@ -307,7 +333,7 @@ function rail(Rc,c,dt){const st=c._pit,PL=Rc._pl,T=Rc.T,b=st.b;st.t+=dt;if(st.ph
  c.vx=Math.sin(p.yaw)*st.v;c.vz=Math.cos(p.yaw)*st.v;c.vy=0;c.sp=st.v;c.yr=0;c.wpt=c.wrl=0;c.st=(c.st||0)*.85;c.wrong=0;c.stuck=0;c.boost=0;c.drifting=false;c.driftTimer=0;
  if(c.in){c.in.th=0;c.in.br=0;c.in.st=0;c.in.hb=0}
  /* lap progress, as the physics step does it */
- {let bi=c.idx,bd=1e18;const N=T.N;for(let q=-6;q<=30;q++){const i=(c.idx+q+N)%N,dx=c.x-T.x[i],dz=c.z-T.z[i],d2=dx*dx+dz*dz;if(d2<bd){bd=d2;bi=i}}let dl=bi-c.idx;if(dl>N/2)dl-=N;if(dl<-N/2)dl+=N;if(Math.abs(dl)<40){c.idx=bi;c.unw+=dl}}
+ {let bi=c.idx,bd=1e18;const N=T.N;for(let q=-6;q<=30;q++){const i=(c.idx+q+N)%N,dx=c.x-T.x[i],dz=c.z-T.z[i],d2=dx*dx+dz*dz;if(d2<bd){bd=d2;bi=i}}let dl=bi-c.idx;if(dl>N/2)dl-=N;if(dl<-N/2)dl+=N;if(Math.abs(dl)<40){c.idx=bi;c.unw+=dl;/* the shortcut check counts from the last safe point on the road: keep it with the car down a long pit road (Dec 19: the Oval's exit read as a cut) */c.safeIdx=bi;if(c.safeUnw!=null)c.safeUnw=c.unw}}
  if(st.ph==='in'){const near=b.s-st.s<70;hudPit(c,near);if(near)qBar(c,st,0).classList.add('msg');else qHide(c);if(st.v===0&&st.s===b.s){st.ph='menu1';st.t=0;st.sel=-1;qMenu(c,st)}}
  else if(st.ph==='menu1'||st.ph==='menu2'){hudPit(c,true);qMenu(c,st)}
  else if(st.ph==='qte'){qBar(c,st,1);if(st.wait>0)st.wait-=dt;if(st.stg>=STAGES.length-1&&st.qi>=st.q.length&&st.wait<=0){st.ph='back';st.t=0;if(st.svc==='tyre'){c._tw=[1,1,1,1];c._tyG=1;c._tyK=1;c.tyre=1}else c.dmg=0;c.fuel=1;qBar(c,st,2).classList.add('msg');try{P.sfx&&P.sfx('buy')}catch(e){}}}
@@ -317,7 +343,7 @@ function rail(Rc,c,dt){const st=c._pit,PL=Rc._pl,T=Rc.T,b=st.b;st.t+=dt;if(st.ph
  else if(st.ph==='go'){qBar(c,st,2);hudPit(c,st.t<1.4||st.s<PL.len-30);if(st.t>2.2)qHide(c);if(st.s>=PL.len-.05){c.sp=st.v;leave(Rc,c)}}}
 function tick(Rc,dt){const PL=lane(Rc);if(!PL)return;
  for(const c of Rc.cars){if(!c.human||c._pit||c.fin||c.respT>0)continue;if(c._pitOut!=null&&Rc.t-c._pitOut<4)continue;if((c.sp||0)<1.5)continue;
-  const far=PL.D>20,n=PL.near(c.x,c.z);if(n.d>(far?8:4.2)||PL.S[n.i]<(far?0:PL.entry[0]-6)||PL.S[n.i]>PL.entry[1]+10)continue;const p=pose(PL,PL.S[n.i],null);if(Math.sin(p.yaw)*c.vx+Math.cos(p.yaw)*c.vz<1)continue;if(!far&&PL.towards&&n.d>1.5&&!PL.towards(c,Rc.T))continue;enter(Rc,c,PL,n.i)}
+  const far=!PL.knot&&PL.D>20,n=PL.near(c.x,c.z);if(PL.knot){if(n.d>PL.hit||PL.S[n.i]<PL.entry[0]-1||PL.S[n.i]>PL.entry[1])continue}else if(n.d>(far?8:4.2)||PL.S[n.i]<(far?0:PL.entry[0]-6)||PL.S[n.i]>PL.entry[1]+10)continue;const p=pose(PL,PL.S[n.i],null);if(Math.sin(p.yaw)*c.vx+Math.cos(p.yaw)*c.vz<1)continue;if(!far&&PL.towards&&n.d>1.5&&!PL.towards(c,Rc.T))continue;enter(Rc,c,PL,n.i)}
  for(const b of PL.boxes){if(!b.crew)continue;const c=b.by,st=c&&c._pit;let ph='idle';b.arr=false;
   /* the crew is on its way while the car is still rolling in: out to their marks from 45 m away, round the car the moment it stops */
   if(st){b.svc=st.svc||null;if(st.ph==='in')ph=b.s-st.s<45?'ready':'idle';else if(st.ph==='menu1'||st.ph==='menu2')ph='ready';else if(st.ph==='qte')ph='work';else ph='home'}
