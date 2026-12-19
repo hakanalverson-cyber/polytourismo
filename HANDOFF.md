@@ -217,7 +217,7 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - **Lane data** lives in `/home/user/work/lanes_c.json` (file units) and is merged into `trackfix.js` by `genfix.py`. Box entries are
   `[laneDist, signedShift]`; negative shift is toward the garages on every map so far. Maps with no room to pull off (Monza, Hungaroring)
   stop at the lane edge.
-- Interlagos 1.2x scale was tried and reverted (the car blew up on its own, heights or walls did not scale with it). Hakan still finds Interlagos small for the cars.
+- **Interlagos** is scaled 1.2x more (cartoon.js `mapScalePack`). Its traced centreline used to run round the left lobe twice (a lollipop), so the game's cut check blew cars up (CPU cars too). genfix.py now uses `new_interlagos_fixed.npy` (one lap, game direction). build.py also lets a car that is still on its own road keep its progress where a centreline runs over itself.
 - **Look normalising** (`src/layers/looknorm.js`): after each race starts it samples the canvas and sets a CSS filter so brightness,
   contrast and saturation land near the same targets on every map. `PTO.lookNorm=false` turns it off. Debug in `P.lookNormDbg`.
 - **Pit UI**: a small pill at the top in the lane (PIT LANE / 35 MPH), one glass panel low on the right for the choices and service keys.

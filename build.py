@@ -86,7 +86,7 @@ src=rep(src,"out.push(shot(shoots.B,46,[6.2,1.9,6.8],[0,1,0],2.1,-.1,.1,0));","o
 src=rep(src,"out.push(shot(shoots.C,34,[2.8,1.25,-9],[0,.95,0],0,0,0,-.03));","out.push(shot(shoots.C,34,[3.8,1.05,-8.4],[0,.95,0],.4,0,0,.03));")
 src=rep(src,"const prevStepFn=step;","window.__explode=explode;const prevStepFn=step;")
 src=rep(src,"const hide=c.exp>0&&c.exp<1.66;","const hide=c.exp>0&&c.exp<(c.expMax||1.7)-.04;")
-src=rep(src,"if(d>50){explode(c,'cut');return}if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}","if(d>50){if(window.PTO&&PTO.shortcutPenalty===false){c.safeIdx=sf.i;c.safeUnw+=d}else{explode(c,'cut');return}}else if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}")
+src=rep(src,"if(d>50){explode(c,'cut');return}if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}","if(d>50){if(window.PTO&&PTO.shortcutPenalty===false){c.safeIdx=sf.i;c.safeUnw+=d}else{/* Dec 19 round 3: where the centreline runs over itself (Interlagos) the nearest point can be the other pass; the car is still on its own road, so no cut */let k2=-1;for(let q=-6;q<=14&&k2<0;q++){const j=(c.safeIdx+q+N)%N,dx=c.x-T.x[j],dz=c.z-T.z[j];if(dx*dx+dz*dz<(T.hw[j]+1.5)*(T.hw[j]+1.5))k2=j}if(k2>=0){c.safeUnw+=wrapD(k2-c.safeIdx,N);c.safeIdx=k2}else{explode(c,'cut');return}}}else if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}")
 src=rep(src,"explode(c,landsOnFarRoad(c)?'cut':'fall')","explode(c,landsOnFarRoad(c)&&!(window.PTO&&PTO.shortcutPenalty===false)?'cut':'fall')")
 
 # render-time ground contact: smooth the road-grade tilt and the body lift so slope changes never jitter
