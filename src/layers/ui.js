@@ -856,8 +856,11 @@ function drawShow(dt){studioOn();ensureStudio();if(P.studioDress)P.studioDress(S
 let menuAng=.6;
 function drawMenu3d(dt){const sl=(P.SV().sel&&P.SV().sel[0])||{id:'merc',alt:0};SR.kind='garage';SR.id=sl.id;SR.alt=sl.alt||0;SR.rally=false;studioOn();ensureStudio();if(P.studioDress)P.studioDress(S,SR);
  const idx=P.modelOf(SR.id,SR.alt);if(S.idx!==idx&&CAR_MODELS[idx])setStudioCar(idx);if(S.car)S.car.visible=true;S.rev=null;
- menuAng+=dt*.3;S.turn.rotation.y=menuAng;const W=R.domElement.width,H=R.domElement.height;S.cam.aspect=W/H;const ca=.5+Math.sin(T0*.15)*.1;S.cam.position.set(Math.sin(ca)*13,2.2+Math.sin(T0*.2)*.12,Math.cos(ca)*13);S.cam.lookAt(0,.7,0);
- S.cam.setViewOffset(W,H,-W*.10,H*.09,W,H);S.cam.updateProjectionMatrix();R.setScissorTest(false);R.setViewport(0,0,W,H);S.post.render(S.sc,S.cam);R.setRenderTarget(null)}
+ /* round 50 (Hakan: the car sits in a dead position): the camera sweeps round the car on a slow cycle, low and close, then high and wide, with the lens breathing and a touch of roll */
+ menuAng+=dt*.1;S.turn.rotation.y=menuAng;const W=R.domElement.width,H=R.domElement.height;S.cam.aspect=W/H;
+ const t=T0,sw=Math.sin(t*.17),ca=.35+sw*1.05,dd=7.6+3.6*(.5+.5*Math.sin(t*.11+1.3)),hh=.55+1.5*(.5+.5*Math.sin(t*.13+.4));
+ S.cam.position.set(Math.sin(ca)*dd,hh,Math.cos(ca)*dd);S.cam.up.set(Math.sin(.035*Math.sin(t*.21)),1,0).normalize();S.cam.lookAt(0,.5,0);S.cam.fov=32+7*(.5+.5*Math.sin(t*.09+2));
+ S.cam.setViewOffset(W,H,-W*.12,H*.08,W,H);S.cam.updateProjectionMatrix();R.setScissorTest(false);R.setViewport(0,0,W,H);S.post.render(S.sc,S.cam);R.setRenderTarget(null)}
 /* Dec 20 round 45 (Hakan: bring the old 3D menu scenes back): the turntable is off again, the menu sits on the rendered race scenes */P.menu3dOn=true;
 /* ---- garage cards: every car as a card, owned in colour, the rest blacked out ---- */
 try{SR.of=localStorage.getItem('pt9-ownfirst')==='1'}catch(e){SR.of=false}

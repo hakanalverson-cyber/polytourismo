@@ -153,6 +153,38 @@ html body #pause .w .tb{font:900 clamp(30px,6.4vh,58px)/1 var(--gt)!important;ma
 html body #pause .w .b{gap:6px!important}
 html body #pause .w .b button{height:clamp(40px,6.4vh,58px)!important;clip-path:none!important;justify-content:flex-end!important}
 html body #pause .w .tb::after{width:96px!important;height:3px!important;background:#2a8cf0!important}
+/* ===== round 49: pause menu as a centred glass panel ===== */
+html body #pause{background:radial-gradient(90% 90% at 50% 50%,#04070dbb,#02040af0)!important;backdrop-filter:blur(3px)!important}
+html body.ptPause #pause{display:flex!important;align-items:center;justify-content:center}
+html body #pause .w{position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:min(34vw,460px)!important;min-width:320px;padding:0!important;margin:0!important;border:1px solid #ffffff55!important;border-left:1px solid #ffffff55!important;background:linear-gradient(180deg,#0e1420f0,#05080ef5)!important;box-shadow:0 0 0 1px #000,0 30px 80px #000c,inset 0 1px 0 #ffffff40!important;display:block!important}
+html body #pause .w .tb{display:block;text-align:left!important;margin:0!important;padding:1.6vh 1.6vw!important;background:linear-gradient(180deg,#2a6fc8,#123f86)!important;border:0!important;border-bottom:1px solid #000!important;font:800 clamp(14px,2.2vh,19px) var(--gt)!important;letter-spacing:.3em!important;text-transform:uppercase;color:#fff!important;text-shadow:none!important;box-shadow:inset 0 1px 0 #ffffffa0!important}
+html body #pause .w .tb::after{display:none!important}
+html body #pause .w .b{padding:.8vh 0!important;display:block!important}
+html body #pause .w .b button{display:flex!important;align-items:center;justify-content:flex-start!important;text-align:left!important;width:100%!important;height:clamp(42px,6.6vh,58px)!important;margin:0!important;padding:0 1.8vw!important;background:none!important;background-image:none!important;border:0!important;border-bottom:1px solid #ffffff18!important;box-shadow:none!important;clip-path:none!important;color:#cfd8e8!important;font:600 clamp(16px,2.7vh,24px) var(--gt)!important;letter-spacing:.02em!important;text-transform:none!important}
+html body #pause .w .b button:last-child{border-bottom:0!important}
+html body #pause .w .b button:hover,html body #pause .w .b button:focus{background:linear-gradient(180deg,#58a8ff,#1259b8)!important;background-image:linear-gradient(180deg,#58a8ff,#1259b8)!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffffb0,0 0 24px #2a8cf099!important;padding-left:1.8vw!important}
+/* ===== round 50: depth and motion on every menu ===== */
+html body #px.v3 .pxr .ci{display:flex!important;align-items:center;justify-content:center}
+html body #px.v3 .pxr .ci svg{display:block;margin:0;flex:none}
+html body #pxFx{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;display:none}
+html body.pxOn #pxFx,html body.ps3m #pxFx{display:block}
+html body #pxFx i{position:absolute;top:-20%;height:140%;width:2px;background:linear-gradient(180deg,#0000,#8fc8ff88 40%,#ffffffcc 50%,#8fc8ff88 60%,#0000);transform:skewX(-24deg);opacity:0;animation:pxStreak 3.4s linear infinite}
+@keyframes pxStreak{0%{opacity:0;translate:-12vw 0}15%{opacity:.5}60%{opacity:.25}100%{opacity:0;translate:24vw 0}}
+html body #pxGh{position:fixed;left:2vw;bottom:-3vh;z-index:2;pointer-events:none;font:900 clamp(90px,26vh,260px)/.8 var(--gt);letter-spacing:-.03em;text-transform:uppercase;color:transparent;-webkit-text-stroke:2px #8fc8ff2e;white-space:nowrap;display:none;transition:opacity .4s}
+html body.pxOn #pxGh{display:block}
+html body #pxVg{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 100% at 50% 40%,#0000 45%,#000000b0 100%);display:none}
+html body.pxOn #pxVg,html body.ps3m #pxVg{display:block}
+html body #px.v3 .pxk{animation:pxUp .6s cubic-bezier(.2,.8,.2,1) both;-webkit-box-reflect:below 3px linear-gradient(transparent 70%,#ffffff26)}
+html body #px.v3 .pxk:nth-child(2){animation-delay:.07s}html body #px.v3 .pxk:nth-child(3){animation-delay:.14s}html body #px.v3 .pxk:nth-child(4){animation-delay:.21s}
+@keyframes pxUp{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+html body #px.v3 .pxk.on{transform:translateY(-8px) scale(1.05)!important;z-index:2}
+html body #px.v3 .pxbar{animation:pxIn2 .35s both}
+@keyframes pxIn2{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+html body #px.v3 .pxcur b{background:linear-gradient(180deg,#fff,#9ab9e6);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 3px 10px #000)}
+html body #px.v3 .pxcur::before{content:"";display:block;width:12vw;height:3px;margin:0 0 1vh auto;background:linear-gradient(90deg,#0000,#2a8cf0);box-shadow:0 0 16px #2a8cf0}
+html body .gc,html body .mk,html body #ptOptions section,html body #pause .w{backdrop-filter:blur(6px)}
+html body .gc{transition:transform .2s,box-shadow .2s}
+html body .gc:hover,html body .mk:hover{transform:translateY(-5px) scale(1.02)!important}
 /* cards: framed tiles */
 html body .gc,html body .mk{background:#06080dee!important;border:2px solid #dfe6f0!important;box-shadow:0 0 0 1px #000,0 8px 18px #0009!important;clip-path:none!important}
 html body .gc:hover,html body .mk:hover{box-shadow:0 0 0 1px #000,0 0 0 4px #2a8cf0,0 0 28px #2a8cf0cc,0 12px 26px #000a!important;background:#0c1220!important}
@@ -349,6 +381,9 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
   const sc=$('pxSc');if(t!==last){last=t;sc.textContent=t;sc.style.display=t?'':'none'}}catch(e){}};
  setInterval(tick,400);tick()}
 /* ---- colour themes are gone (round 47): one look ---- */
+/* ---- depth layers behind every menu (round 50): light streaks, a vignette and a ghost screen title ---- */
+{const mk=()=>{if(!document.body||document.getElementById('pxFx'))return;const f=document.createElement('div');f.id='pxFx';for(let i=0;i<9;i++){const e=document.createElement('i');e.style.left=(8+i*11)+'vw';e.style.animationDelay=(-(i*.77)%3.4)+'s';e.style.animationDuration=(2.6+(i%4)*.5)+'s';f.appendChild(e)}document.body.appendChild(f);const v=document.createElement('div');v.id='pxVg';document.body.appendChild(v);const g=document.createElement('div');g.id='pxGh';document.body.appendChild(g)};
+ setInterval(()=>{try{mk();const g=document.getElementById('pxGh'),sc=document.getElementById('pxSc'),t=(typeof scr!=='undefined'&&scr==='menu')?'':(sc&&sc.style.display!=='none'?sc.textContent:'');if(g&&g.textContent!==t){g.textContent=t}}catch(e){}},400)}
 /* ---- main menu, round 47: a photo mosaic of framed tiles, a metal side rail with glossy bars, a dotted map and a thin grid behind. Every action still calls the game's own (hidden) buttons ---- */
 {const $=id=>document.getElementById(id),sfx=n=>{try{P.sfx&&P.sfx(n)}catch(e){}};
  let M=null,ci=0,ii=0,cats=[],built=false;
