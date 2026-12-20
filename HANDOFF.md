@@ -225,3 +225,10 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - Test tools in `/home/user/work`: `rec3.js` (records a pit stop with real physics), `look.js` (top views with lane overlay), `edit.py`.
 - **Planned next (Hakan)**: rework the whole game UI and feel, framerate, a more polished UI system, the 3D car viewer on the main menu.
   Bathurst still can't be tested headless (renderer crash).
+
+## Round 37 (Dec 20)
+- Pit lane polish only. Dust no longer spawns on pit lane asphalt (modes.js). Imola and Suzuka exits release inside the road. Monza entry lane moved off the guardrail, Oval boxes off the garage wall.
+- The lite build now includes the pit crew and pit props (build.py: LITE also embeds crew.glb and pit-props). Before this only PACKS builds had them, so lite showed no crew and no decoration.
+- pit.js zfix(): garage, line and tarmac layers within 5 cm of the road get a polygon offset (z-fighting).
+- Known leftovers: Hungaroring s145 and Interlagos box 205 "crossings" are a bridge collider and cone posts, not rails. Silverstone exit gap is a mesh-only cut.
+- Hakan's planned order after this: restyle ALL UI (race HUD, main menu, pause menu, everything), then framerate, then graphics, then career and feel. He also wants shaders/looks as similar as possible across maps (looknorm tuning), deferred.

@@ -33,7 +33,7 @@ const hex3=h=>[((h>>16)&255)/255,((h>>8)&255)/255,(h&255)/255];
 /* wheel dust & dirt on loose ground */
 const prevVis=updateVisual;
 updateVisual=(c,T,t)=>{prevVis(c,T,t);const Rc=RACE;if(!Rc||!Rc.dust||c.exp>0||c.respT>0)return;
- const loose=((T.d.gravel||(T.gv&&T.gv[c.idx]))&&c.onRoad&&!T.ice[c.idx])||!c.onRoad;if(!loose||c.sp<4)return;
+ const ml=!c.mt||c.mt===MATS.grass||c.mt===MATS.sand||c.mt===MATS.snow||c.mt===MATS.dirt||c.mt===MATS.scrub||c.mt===MATS.gravel||c.mt===MATS.sandtrap;/* Dec 19 round 3 (Hakan: no dirt on any road): off the racing line but on asphalt (pit lane, runoff) kicks up nothing */if(c._pit)return;const loose=((T.d.gravel||(T.gv&&T.gv[c.idx]))&&c.onRoad&&!T.ice[c.idx])||(!c.onRoad&&ml);if(!loose||c.sp<4)return;
  const dcol=T.d.dust||0xb89c70,base=hex3(dcol),dk=hex3(T.d.dirt||0x5a4630);
  const slide=Math.abs(wr(Math.atan2(c.vx,c.vz)-c.yaw));if(T.stage&&P.stageDust){P.stageDust(c,T,Rc,slide,base,dk,hex3);return}
  const rate=clamp((c.sp-3)/13,0,1)*(c.onRoad?32:46)*(1+Math.min(1.8,slide*3)+(c.drifting?.6:0));

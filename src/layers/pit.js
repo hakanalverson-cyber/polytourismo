@@ -361,7 +361,15 @@ addEventListener('keydown',ev=>{const Rc=typeof RACE!=='undefined'?RACE:null;if(
 
 /* ---------- the stop itself ---------- */
 const pitOK=Rc=>!!(Rc&&Rc.T&&Rc.cars&&Rc.state==='race'&&Rc.cars.filter(c=>c.human).length<=2&&!(Rc.cfg&&(Rc.cfg.rally||Rc.cfg.freeroam||Rc.cfg.cutup||Rc.cfg.mode==='ta'||Rc.cfg.mode==='elim'))&&laneOf(Rc)&&!(window.PTO&&window.PTO.pit===false));
-function lane(Rc){if(Rc._pl===undefined){Rc._pl=build(Rc);if(Rc._pl){const PL=Rc._pl;PL.boxes.forEach((b,i)=>b.n=i);loadProps().then(()=>{if(typeof RACE!=='undefined'&&RACE===Rc)try{dress(Rc,PL)}catch(e){console.warn('pit dress',e)}})
+/* Dec 20: z-fighting around the pit lane. Several of the packs' layers (garage floor, painted lines, tarmac patches) sit 1 to 3 cm over the road. Look straight down over the lane and
+   its aprons once, and wherever two layers are within 5 cm, push the upper one toward the camera with a polygon offset so it always wins */
+function zfix(Rc,PL){try{const rc=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),T=Rc.T,fixed=new Set();const n=PL.X.length;
+ for(let i=0;i<n;i+=2){const a=Math.max(i-1,0),b=Math.min(i+1,n-1),dx=PL.X[b]-PL.X[a],dz=PL.Z[b]-PL.Z[a],l=Math.hypot(dx,dz)||1;
+  for(let off=-14;off<=14;off+=1.5){const x=PL.X[i]-dz/l*off,z=PL.Z[i]+dx/l*off;rc.set(new THREE.Vector3(x,T.terr(x,z)+30,z),dn);
+   const hs=rc.intersectObjects(Rc.scene.children,true).filter(h=>h.object.visible&&h.object.material&&!h.object.material.transparent&&!h.object.isSkinnedMesh);
+   for(let k=0;k<hs.length-1;k++){const A=hs[k],B=hs[k+1];if(A.object!==B.object&&A.point.y-B.point.y<.05&&A.point.y-B.point.y>=-.001&&A.point.y<T.terr(x,z)+6){const m=A.object.material,lo=B.object.material,f0=lo.polygonOffset?lo.polygonOffsetFactor:0;if(m===lo)continue;if(!m.polygonOffset||m.polygonOffsetFactor>f0-2){m.polygonOffset=true;m.polygonOffsetFactor=Math.max(-12,f0-2);m.polygonOffsetUnits=Math.max(-24,f0*2-4);m.needsUpdate=true}}}}}
+ }catch(e){console.warn('pit zfix',e)}}
+function lane(Rc){if(Rc._pl===undefined){Rc._pl=build(Rc);if(Rc._pl){const PL=Rc._pl;PL.boxes.forEach((b,i)=>b.n=i);setTimeout(()=>{if(typeof RACE!=='undefined'&&RACE===Rc)zfix(Rc,PL)},1500);loadProps().then(()=>{if(typeof RACE!=='undefined'&&RACE===Rc)try{dress(Rc,PL)}catch(e){console.warn('pit dress',e)}})
    /* every box has its crew standing by from the start, each in its own colour */
    loadCrew().then(()=>{if(typeof RACE!=='undefined'&&RACE===Rc)for(const b of PL.boxes)try{mkCrew(Rc,PL,b)}catch(e){console.warn('pit crew',e)}})}}return Rc._pl}
 function enter(Rc,c,PL,i){const b=PL.boxes.find(q=>!q.by&&q.s>PL.S[i]+(q.A||PL.boxA||18)+4)||PL.boxes.find(q=>!q.by);if(!b)return;b.by=c;const h=Rc.T.surf(c.x,c.z,c.y).h;

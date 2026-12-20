@@ -334,10 +334,10 @@ if os.environ.get('PACKS') or os.environ.get('BIKES'):
   if os.path.exists('/mnt/project-files/poly-gt/packs/props_lp.bin'):  # Hakan's phone.glb + laptop.glb, baked by tools/garage/props.py (career props)
     BIKES+='<script>window.GPROP_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/props_lp.bin','rb').read()).decode()+'";</script>';print('built in props_lp.bin')
 # pit crew (Low Poly Airport Ground Crew, Studio Ochi, supplied by Hakan: project files only, outfits toned down): pit.js. PACKS or CREW=1 builds
-if (os.environ.get('PACKS') or os.environ.get('CREW')) and os.path.exists('/mnt/project-files/poly-gt/packs/crew.glb'):
+if (os.environ.get('PACKS') or os.environ.get('CREW') or os.environ.get('LITE')) and os.path.exists('/mnt/project-files/poly-gt/packs/crew.glb'):
   BIKES+='<script>window.CREW_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/crew.glb','rb').read()).decode()+'";</script>';print('built in crew.glb')
 # pit lane props (tyres, tool pack, tool shelf, traffic cones and barricades, supplied by Hakan: project files only; slimmed to base colour maps, tools/slim.py): pit.js
-if (os.environ.get('PACKS') or os.environ.get('CREW')) and os.path.exists('/mnt/project-files/poly-gt/packs/pit-props/traffic.glb'):
+if (os.environ.get('PACKS') or os.environ.get('CREW') or os.environ.get('LITE')) and os.path.exists('/mnt/project-files/poly-gt/packs/pit-props/traffic.glb'):
   import json as _j
   BIKES+='<script>window.PITPROPS_B64='+_j.dumps({k:base64.b64encode(open('/mnt/project-files/poly-gt/packs/pit-props/'+k+'.glb','rb').read()).decode() for k in('tire','tool','shelf','traffic')})+';</script>';print('built in pit props')
 # action stills on the bought model tracks (kept in project files, not in the public repo): PACKS builds only
