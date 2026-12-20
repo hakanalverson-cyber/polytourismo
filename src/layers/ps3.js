@@ -12,26 +12,26 @@ const css=document.createElement('style');css.id='ps3css';css.textContent=`
 #ps3Reg .hd::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:1px;background:linear-gradient(90deg,#ffffffb0,#ffffff10)}
 #ps3Reg .col{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
 #ps3Reg .ttl{font:300 30px var(--gt);letter-spacing:.04em;text-shadow:0 2px 14px #000a}#ps3Reg .sub{margin-top:-14px;font-size:13px;color:#c9ccd1;max-width:420px;text-align:center;line-height:1.5}
-#ps3Reg .lic{position:relative;width:min(430px,38vw);aspect-ratio:1.586;border-radius:14px;padding:5% 6%;box-sizing:border-box;overflow:hidden;background:linear-gradient(135deg,#e9eef5 0%,#b8c6d8 38%,#8ea3bd 62%,#dfe6ef 100%);color:#10213a;box-shadow:0 0 0 1px #ffffffa0 inset,0 24px 60px #000c,0 0 50px #ff9a3c55;display:flex;flex-direction:column}
+#ps3Reg .lic{position:relative;width:min(430px,38vw);aspect-ratio:1.586;border-radius:14px;padding:5% 6%;box-sizing:border-box;overflow:hidden;background:linear-gradient(135deg,#e9eef5 0%,#b8c6d8 38%,#8ea3bd 62%,#dfe6ef 100%);color:#10213a;box-shadow:0 0 0 1px #ffffffa0 inset,0 24px 60px #000c,0 0 50px color-mix(in srgb,var(--A) 33%,transparent);display:flex;flex-direction:column}
 #ps3Reg .lic::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#ffffff00 30%,#ffffff70 46%,#ffffff00 60%);transform:translateX(-120%);animation:ps3sh 4.5s ease-in-out infinite}
 @keyframes ps3sh{60%,100%{transform:translateX(120%)}}
 #ps3Reg .lic .t{display:flex;justify-content:space-between;font:800 11px var(--gt);letter-spacing:.22em;color:#27446b}
 #ps3Reg .lic .t b{font:italic 900 15px var(--gt);letter-spacing:.06em;color:#0f2f5e}
 #ps3Reg .lic .nm{margin-top:auto;font:italic 800 clamp(22px,2.6vw,38px)/1.1 var(--gt);letter-spacing:.03em;text-transform:uppercase;min-height:1.2em;white-space:nowrap;overflow:hidden;color:#0c1d36}
-#ps3Reg .lic .nm u{display:inline-block;width:2px;height:.95em;background:#e0701a;margin-left:3px;vertical-align:-.1em;animation:ps3bl 1s steps(1) infinite;text-decoration:none}
+#ps3Reg .lic .nm u{display:inline-block;width:2px;height:.95em;background:var(--A);margin-left:3px;vertical-align:-.1em;animation:ps3bl 1s steps(1) infinite;text-decoration:none}
 @keyframes ps3bl{50%{opacity:0}}
 #ps3Reg .lic .ft{display:flex;justify-content:space-between;margin-top:8px;font:700 10px var(--gt);letter-spacing:.18em;color:#27446b}
-#ps3Reg .lic .bar{height:5px;margin:10px 0 0;background:linear-gradient(90deg,#e0701a,#4fa0e6 40%,#c81e1a);border-radius:3px}
+#ps3Reg .lic .bar{height:5px;margin:10px 0 0;background:linear-gradient(90deg,var(--A),#4fa0e6 40%,#c81e1a);border-radius:3px}
 #ps3Reg .kb{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:min(560px,46vw)}
 #ps3Reg .k{display:grid;place-items:center;height:clamp(34px,5.6vh,48px);border-radius:7px;font:600 17px var(--gt);color:#e8f1fb;cursor:pointer;background:linear-gradient(180deg,#ffffff24,#ffffff08 45%,#00000030);box-shadow:inset 0 1px 0 #ffffff30,0 0 0 1px #ffffff14,0 3px 8px #0006;transition:background .12s,transform .12s}
 #ps3Reg .k.w4{grid-column:span 4}#ps3Reg .k.w3{grid-column:span 3}#ps3Reg .k.act{font-size:13px;letter-spacing:.16em}
-#ps3Reg .k.on,#ps3Reg .k:hover{color:#14100c;background:linear-gradient(180deg,#ffffff,#cfe3f7 48%,#a9c9ec 52%,#d7e8f9);box-shadow:inset 0 1px 0 #fff,0 0 0 1px #fff,0 0 22px #ffa24d;transform:translateY(-1px)}
+#ps3Reg .k.on,#ps3Reg .k:hover{color:#14100c;background:linear-gradient(180deg,#ffffff,#cfe3f7 48%,#a9c9ec 52%,#d7e8f9);box-shadow:inset 0 1px 0 #fff,0 0 0 1px #fff,0 0 22px var(--A);transform:translateY(-1px)}
 #ps3Reg .k.dim{opacity:.35;pointer-events:none}
 #ps3Reg .ft2{position:absolute;left:4vw;right:4vw;bottom:3.2vh;display:flex;gap:26px;justify-content:center;font-size:12px;color:#c9ccd1;letter-spacing:.08em}
 #ps3Reg .ft2 b{display:inline-block;min-width:22px;padding:2px 8px;margin-right:7px;border-radius:5px;background:#ffffff22;color:#fff;font-weight:700;text-align:center}
 #ps3Reg .err{min-height:18px;margin-top:-10px;font-size:12px;color:#ff9c8f;letter-spacing:.06em}
 #ps3Cf{position:absolute;inset:0;display:none;place-items:center;background:#02070dc8;z-index:3}#ps3Cf.on{display:grid}
-#ps3Cf .bx{width:min(520px,86vw);padding:30px 34px 26px;border-radius:14px;text-align:center;background:linear-gradient(180deg,#26405f,#101c2e);box-shadow:inset 0 1px 0 #ffffff50,0 0 0 1px #000,0 30px 80px #000d,0 0 40px #ff9a3c40}
+#ps3Cf .bx{width:min(520px,86vw);padding:30px 34px 26px;border-radius:14px;text-align:center;background:linear-gradient(180deg,#26405f,#101c2e);box-shadow:inset 0 1px 0 #ffffff50,0 0 0 1px #000,0 30px 80px #000d,0 0 40px color-mix(in srgb,var(--A) 25%,transparent)}
 #ps3Cf h3{margin:0 0 8px;font:300 24px var(--gt);letter-spacing:.04em}#ps3Cf .n{margin:14px 0;font:italic 800 34px var(--gt);letter-spacing:.04em;text-transform:uppercase;color:#f4f4f4;text-shadow:0 0 20px #4f9bf0}
 #ps3Cf p{margin:0 0 20px;font-size:13px;line-height:1.55;color:#c9ccd1}
 #ps3Cf .bt{display:flex;gap:12px;justify-content:center}#ps3Cf .bt .k{width:150px;height:44px}
@@ -42,17 +42,17 @@ html body .gtP .pb,html body .gtBadge b,html body .gtTw .r b,html body .gtTw .r 
 html body .gtP .pb,html body .gtBadge b,html body .gtRiv{clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 html body .gtTw .r b{clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 html body .gtTw .r span{clip-path:polygon(0 0,100% 0,100% 100%,8px 100%)}
-html body .gtTw .r.me b,html body .gtTw .r.me span{background:#ff6a00!important;color:#0b0b0c!important;box-shadow:none!important}
+html body .gtTw .r.me b,html body .gtTw .r.me span{background:var(--A)!important;color:#0b0b0c!important;box-shadow:none!important}
 html body .gtTw .r em{border-radius:0!important;background:#e02a1f!important;box-shadow:none!important}
 html body .h8spd{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%)}
 html body .gtMir{border-radius:0!important;box-shadow:0 0 0 3px #0e0f12 inset!important}
 html body #px .pxic svg{border-radius:0}
-html body #ps3Cf .bx{background:#121316!important;border:0!important;border-left:5px solid #ff6a00!important;box-shadow:none!important}
-html body #ps3Cf .k.on,html body #ps3Reg .k.on{background:#ff6a00!important;color:#0b0b0c!important;box-shadow:none!important}
+html body #ps3Cf .bx{background:#121316!important;border:0!important;border-left:5px solid var(--A)!important;box-shadow:none!important}
+html body #ps3Cf .k.on,html body #ps3Reg .k.on{background:var(--A)!important;color:#0b0b0c!important;box-shadow:none!important}
 html body #ps3Reg .k,html body #ps3Reg .lic{box-shadow:none!important;background-image:none!important;background-color:#16181c!important}
 html body #ps3Reg{background:linear-gradient(100deg,#060607,#101114 60%,#0a0a0b)!important}
-html body #ps3Reg .k.on{background-color:#ff6a00!important}
-html body #ps3Reg .lic .nm{color:#fff!important}html body #ps3Reg .lic .t b,html body #ps3Reg .lic .t span{color:#ff9d4d!important}\n
+html body #ps3Reg .k.on{background-color:var(--A)!important}
+html body #ps3Reg .lic .nm{color:#fff!important}html body #ps3Reg .lic .t b,html body #ps3Reg .lic .t span{color:var(--A2)!important}\n
 /* ===== ROUND 45: one look for every menu. Condensed italic display type (Barlow Condensed), white for focus, orange only as a thin accent, square edges ===== */
 html body *:not(canvas):not(svg):not(path):not(circle):not(input[type=range]):not(#_p1):not(#_p2):not(#_p3),html body *:not(canvas)::before,html body *:not(canvas)::after{border-radius:0!important}
 html body #ps3Reg *:not(#_p1):not(#_p2):not(#_p3):not(#_p4){border-radius:0!important}
@@ -60,31 +60,31 @@ html body #ps3Reg *:not(#_p1):not(#_p2):not(#_p3):not(#_p4){border-radius:0!impo
 html body #menu #gxBg{display:block!important}
 html body #menu #gxBg canvas.on{animation:pxKB 16s cubic-bezier(.25,.6,.3,1) forwards!important}
 @keyframes pxKB{from{scale:1.13;translate:-1.6% .6%}to{scale:1.03;translate:0 0}}
-html body #menu #gxBg:after{background:linear-gradient(0deg,#000000f0 0%,#000000a0 30%,#00000000 62%),linear-gradient(180deg,#000000c0 0%,#00000000 20%),linear-gradient(90deg,#00000090 0%,#00000000 42%)!important}
+html body #menu #gxBg:after{background:var(--TINT),linear-gradient(0deg,#000000f0 0%,#000000a0 30%,#00000000 62%),linear-gradient(180deg,#000000c0 0%,#00000000 20%),linear-gradient(90deg,#00000090 0%,#00000000 42%)!important}
 /* shared top bar */
 html body #pxBar{left:3.4vw!important;right:3.4vw!important;top:2.4vh!important;height:6vh!important;padding:0 0 1.2vh!important;gap:0!important;align-items:flex-end!important;border:0!important;border-bottom:1px solid #ffffff2a!important;background:none!important}
-html body #pxBar::after{display:block!important;left:0!important;bottom:-1px!important;width:7vw!important;height:3px!important;background:#ff6a00!important}
+html body #pxBar::after{display:block!important;left:0!important;bottom:-1px!important;width:7vw!important;height:3px!important;background:var(--A)!important}
 html body #pxBar>*{background:none!important;clip-path:none!important;box-shadow:none!important;padding:0!important;text-shadow:0 2px 10px #0009!important}
 html body #pxBar .pxlg{display:flex;align-items:baseline;gap:.22em;font:italic 900 clamp(24px,4.4vh,40px)/1 var(--cd)!important;letter-spacing:.01em!important;color:#fff!important;padding-right:1.6vw!important}
-html body #pxBar .pxlg i{color:#ff6a00!important;margin:0!important}
+html body #pxBar .pxlg i{color:var(--A)!important;margin:0!important}
 html body #pxBar .pxdv{display:flex;flex-direction:column;justify-content:flex-end;gap:0!important;padding:0 1.6vw!important;border-left:1px solid #ffffff2a!important;font:italic 700 clamp(15px,2.5vh,22px)/1.05 var(--cd)!important;letter-spacing:.04em!important;text-transform:uppercase!important;color:#fff!important;cursor:pointer}
 html body #pxBar .pxdv small{order:-1;font:600 clamp(9px,1.25vh,11px) var(--gt)!important;letter-spacing:.16em!important;opacity:.55!important;margin-bottom:2px}
-html body #pxBar .pxdv:hover{color:#ff8a33!important}
+html body #pxBar .pxdv:hover{color:var(--A2)!important}
 html body #pxBar .pxsc{padding:0 1.6vw!important;border-left:1px solid #ffffff2a!important;margin:0!important;font:italic 800 clamp(20px,3.6vh,32px)/1 var(--cd)!important;letter-spacing:.03em!important;text-transform:uppercase!important;color:#fff!important}
 html body #pxBar .pxcl{margin-left:auto!important;display:flex!important;gap:0!important;align-items:flex-end!important}
 html body #pxBar .pxcl>div{background:none!important;clip-path:none!important;padding:0 0 0 1.6vw!important;margin-left:1.6vw;border-left:1px solid #ffffff2a;display:flex;flex-direction:column;align-items:flex-start;font:italic 700 clamp(15px,2.5vh,22px)/1.05 var(--cd)!important;letter-spacing:.04em!important}
-html body #pxBar .pxcl b{color:#fff!important;font-weight:700!important}html body #pxBar .pxcl>div:first-child b{color:#ffb070!important}
+html body #pxBar .pxcl b{color:#fff!important;font-weight:700!important}html body #pxBar .pxcl>div:first-child b{color:var(--A2)!important}
 html body #pxBar .pxcl small{font:600 clamp(9px,1.25vh,11px) var(--gt)!important;letter-spacing:.16em!important;opacity:.55!important;margin-bottom:2px}
 /* main menu */
 html body #px.v2{background:none!important;font-family:var(--gt)}
 html body #px.v2 .pxcar{position:absolute;left:3.4vw;top:13vh;max-width:60vw;text-shadow:0 2px 16px #000c}
-html body #px.v2 .pxcar small{display:flex;align-items:center;gap:10px;font:600 clamp(10px,1.4vh,12px) var(--gt);letter-spacing:.2em;text-transform:uppercase!important;color:#ffb070}
-html body #px.v2 .pxcar small::before{content:"";width:22px;height:2px;background:#ff6a00}
+html body #px.v2 .pxcar small{display:flex;align-items:center;gap:10px;font:600 clamp(10px,1.4vh,12px) var(--gt);letter-spacing:.2em;text-transform:uppercase!important;color:var(--A2)}
+html body #px.v2 .pxcar small::before{content:"";width:22px;height:2px;background:var(--A)}
 html body #px.v2 .pxcar b{display:block;margin-top:.6vh;font:italic 900 clamp(30px,7vh,64px)/.95 var(--cd)!important;letter-spacing:.005em;text-transform:uppercase!important;color:#fff}
 html body #px.v2 .pxcar span{display:block;margin-top:1vh;font:italic 600 clamp(13px,2.1vh,18px) var(--cd)!important;letter-spacing:.12em;text-transform:uppercase!important;color:#d0d3d8}
 html body #px.v2 .pxrow{position:absolute;left:3.4vw;right:3.4vw;bottom:9vh;height:46vh;display:flex;gap:8px;align-items:stretch}
 html body #px.v2 .pxk{position:relative;flex:1 1 0;min-width:0;overflow:hidden;cursor:pointer;background:#0c0d10;box-shadow:inset 0 3px 0 #ffffff26,0 10px 30px #0009;transition:flex-grow .38s cubic-bezier(.2,.8,.2,1),flex-basis .38s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
-html body #px.v2 .pxk.on{flex:0 0 31vw;box-shadow:inset 0 0 0 2px #fff,inset 0 5px 0 #ff6a00,0 14px 40px #000c}
+html body #px.v2 .pxk.on{flex:0 0 31vw;box-shadow:inset 0 0 0 2px #fff,inset 0 5px 0 var(--A),0 14px 40px #000c}
 html body #px.v2 .pxk canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.85) brightness(.34) contrast(1.15);transition:filter .35s,transform 6s ease-out;transform:scale(1.04)}
 html body #px.v2 .pxk:hover canvas{filter:grayscale(.6) brightness(.6)}
 html body #px.v2 .pxk.on canvas{filter:none;transform:scale(1.12)}
@@ -93,7 +93,7 @@ html body #px.v2 .pxk.sw::after{content:"";position:absolute;top:0;bottom:0;left
 @keyframes pxSw{to{left:130%}}
 html body #px.v2 .pxk .tx{position:absolute;left:0;right:0;bottom:0;top:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 1.1vw 2.2vh;color:#fff}
 html body #px.v2 .pxk .tx i{position:absolute;left:1.1vw;top:2.2vh;font:italic 800 clamp(14px,2.4vh,22px) var(--cd)!important;color:#ffffff80;letter-spacing:.04em}
-html body #px.v2 .pxk.on .tx i{color:#ff8a33}
+html body #px.v2 .pxk.on .tx i{color:var(--A2)}
 html body #px.v2 .pxk .tx b{font:italic 800 clamp(16px,2.8vh,25px)/1 var(--cd)!important;letter-spacing:.02em;text-transform:uppercase!important;color:#e8eaee;word-break:keep-all;overflow-wrap:normal;hyphens:none}
 html body #px.v2 .pxk.on .tx b{font-size:clamp(28px,5.6vh,50px)!important;color:#fff}
 html body #px.v2 .pxk .tx p{display:none;margin:.9vh 0 1.8vh;font:400 clamp(12px,1.85vh,15px)/1.45 var(--gt);color:#d6d9de;max-width:27vw}
@@ -102,29 +102,29 @@ html body #px.v2 .its{display:flex;flex-direction:column;gap:4px}
 html body #px.v2 .pxi{position:relative;display:flex;align-items:center;height:clamp(30px,4.6vh,42px);padding:0 14px 0 18px;background:#000000a8;box-shadow:inset 3px 0 0 #ffffff40;font:italic 700 clamp(15px,2.5vh,22px) var(--cd)!important;letter-spacing:.05em;text-transform:uppercase!important;color:#fff;cursor:pointer;animation:pxIn .3s both;transition:background .12s,color .12s,padding .15s}
 html body #px.v2 .pxi:nth-child(2){animation-delay:.04s}html body #px.v2 .pxi:nth-child(3){animation-delay:.08s}html body #px.v2 .pxi:nth-child(4){animation-delay:.12s}html body #px.v2 .pxi:nth-child(5){animation-delay:.16s}
 html body #px.v2 .pxi em{margin-left:auto;font:italic 700 .7em var(--cd)!important;letter-spacing:.14em;opacity:.45}
-html body #px.v2 .pxi.on{background:#fff;color:#08090b;box-shadow:inset 6px 0 0 #ff6a00;padding-left:24px}
-html body #px.v2 .pxi.on em{opacity:1;color:#ff6a00}
-html body #px.v2 .pxi.lock{color:#ffffff70}html body #px.v2 .pxi.lock.on{color:#08090b90}
+html body #px.v2 .pxi.on{background:var(--FB);color:var(--FT);box-shadow:inset 6px 0 0 var(--AB);padding-left:24px}
+html body #px.v2 .pxi.on em{opacity:1;color:var(--FT)}
+html body #px.v2 .pxi.lock{color:#ffffff70}html body #px.v2 .pxi.lock.on{color:var(--FT)}
 @keyframes pxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 html body #px.v2 .pxft{position:absolute;left:3.4vw;right:auto;bottom:3vh;display:flex;gap:26px;font:italic 700 clamp(12px,1.9vh,16px) var(--cd)!important;letter-spacing:.12em;text-transform:uppercase!important;color:#c9ccd1}
-html body #px.v2 .pxft b{display:inline-block;margin-right:8px;padding:1px 8px;background:#fff;color:#08090b;font:italic 800 1em var(--cd)!important;letter-spacing:.06em}
+html body #px.v2 .pxft b{display:inline-block;margin-right:8px;padding:1px 8px;background:var(--FB);color:var(--FT);font:italic 800 1em var(--cd)!important;letter-spacing:.06em}
 /* pause: a plain list on the left, the race still visible on the right */
 html body #pause{background:linear-gradient(90deg,#000000e8 0%,#000000b0 34%,#00000020 70%)!important;backdrop-filter:none!important;justify-content:flex-start!important;align-items:center!important}
 html body #pause .w{position:absolute!important;left:6vw!important;top:50%!important;transform:translateY(-50%)!important;width:min(26vw,380px)!important;min-width:280px;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
 html body #pause .w .tb{text-align:left!important;padding:0 0 1.2vh!important;margin:0 0 2.4vh!important;background:none!important;border:0!important;border-bottom:1px solid #ffffff30!important;box-shadow:none!important;font:italic 900 clamp(40px,9vh,80px)/1 var(--cd)!important;letter-spacing:.01em!important;text-transform:uppercase!important;color:#fff!important;position:relative}
-html body #pause .w .tb::after{content:"";position:absolute;left:0;bottom:-2px;width:64px;height:3px;background:#ff6a00}
+html body #pause .w .tb::after{content:"";position:absolute;left:0;bottom:-2px;width:64px;height:3px;background:var(--A)}
 html body #pause .w .b{padding:0!important;display:flex!important;flex-direction:column;gap:4px}
 html body #pause .w .b button{display:flex!important;align-items:center;width:100%!important;height:clamp(38px,6vh,54px)!important;margin:0!important;padding:0 18px!important;text-align:left!important;background:#00000080!important;border:0!important;box-shadow:inset 3px 0 0 #ffffff40!important;clip-path:none!important;color:#fff!important;font:italic 700 clamp(18px,3.2vh,28px) var(--cd)!important;letter-spacing:.05em!important;text-transform:uppercase!important;transform:none!important;transition:background .12s,padding .15s}
-html body #pause .w .b button:hover,html body #pause .w .b button:focus{background:#fff!important;color:#08090b!important;box-shadow:inset 6px 0 0 #ff6a00!important;padding-left:26px!important;transform:none!important}
+html body #pause .w .b button:hover,html body #pause .w .b button:focus{background:var(--FB)!important;color:var(--FT)!important;box-shadow:inset 6px 0 0 var(--AB)!important;padding-left:26px!important;transform:none!important}
 /* every other screen: buttons, tabs and chips in the same type and the same white focus */
 html body #s8show button,html body #ptOptions button,html body #s8career button,html body #s8res button,html body #s8setup button,html body #s8quick button,html body #s8cards button,html body #s8pick button{font-family:var(--cd)!important;font-style:italic!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase!important;clip-path:none!important}
 html body .gc,html body .mk{clip-path:none!important;border:0!important;background:#0d0e11!important;box-shadow:inset 0 3px 0 #ffffff1c,0 6px 18px #0008!important;transform:none!important;transition:box-shadow .15s,background .15s}
-html body .gc:hover,html body .mk:hover{background:#15171b!important;box-shadow:inset 0 0 0 2px #fff,inset 0 5px 0 #ff6a00,0 10px 26px #000a!important;transform:none!important}
-html body .gc.sel{box-shadow:inset 0 0 0 2px #ff6a00,0 10px 26px #000a!important;background:#1a130c!important}
+html body .gc:hover,html body .mk:hover{background:#15171b!important;box-shadow:inset 0 0 0 2px #fff,inset 0 5px 0 var(--A),0 10px 26px #000a!important;transform:none!important}
+html body .gc.sel{box-shadow:inset 0 0 0 2px var(--A),0 10px 26px #000a!important;background:#1a130c!important}
 html body .gc .th{background:linear-gradient(180deg,#2a2c31,#141518)!important}
 html body .gc b,html body .gc .nm,html body .mk b,html body .mk .nm{font-family:var(--cd)!important;font-style:italic!important;font-weight:800!important;letter-spacing:.03em!important;text-transform:uppercase!important}
 html body #ptOptions{background:radial-gradient(120% 120% at 30% 20%,#1a1c20,#060607 70%)!important}
-html body #ptOptions>div,html body #ptOptions .w,html body #ptOptions section{background:#0d0e11ee!important;box-shadow:inset 0 3px 0 #ff6a00!important;border:0!important}
+html body #ptOptions>div,html body #ptOptions .w,html body #ptOptions section{background:#0d0e11ee!important;box-shadow:inset 0 3px 0 var(--A)!important;border:0!important}
 html body #px.v2 .pxi::before{display:none!important}
 html body #pxBar .pxlg *,html body #pxBar .pxdv *:not(small),html body #pxBar .pxcl b,html body #pxBar .pxcl span,html body #px.v2 .pxi *,html body #px.v2 .pxft b,html body #px.v2 .pxcar span{font-family:inherit!important;font-style:inherit!important}
 html body #pxBar .pxlg b{font-weight:900!important}
@@ -132,32 +132,43 @@ html body #pause .w::before,html body #pause .w::after,html body #pause .w .b::b
 html body #pause .w .b button *{font:inherit!important}
 html body #pause .w .b button,html body #pause .w,html body #pause .w .tb{border-radius:0!important}html body #pause .w .tb::before{display:none!important}html body #pause .w .tb{text-shadow:0 4px 20px #000c!important}
 /* career hub in the same look */
-html body #s8career.gcOn .gcDlg{background:#000000cc!important;box-shadow:inset 0 3px 0 #ff6a00,0 20px 50px #000a!important;border:0!important;backdrop-filter:none!important}
+html body #s8career.gcOn .gcDlg{background:#000000cc!important;box-shadow:inset 0 3px 0 var(--A),0 20px 50px #000a!important;border:0!important;backdrop-filter:none!important}
 html body #s8career.gcOn .gcDlg.on{transform:translate(0,-50%)!important}
-html body #s8career.gcOn .gcDlg h6{font:italic 700 clamp(12px,1.8vh,15px) var(--cd)!important;letter-spacing:.16em!important;color:#ffb070!important}
+html body #s8career.gcOn .gcDlg h6{font:italic 700 clamp(12px,1.8vh,15px) var(--cd)!important;letter-spacing:.16em!important;color:var(--A2)!important}
 html body #s8career.gcOn .gcPf2 b{font:italic 800 clamp(22px,3.6vh,32px)/1 var(--cd)!important;text-transform:uppercase!important;letter-spacing:.02em!important}
 html body #s8career.gcOn .gcCh{gap:4px!important}
 html body #s8career.gcOn .gcRow{height:clamp(38px,5.6vh,52px)!important;padding:0 16px 0 18px!important;background:#ffffff0d!important;box-shadow:inset 3px 0 0 #ffffff40!important;color:#fff!important;font:italic 700 clamp(15px,2.4vh,22px) var(--cd)!important;letter-spacing:.05em!important;text-transform:uppercase!important;white-space:nowrap;text-shadow:none!important;transition:background .12s,padding .15s!important}
 html body #s8career.gcOn .gcRow:hover{background:#ffffff1c!important}
-html body #s8career.gcOn .gcRow.on{background:#fff!important;color:#08090b!important;box-shadow:inset 6px 0 0 #ff6a00!important;padding-left:24px!important}
-html body #s8career.gcOn .gcRow.on .mi{transform:none!important;color:#08090b}
+html body #s8career.gcOn .gcRow.on{background:var(--FB)!important;color:var(--FT)!important;box-shadow:inset 6px 0 0 var(--AB)!important;padding-left:24px!important}
+html body #s8career.gcOn .gcRow.on .mi{transform:none!important;color:var(--FT)}
 html body #s8career.gcOn .gcRow em{font:italic 700 .6em var(--cd)!important;letter-spacing:.14em!important;color:#ffffff80!important}
-html body #s8career.gcOn .gcRow.on em{color:#ff6a00!important}
+html body #s8career.gcOn .gcRow.on em{color:var(--FT)!important;opacity:.7}
 html body #s8career.gcOn .gcRow.on::after,html body #s8career.gcOn .gcO.on::after{display:none!important}
 html body #s8career.gcOn .gcO{background:#ffffff0d!important;box-shadow:inset 3px 0 0 #ffffff40!important}
-html body #s8career.gcOn .gcO.on{background:#fff!important;box-shadow:inset 6px 0 0 #ff6a00!important}
-html body #s8career.gcOn .gcO.on b,html body #s8career.gcOn .gcO.on em,html body #s8career.gcOn .gcO.on small,html body #s8career.gcOn .gcO.on .pz u{color:#08090b!important}
+html body #s8career.gcOn .gcO.on{background:var(--FB)!important;box-shadow:inset 6px 0 0 var(--AB)!important}
+html body #s8career.gcOn .gcO.on b,html body #s8career.gcOn .gcO.on em,html body #s8career.gcOn .gcO.on small,html body #s8career.gcOn .gcO.on .pz u{color:var(--FT)!important}
 html body #s8career.gcOn .gcO b{font:italic 700 clamp(16px,2.5vh,21px) var(--cd)!important;text-transform:uppercase!important;letter-spacing:.03em!important}
-html body #s8career.gcOn .gcO em{color:#ffb070!important}
+html body #s8career.gcOn .gcO em{color:var(--A2)!important}
 html body #s8career.gcOn .gcTier,html body #s8career.gcOn .gcCarI,html body #s8career.gcOn .gcBox{background:#000000c0!important;box-shadow:inset 0 3px 0 #ffffff26!important;border:0!important}
 html body #s8career.gcOn .gcTier{top:11vh!important;left:3.4vw!important}html body #s8career.gcOn .gcCarI{left:3.4vw!important}
 html body #s8career.gcOn .gcTier b,html body #s8career.gcOn .gcCarI b{font:italic 800 clamp(15px,2.4vh,20px) var(--cd)!important;text-transform:uppercase!important;letter-spacing:.04em!important}
-html body #s8career.gcOn .gcTier .bar i{background:#ff6a00!important;box-shadow:none!important}
-html body #s8career.gcOn .gcCarI .cd i u{background:#fff!important}
-html body #s8career.gcOn .gcBox{box-shadow:inset 0 3px 0 #ff6a00!important}
-html body #s8career.gcOn .gcBox b,html body #s8career.gcOn .gcBub b{font:italic 800 clamp(16px,2.6vh,22px) var(--cd)!important;text-transform:uppercase!important;color:#ffb070!important;letter-spacing:.04em!important}
-html body #s8career.gcOn .gcBub{background:#000000d8!important;box-shadow:inset 3px 0 0 #ff6a00!important}
+html body #s8career.gcOn .gcTier .bar i{background:var(--A)!important;box-shadow:none!important}
+html body #s8career.gcOn .gcCarI .cd i u{background:var(--FB)!important}
+html body #s8career.gcOn .gcBox{box-shadow:inset 0 3px 0 var(--A)!important}
+html body #s8career.gcOn .gcBox b,html body #s8career.gcOn .gcBub b{font:italic 800 clamp(16px,2.6vh,22px) var(--cd)!important;text-transform:uppercase!important;color:var(--A2)!important;letter-spacing:.04em!important}
+html body #s8career.gcOn .gcBub{background:#000000d8!important;box-shadow:inset 3px 0 0 var(--A)!important}
 html body #s8career.gcOn .gcBub::after{background:#000000d8!important;box-shadow:none!important}
+
+/* ===== ROUND 46 palettes, from PS3 racing games. Neon (Juiced 2: black, hot pink, electric cyan) is the default; Silver (GT5: graphite, silver focus, GT red); Yellow (Burnout Paradise: black and taxi yellow) ===== */
+:root,body.th-neon{--A:#ff2d78;--A2:#45e4ff;--FB:linear-gradient(90deg,#ff2d78,#ff4f5e);--FT:#ffffff;--AB:#45e4ff;--TINT:linear-gradient(0deg,#0e0318f2 0%,#1c063470 34%,#0000 66%),linear-gradient(90deg,#14052a90,#0000 50%)}
+body.th-silver{--A:#e3062c;--A2:#c9d1db;--FB:linear-gradient(180deg,#ffffff,#d5dae1);--FT:#0b0d10;--AB:#e3062c;--TINT:linear-gradient(0deg,#05080cf0 0%,#0a101860 34%,#0000 66%)}
+body.th-yellow{--A:#ffd200;--A2:#ffd200;--FB:#ffd200;--FT:#0a0a0a;--AB:#0a0a0a;--TINT:linear-gradient(0deg,#070604f0 0%,#0a080460 34%,#0000 66%)}
+html body #pxBar .pxlg i,html body #px.v2 .pxcar small{color:var(--A)!important}
+html body #px.v2 .pxk .tx i,html body #pxBar .pxcl>div:first-child b{color:var(--A2)!important}
+html body #px.v2 .pxk.on .tx i{color:var(--A)!important}
+html body .gtTw .r.me b,html body .gtTw .r.me span{background:var(--FB)!important;color:var(--FT)!important}
+html body #px.v2 .pxk:not(.on) .sh{background:linear-gradient(0deg,#000000f8 0%,#000000c0 45%,color-mix(in srgb,var(--A) 12%,#000000a0) 100%)!important}
+html body #px.v2 .pxk:not(.on){box-shadow:inset 0 3px 0 color-mix(in srgb,var(--A) 55%,transparent),0 10px 30px #0009!important}
 `;css.textContent+=`
 /* ---- one top bar on every screen (Hakan: the tab at the top stays the same); the screens' own headers keep their space but are not drawn ---- */
 #pxBar{position:fixed;left:3.4vw;right:3.4vw;top:3.2vh;height:5.6vh;z-index:9000;display:none;align-items:center;gap:20px;border-bottom:1px solid #ffffff40;padding-bottom:1.6vh;color:#fff;font-family:var(--gt,"Inter","Segoe UI",Arial,sans-serif);pointer-events:none}
@@ -321,6 +332,10 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
   let t='';if(scr==='menu')t='';else if(scr==='s8show')t=(P.SR&&P.SR.kind==='brand')?'Brand Central':'Garage';else if(scr==='s8career')t='Career';else if(TITLES[scr])t=TITLES[scr];else{const h2=document.querySelector('#'+scr+' .hdr h2');t=h2?h2.textContent.replace(/\s+/g,' ').trim():''}
   const sc=$('pxSc');if(t!==last){last=t;sc.textContent=t;sc.style.display=t?'':'none'}}catch(e){}};
  setInterval(tick,400);tick()}
+/* ---- colour themes (round 46) ---- */
+{const TH=['neon','silver','yellow'],NM={neon:'Neon',silver:'Silver',yellow:'Yellow'};let cur='neon';try{cur=localStorage.getItem('pt-theme')||'neon'}catch(e){}if(!TH.includes(cur))cur='neon';
+ const ap=()=>{if(!document.body)return setTimeout(ap,50);TH.forEach(t=>document.body.classList.toggle('th-'+t,t===cur))};ap();
+ P.themeName=()=>NM[cur];P.themeSet=t=>{if(!TH.includes(t))return;cur=t;try{localStorage.setItem('pt-theme',t)}catch(e){}ap()};P.themeNext=()=>P.themeSet(TH[(TH.indexOf(cur)+1)%TH.length])}
 /* ---- main menu, round 45 (Hakan: bring the old 3D scenes back, the buttons have to be good): the rendered race scenes run behind it with a slow camera drift,
    the categories are picture cards along the bottom and the focused one opens up to show what it holds. Every action still calls the game's own (hidden) buttons ---- */
 {const $=id=>document.getElementById(id),sfx=n=>{try{P.sfx&&P.sfx(n)}catch(e){}};
@@ -332,7 +347,7 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
   cats=old.map((b,i)=>({k:b.dataset.k||'t'+i,n:NM[b.dataset.k]||(b.querySelector('b')?b.querySelector('b').textContent:'').replace(/NEW$/,'').trim(),old:b,items:()=>[{l:GO[b.dataset.k]||'Open',go:()=>b.click()}]}));
   const qi=cats.findIndex(c=>c.k==='quick');if(qi>=0)cats[qi].items=()=>[...drop.querySelectorAll('.gxi')].map(e=>({l:e.querySelector('span')?e.querySelector('span').textContent:e.textContent,lock:e.classList.contains('lock'),go:()=>e.click()}));
   cats.push({k:'driver',n:'Driver',items:()=>[{l:'Change driver name',go:()=>{P.registerDriver&&P.registerDriver(()=>{try{P.menuStats&&P.menuStats()}catch(e){}car()},{rename:1})}}]});
-  cats.push({k:'set',n:'Settings',items:()=>[{l:'Open settings',go:()=>$('gxSet').click()}]});
+  cats.push({k:'set',n:'Settings',items:()=>[{l:'Open settings',go:()=>$('gxSet').click()},{l:'Colours: '+P.themeName(),go:()=>{P.themeNext();draw()}}]});
   cats.push({k:'log',n:'Update log',items:()=>[{l:'What is new',go:()=>$('gxLog').click()}]});
   M=document.createElement('div');M.id='px';M.className='v2';
   M.innerHTML='<div class="pxcar"><small>Current car</small><b></b><span></span></div><div class="pxrow"></div>'+
