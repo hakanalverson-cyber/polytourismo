@@ -128,7 +128,7 @@ function wipe(){try{WP.classList.remove('go');void WP.offsetWidth;WP.classList.a
 show=n=>{const was=scr;if(n==='s8setup'&&was!=='s8setup'){const gb=document.getElementById('gxSu'),sc=document.getElementById('s8setup');if(sc&&(!gb||!gb.firstChild||!sc.classList.contains('gxOn')))sc.classList.add('gxWait')}if(n!=='s8setup'&&n!=='ptOptions'&&ST.custom){const c=ST.custom;ST.custom=null;if(c.leave)c.leave()}if(was==='s8show'&&n==='s8setup')wipe();rawShow(n);if(was!==n&&['s8cards','s8quick','s8pick','s8rally','s8setup','s8career','s8show'].includes(n)){const e=$(n);e.classList.add('enter');clearTimeout(e._en);e._en=setTimeout(()=>e.classList.remove('enter'),900)}if(was!==n&&P.sfx&&['s8cards','s8quick','s8pick','s8rally','s8setup','s8career','s8show','s8res','menu'].includes(n))P.sfx('whoosh');for(const id of SCREENS)$(id).classList.toggle('on',id===n);
  {const b=$('v8Bg');if(b){const on=['s8cards','s8pick','s8rally','s8career','s8setup'].includes(n),was=b.classList.contains('on');b.classList.toggle('on',on);if(on&&!was&&P.v8Bg){b.textContent='';P.v8Bg()}}}
  $$('.crv',root).forEach(e=>e.textContent=fmtCr(P.SV().cr));
- if(was==='s8show'&&n!=='s8show')studioOff();
+ if((was==='s8show'||was==='menu')&&n!=='s8show'&&n!=='menu')studioOff();
  if(['menu','s8cards','s8quick','s8pick','s8rally','s8setup','s8career','s8res'].includes(n))refreshMenuCars();
  if(n==='menu'&&P.menuStats)P.menuStats();
  /* the start-line card belongs to the race: never leave it over a menu */if(n!=='game'&&n!=='pause'&&n!=='ptOptions'){const e=document.getElementById('rlPrep');if(e)e.style.display='none';document.body.classList.remove('rprep')}};
@@ -856,9 +856,9 @@ function drawShow(dt){studioOn();ensureStudio();if(P.studioDress)P.studioDress(S
 let menuAng=.6;
 function drawMenu3d(dt){const sl=(P.SV().sel&&P.SV().sel[0])||{id:'merc',alt:0};SR.kind='garage';SR.id=sl.id;SR.alt=sl.alt||0;SR.rally=false;studioOn();ensureStudio();if(P.studioDress)P.studioDress(S,SR);
  const idx=P.modelOf(SR.id,SR.alt);if(S.idx!==idx&&CAR_MODELS[idx])setStudioCar(idx);if(S.car)S.car.visible=true;S.rev=null;
- menuAng+=dt*.3;S.turn.rotation.y=menuAng;const W=R.domElement.width,H=R.domElement.height;S.cam.aspect=W/H;const ca=.5+Math.sin(T0*.15)*.1;S.cam.position.set(Math.sin(ca)*12.2,2.3+Math.sin(T0*.2)*.12,Math.cos(ca)*12.2);S.cam.lookAt(0,.7,0);
- S.cam.setViewOffset(W,H,-W*.13,-H*.06,W,H);S.cam.updateProjectionMatrix();R.setScissorTest(false);R.setViewport(0,0,W,H);S.post.render(S.sc,S.cam);R.setRenderTarget(null)}
-/* Dec 20 round 45 (Hakan: bring the old 3D menu scenes back): the turntable is off again, the menu sits on the rendered race scenes */P.menu3dOn=false;
+ menuAng+=dt*.3;S.turn.rotation.y=menuAng;const W=R.domElement.width,H=R.domElement.height;S.cam.aspect=W/H;const ca=.5+Math.sin(T0*.15)*.1;S.cam.position.set(Math.sin(ca)*13,2.2+Math.sin(T0*.2)*.12,Math.cos(ca)*13);S.cam.lookAt(0,.7,0);
+ S.cam.setViewOffset(W,H,-W*.10,H*.09,W,H);S.cam.updateProjectionMatrix();R.setScissorTest(false);R.setViewport(0,0,W,H);S.post.render(S.sc,S.cam);R.setRenderTarget(null)}
+/* Dec 20 round 45 (Hakan: bring the old 3D menu scenes back): the turntable is off again, the menu sits on the rendered race scenes */P.menu3dOn=true;
 /* ---- garage cards: every car as a card, owned in colour, the rest blacked out ---- */
 try{SR.of=localStorage.getItem('pt9-ownfirst')==='1'}catch(e){SR.of=false}
 const THQ=[];let thRun=0,thIO=null;
@@ -1118,7 +1118,7 @@ addEventListener('keydown',e=>{
  if(scr==='s8res'&&e.code==='Enter'){if(P.resHook){const h=P.resHook;P.resHook=null;h();return}resContinue()}});
 
 /* ================= frame loop ================= */
-const MENU_BG=['menu','s8cards','s8quick','s8pick','s8rally','s8setup','s8career','s8res'];let CVH=false;
+const MENU_BG=['s8cards','s8quick','s8pick','s8rally','s8setup','s8career','s8res'];let CVH=false;
 frame=function(n){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;dtf=dt;T0+=dt;
  {const mn=MENU_BG.includes(scr)&&!(RACE&&scr==='s8res');if(mn!==CVH){CVH=mn;R.domElement.style.visibility=mn?'hidden':''}}
  if(RACE&&(scr==='game'||scr==='pause'||scr==='s8res')){if(!paused)step(dt);drawRace(dt);if(scr==='game')hudUpdate()}

@@ -541,7 +541,7 @@ function pickAt(cx,cy){if(!GS.ok)return null;MV.set(cx/innerWidth*2-1,-(cy/inner
  /* the computer: the laptop and the top of the cart it sits on */
  if(GS.laptop){const b=new THREE.Box3().setFromObject(GS.laptop).expandByVector(V3(.12,.08,.12));const h=RC.ray.intersectBox(b,V3());if(h)hit('pc',h.distanceTo(RC.ray.origin)-.15)}
  if(best&&best!=='car'&&best!=='pc')GS.cur=RC.ray.at(GS.cam.position.distanceTo(headOf(best)),V3());return best}
-{const f0=frame;let vis=false;const MENU_BG=['menu','s8cards','s8quick','s8pick','s8setup','s8career','s8res'];
+{const f0=frame;let vis=false;const MENU_BG=['s8cards','s8quick','s8pick','s8setup','s8career','s8res'];
  frame=function(n){if(scr==='s8career'&&GS.ok&&sec.classList.contains('gcOn')){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;dtf=dt;T0+=dt;
    /* other screens (split-screen races, the bike mode, the menu previews) leave a viewport or scissor of their own behind, and the adaptive
       resolution resizes the canvas under it: start every garage frame from the full canvas so the picture never ends up in a corner */

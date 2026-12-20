@@ -133,6 +133,26 @@ html body #pause .w .b button{display:flex!important;align-items:center;width:10
 html body #pause .w .b button,html body #pause .w,html body #pause .w .tb{border-radius:0!important}
 html body #pause .w .b button{text-transform:uppercase!important;clip-path:polygon(0 0,100% 0,100% 100%,14px 100%)!important}
 html body #pause .w .tb{text-shadow:0 3px 14px #000!important}
+/* ===== round 48: the 3D showroom car is the hero, the tiles run along the bottom, a plain pause menu ===== */
+html body.ps3m #menu #gxBg{display:none!important}
+html body.ps3m #menu{background:none!important}
+html body #px.v3 .pxmap{opacity:.22;-webkit-mask-image:linear-gradient(90deg,#0000 20%,#000 60%);mask-image:linear-gradient(90deg,#0000 20%,#000 60%)}
+html body #px.v3 .pxgrid{opacity:.5}
+html body #px.v3{background:linear-gradient(0deg,#02040af0 0%,#02040a90 34%,#0000 56%),radial-gradient(90% 90% at 62% 40%,#2a4a7a40,#02040a00 60%)!important}
+html body #px.v3 .pxmos{top:auto!important;bottom:11.5vh!important;height:25vh;grid-template-columns:repeat(4,1fr)!important;grid-template-rows:1fr!important;gap:.9vw!important;left:24.6vw!important}
+html body #px.v3 .pxk:nth-child(1){grid-area:1/1}html body #px.v3 .pxk:nth-child(2){grid-area:1/2}html body #px.v3 .pxk:nth-child(3){grid-area:1/3}html body #px.v3 .pxk:nth-child(4){grid-area:1/4}
+html body #px.v3 .pxk b,html body #px.v3 .pxk:nth-child(1) b,html body #px.v3 .pxk:nth-child(2) b,html body #px.v3 .pxk:nth-child(n+3) b{top:auto!important;bottom:1.2vh!important;left:1vw!important;right:auto!important;font:500 clamp(16px,2.9vh,26px) "PT Cond",var(--gt)!important;-webkit-text-stroke:0!important;color:#fff!important;text-shadow:0 2px 8px #000!important;letter-spacing:.06em;text-transform:uppercase}
+html body #px.v3 .pxcur{position:fixed!important;grid-area:auto!important;right:3vw;top:11vh;left:auto;bottom:auto;text-align:right;align-items:flex-end;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;max-width:34vw}
+html body #px.v3 .pxcur b{font:300 clamp(24px,5.6vh,52px)/1 var(--gt)!important;letter-spacing:-.01em;text-transform:uppercase;text-shadow:0 3px 16px #000}
+html body #px.v3 .pxcur span{text-shadow:0 2px 8px #000}
+html body #px.v3 .pxdesc{bottom:8.6vh!important}
+/* pause: left column of bars, big title, nothing else */
+html body #pause{background:linear-gradient(90deg,#02040af2 0%,#02040ad8 30%,#02040a40 66%,#0000 100%)!important}
+html body #pause .w{left:0!important;top:0!important;bottom:0!important;transform:none!important;width:30vw!important;min-width:320px;padding:14vh 2.2vw 0 4.4vw!important;display:flex;flex-direction:column;background:linear-gradient(90deg,#05070cf5,#05070c00)!important;border-left:3.4vw solid #0e1015!important}
+html body #pause .w .tb{font:900 clamp(30px,6.4vh,58px)/1 var(--gt)!important;margin:0 0 3vh!important;padding:0 0 1.4vh!important}
+html body #pause .w .b{gap:6px!important}
+html body #pause .w .b button{height:clamp(40px,6.4vh,58px)!important;clip-path:none!important;justify-content:flex-end!important}
+html body #pause .w .tb::after{width:96px!important;height:3px!important;background:#2a8cf0!important}
 /* cards: framed tiles */
 html body .gc,html body .mk{background:#06080dee!important;border:2px solid #dfe6f0!important;box-shadow:0 0 0 1px #000,0 8px 18px #0009!important;clip-path:none!important}
 html body .gc:hover,html body .mk:hover{box-shadow:0 0 0 1px #000,0 0 0 4px #2a8cf0,0 0 28px #2a8cf0cc,0 12px 26px #000a!important;background:#0c1220!important}
