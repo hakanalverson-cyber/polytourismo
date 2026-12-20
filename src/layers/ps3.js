@@ -37,62 +37,6 @@ const css=document.createElement('style');css.id='ps3css';css.textContent=`
 #ps3Cf .bt{display:flex;gap:12px;justify-content:center}#ps3Cf .bt .k{width:150px;height:44px}
 @media (max-width:900px){#ps3Reg{flex-direction:column;gap:14px;padding-top:7vh}#ps3Reg .lic{width:min(330px,70vw)}#ps3Reg .kb{width:92vw}}
 
-/* ===== ROUND 44: angular slab layout language (replaces the glossy pill look everywhere) ===== */
-:root{--sk:14px}
-html body #pxBar{left:0!important;right:0!important;top:2.6vh!important;height:5.4vh!important;padding:0 3vw 0 0!important;border:0!important;gap:6px!important;align-items:stretch!important}
-html body #pxBar::after{display:none!important}
-html body #pxBar>*{display:flex;align-items:center;padding:0 22px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#101114f2!important;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);text-transform:uppercase;font:italic 800 clamp(13px,2.1vh,19px) var(--gt)!important;letter-spacing:.1em!important;text-shadow:none!important}
-html body #pxBar .pxlg{background:#ff6a00!important;color:#0b0b0c!important;padding:0 34px 0 3.4vw!important;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)!important;font-size:clamp(18px,3.2vh,30px)!important}
-html body #pxBar .pxlg i{color:#fff!important;margin-left:.3em}
-html body #pxBar .pxdv{background:#1d1f24f2!important;gap:14px;color:#fff}
-html body #pxBar .pxdv small{opacity:.55!important;font-size:.7em;letter-spacing:.14em}
-html body #pxBar .pxdv:hover{background:#ff6a00!important;color:#0b0b0c}
-html body #pxBar .pxsc{background:#ffffff!important;color:#0b0b0c!important;margin-left:6px}
-html body #pxBar .pxcl{background:none!important;clip-path:none!important;padding:0!important;gap:6px!important;margin-left:auto}
-html body #pxBar .pxcl>div{background:#101114f2;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);padding:0 26px;display:flex;flex-direction:column;justify-content:center;font:italic 800 clamp(13px,2.1vh,19px) var(--gt);letter-spacing:.08em}
-html body #pxBar .pxcl b{color:#ff9d4d!important;font-weight:800!important}
-html body #pxBar .pxcl small{font-size:.55em!important;letter-spacing:.2em!important;text-align:left!important;opacity:.55!important}
-/* main menu: a stack of slabs on the left, the car on the right */
-html body #px{background:linear-gradient(100deg,#07080ae6 0%,#07080a99 34%,#07080a00 58%),linear-gradient(180deg,#07080a88 0%,#07080a00 25%,#07080a00 70%,#07080aee 100%)!important}
-html body #px .pxtrk{left:0!important;top:14vh!important;height:auto!important;width:27vw!important;min-width:300px;transform:none!important;display:flex;flex-direction:column;gap:.9vh}
-html body #px .pxc{position:static!important;width:auto!important;flex-direction:row!important;align-items:center!important;gap:16px!important;height:clamp(40px,6.4vh,62px);padding:0 30px 0 3.4vw;opacity:1!important;background:#101114ee;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);transition:transform .18s,background .18s;margin-left:0}
-html body #px .pxc>i{font:italic 800 clamp(11px,1.7vh,15px) var(--gt);color:#ff8a2a;letter-spacing:.1em;min-width:1.6em}
-html body #px .pxc .pxic{width:clamp(22px,3.4vh,32px)!important;background:none!important;box-shadow:none!important;border-radius:0!important;transform:none!important;color:#fff}
-html body #px .pxc .pxic svg{width:100%!important;height:100%!important}
-html body #px .pxc b{margin:0!important;font:italic 800 clamp(15px,2.7vh,26px) var(--gt)!important;letter-spacing:.1em!important;text-transform:uppercase;color:#fff;flex:1}
-html body #px .pxc small{display:none!important}
-html body #px .pxc:hover{background:#2a2c32ee}
-html body #px .pxc.on{background:#ff6a00!important;transform:translateX(2.4vw)}
-html body #px .pxc.on b,html body #px .pxc.on .pxic,html body #px .pxc.on>i{color:#0b0b0c!important}
-html body #px .pxls{left:calc(27vw + 3vw)!important;top:14vh!important;width:24vw!important;min-width:260px;gap:.8vh!important}
-html body #px .pxi{height:clamp(34px,5.4vh,50px)!important;padding:0 26px!important;border-radius:0!important;background:#ffffff!important;color:#0b0b0c!important;font:italic 800 clamp(13px,2.2vh,20px) var(--gt)!important;letter-spacing:.08em!important;text-transform:uppercase;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);box-shadow:none!important;transform:none!important;opacity:.82}
-html body #px .pxi::before{display:none!important}
-html body #px .pxi.on{background:#ff6a00!important;opacity:1;transform:translateX(10px)!important}
-html body #px .pxi em{color:#0b0b0c!important;opacity:.6}
-html body #px .pxdesc{position:absolute!important;left:3.4vw!important;top:auto!important;bottom:13vh;width:34vw!important;font:italic 600 clamp(13px,2vh,18px)/1.45 var(--gt)!important;color:#d4d6da!important;border-left:4px solid #ff6a00;padding-left:14px}
-html body #px .pxcap{right:0!important;bottom:7vh!important;background:#101114ee;padding:1.4vh 3.4vw 1.4vh 40px;clip-path:polygon(18px 0,100% 0,100% 100%,0 100%)}
-html body #px .pxcap small{color:#ff8a2a!important;font:italic 800 11px var(--gt)!important}
-html body #px .pxcap b{font:italic 800 clamp(20px,3.6vh,34px) var(--gt)!important}
-html body #px .pxcap p{color:#aeb2b8!important;font:italic 600 clamp(11px,1.7vh,15px) var(--gt)!important}
-html body #px .pxft{justify-content:flex-start!important;left:3.4vw!important;bottom:3vh!important;font:italic 700 12px var(--gt)!important;letter-spacing:.14em!important;text-transform:uppercase}
-html body #px .pxft b{border-radius:0!important;background:#fff!important;color:#0b0b0c!important;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);padding:2px 12px!important}
-/* pause */
-html body #pause{background:linear-gradient(90deg,#050506f2,#050506b0 50%,#05050640)!important;backdrop-filter:blur(3px)!important}
-html body #pause .w{border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;margin:0 auto 0 0!important;width:min(30vw,420px)!important;min-width:300px;padding-left:0!important}
-html body #pause .w .tb{text-align:left!important;font:italic 800 clamp(26px,5vh,46px) var(--gt)!important;text-transform:uppercase;letter-spacing:.1em!important;color:#ff6a00!important;padding:0 0 1.6vh 3.4vw!important}
-html body #pause .w .b{padding:0!important}
-html body #pause .w .b button{display:block;width:100%!important;text-align:left!important;border-radius:0!important;background:#101114f2!important;color:#fff!important;height:clamp(40px,6.2vh,58px)!important;margin:.8vh 0!important;padding:0 40px 0 3.4vw!important;font:italic 800 clamp(14px,2.4vh,22px) var(--gt)!important;letter-spacing:.1em!important;text-transform:uppercase;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);box-shadow:none!important;transform:none!important}
-html body #pause .w .b button:hover,html body #pause .w .b button:focus{background:#ff6a00!important;color:#0b0b0c!important;font-weight:800!important;transform:translateX(2vw)!important;box-shadow:none!important}
-/* cards (garage, brand central) */
-html body .gc,html body .mk{border-radius:0!important;background:#121316!important;box-shadow:none!important;border:0!important;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));border-top:4px solid #2a2c32!important;transform:none!important}
-html body .gc:hover,html body .mk:hover{border-top-color:#ff6a00!important;background:#1b1d21!important;transform:translateY(-2px)!important;box-shadow:none!important}
-html body .gc.sel{border-top-color:#ff6a00!important;background:#241608!important;box-shadow:none!important}
-html body .gc .th{border-radius:0!important;background:linear-gradient(180deg,#2b2d33,#17181b)!important}
-html body .gc *,html body .mk *{font-style:italic}
-/* settings */
-html body #ptOptions{background:linear-gradient(100deg,#060607,#101114 60%,#0a0a0b)!important}
-html body #ptOptions>div,html body #ptOptions .w,html body #ptOptions section{border-radius:0!important;background:#121316f2!important;box-shadow:none!important;border-left:4px solid #ff6a00!important}
-html body #ptOptions *{border-radius:0!important}
 /* race HUD matched */
 html body .gtP .pb,html body .gtBadge b,html body .gtTw .r b,html body .gtTw .r span,html body .gtRiv,html body .h8spd{border-radius:0!important;background:#0e0f12e8!important;box-shadow:none!important;border:0!important}
 html body .gtP .pb,html body .gtBadge b,html body .gtRiv{clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
@@ -102,18 +46,119 @@ html body .gtTw .r.me b,html body .gtTw .r.me span{background:#ff6a00!important;
 html body .gtTw .r em{border-radius:0!important;background:#e02a1f!important;box-shadow:none!important}
 html body .h8spd{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%)}
 html body .gtMir{border-radius:0!important;box-shadow:0 0 0 3px #0e0f12 inset!important}
-html body *:not(canvas):not(svg):not(path):not(circle):not(.dot):not(.av):not(input[type=range]){border-radius:0!important}
 html body #px .pxic svg{border-radius:0}
-html body .tg,html body .tgl,html body .sw{clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
-html body button,html body .chip,html body [class*=tab],html body .gc .tag{clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
-html body #pause .w .b button{clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
-html body #px .pxi,html body #px .pxc{clip-path:revert-layer}
 html body #ps3Cf .bx{background:#121316!important;border:0!important;border-left:5px solid #ff6a00!important;box-shadow:none!important}
 html body #ps3Cf .k.on,html body #ps3Reg .k.on{background:#ff6a00!important;color:#0b0b0c!important;box-shadow:none!important}
 html body #ps3Reg .k,html body #ps3Reg .lic{box-shadow:none!important;background-image:none!important;background-color:#16181c!important}
 html body #ps3Reg{background:linear-gradient(100deg,#060607,#101114 60%,#0a0a0b)!important}
 html body #ps3Reg .k.on{background-color:#ff6a00!important}
-html body #ps3Reg .lic .nm{color:#fff!important}html body #ps3Reg .lic .t b,html body #ps3Reg .lic .t span{color:#ff9d4d!important}\n`;css.textContent+=`
+html body #ps3Reg .lic .nm{color:#fff!important}html body #ps3Reg .lic .t b,html body #ps3Reg .lic .t span{color:#ff9d4d!important}\n
+/* ===== ROUND 45: one look for every menu. Condensed italic display type (Barlow Condensed), white for focus, orange only as a thin accent, square edges ===== */
+html body *:not(canvas):not(svg):not(path):not(circle):not(input[type=range]):not(#_p1):not(#_p2):not(#_p3),html body *:not(canvas)::before,html body *:not(canvas)::after{border-radius:0!important}
+html body #ps3Reg *:not(#_p1):not(#_p2):not(#_p3):not(#_p4){border-radius:0!important}
+/* the old rendered race scenes behind the main menu, with a slow camera drift */
+html body #menu #gxBg{display:block!important}
+html body #menu #gxBg canvas.on{animation:pxKB 16s cubic-bezier(.25,.6,.3,1) forwards!important}
+@keyframes pxKB{from{scale:1.13;translate:-1.6% .6%}to{scale:1.03;translate:0 0}}
+html body #menu #gxBg:after{background:linear-gradient(0deg,#000000f0 0%,#000000a0 30%,#00000000 62%),linear-gradient(180deg,#000000c0 0%,#00000000 20%),linear-gradient(90deg,#00000090 0%,#00000000 42%)!important}
+/* shared top bar */
+html body #pxBar{left:3.4vw!important;right:3.4vw!important;top:2.4vh!important;height:6vh!important;padding:0 0 1.2vh!important;gap:0!important;align-items:flex-end!important;border:0!important;border-bottom:1px solid #ffffff2a!important;background:none!important}
+html body #pxBar::after{display:block!important;left:0!important;bottom:-1px!important;width:7vw!important;height:3px!important;background:#ff6a00!important}
+html body #pxBar>*{background:none!important;clip-path:none!important;box-shadow:none!important;padding:0!important;text-shadow:0 2px 10px #0009!important}
+html body #pxBar .pxlg{display:flex;align-items:baseline;gap:.22em;font:italic 900 clamp(24px,4.4vh,40px)/1 var(--cd)!important;letter-spacing:.01em!important;color:#fff!important;padding-right:1.6vw!important}
+html body #pxBar .pxlg i{color:#ff6a00!important;margin:0!important}
+html body #pxBar .pxdv{display:flex;flex-direction:column;justify-content:flex-end;gap:0!important;padding:0 1.6vw!important;border-left:1px solid #ffffff2a!important;font:italic 700 clamp(15px,2.5vh,22px)/1.05 var(--cd)!important;letter-spacing:.04em!important;text-transform:uppercase!important;color:#fff!important;cursor:pointer}
+html body #pxBar .pxdv small{order:-1;font:600 clamp(9px,1.25vh,11px) var(--gt)!important;letter-spacing:.16em!important;opacity:.55!important;margin-bottom:2px}
+html body #pxBar .pxdv:hover{color:#ff8a33!important}
+html body #pxBar .pxsc{padding:0 1.6vw!important;border-left:1px solid #ffffff2a!important;margin:0!important;font:italic 800 clamp(20px,3.6vh,32px)/1 var(--cd)!important;letter-spacing:.03em!important;text-transform:uppercase!important;color:#fff!important}
+html body #pxBar .pxcl{margin-left:auto!important;display:flex!important;gap:0!important;align-items:flex-end!important}
+html body #pxBar .pxcl>div{background:none!important;clip-path:none!important;padding:0 0 0 1.6vw!important;margin-left:1.6vw;border-left:1px solid #ffffff2a;display:flex;flex-direction:column;align-items:flex-start;font:italic 700 clamp(15px,2.5vh,22px)/1.05 var(--cd)!important;letter-spacing:.04em!important}
+html body #pxBar .pxcl b{color:#fff!important;font-weight:700!important}html body #pxBar .pxcl>div:first-child b{color:#ffb070!important}
+html body #pxBar .pxcl small{font:600 clamp(9px,1.25vh,11px) var(--gt)!important;letter-spacing:.16em!important;opacity:.55!important;margin-bottom:2px}
+/* main menu */
+html body #px.v2{background:none!important;font-family:var(--gt)}
+html body #px.v2 .pxcar{position:absolute;left:3.4vw;top:13vh;max-width:60vw;text-shadow:0 2px 16px #000c}
+html body #px.v2 .pxcar small{display:flex;align-items:center;gap:10px;font:600 clamp(10px,1.4vh,12px) var(--gt);letter-spacing:.2em;text-transform:uppercase!important;color:#ffb070}
+html body #px.v2 .pxcar small::before{content:"";width:22px;height:2px;background:#ff6a00}
+html body #px.v2 .pxcar b{display:block;margin-top:.6vh;font:italic 900 clamp(30px,7vh,64px)/.95 var(--cd)!important;letter-spacing:.005em;text-transform:uppercase!important;color:#fff}
+html body #px.v2 .pxcar span{display:block;margin-top:1vh;font:italic 600 clamp(13px,2.1vh,18px) var(--cd)!important;letter-spacing:.12em;text-transform:uppercase!important;color:#d0d3d8}
+html body #px.v2 .pxrow{position:absolute;left:3.4vw;right:3.4vw;bottom:9vh;height:46vh;display:flex;gap:8px;align-items:stretch}
+html body #px.v2 .pxk{position:relative;flex:1 1 0;min-width:0;overflow:hidden;cursor:pointer;background:#0c0d10;box-shadow:inset 0 3px 0 #ffffff26,0 10px 30px #0009;transition:flex-grow .38s cubic-bezier(.2,.8,.2,1),flex-basis .38s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+html body #px.v2 .pxk.on{flex:0 0 31vw;box-shadow:inset 0 0 0 2px #fff,inset 0 5px 0 #ff6a00,0 14px 40px #000c}
+html body #px.v2 .pxk canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.85) brightness(.34) contrast(1.15);transition:filter .35s,transform 6s ease-out;transform:scale(1.04)}
+html body #px.v2 .pxk:hover canvas{filter:grayscale(.6) brightness(.6)}
+html body #px.v2 .pxk.on canvas{filter:none;transform:scale(1.12)}
+html body #px.v2 .pxk .sh{position:absolute;inset:0;background:linear-gradient(0deg,#000000f5 0%,#000000c8 45%,#00000020 85%)}
+html body #px.v2 .pxk.sw::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,#fff0,#ffffff38,#fff0);animation:pxSw .7s ease-out forwards;pointer-events:none}
+@keyframes pxSw{to{left:130%}}
+html body #px.v2 .pxk .tx{position:absolute;left:0;right:0;bottom:0;top:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 1.1vw 2.2vh;color:#fff}
+html body #px.v2 .pxk .tx i{position:absolute;left:1.1vw;top:2.2vh;font:italic 800 clamp(14px,2.4vh,22px) var(--cd)!important;color:#ffffff80;letter-spacing:.04em}
+html body #px.v2 .pxk.on .tx i{color:#ff8a33}
+html body #px.v2 .pxk .tx b{font:italic 800 clamp(16px,2.8vh,25px)/1 var(--cd)!important;letter-spacing:.02em;text-transform:uppercase!important;color:#e8eaee;word-break:keep-all;overflow-wrap:normal;hyphens:none}
+html body #px.v2 .pxk.on .tx b{font-size:clamp(28px,5.6vh,50px)!important;color:#fff}
+html body #px.v2 .pxk .tx p{display:none;margin:.9vh 0 1.8vh;font:400 clamp(12px,1.85vh,15px)/1.45 var(--gt);color:#d6d9de;max-width:27vw}
+html body #px.v2 .pxk.on .tx p{display:block;animation:pxIn .35s .1s both}
+html body #px.v2 .its{display:flex;flex-direction:column;gap:4px}
+html body #px.v2 .pxi{position:relative;display:flex;align-items:center;height:clamp(30px,4.6vh,42px);padding:0 14px 0 18px;background:#000000a8;box-shadow:inset 3px 0 0 #ffffff40;font:italic 700 clamp(15px,2.5vh,22px) var(--cd)!important;letter-spacing:.05em;text-transform:uppercase!important;color:#fff;cursor:pointer;animation:pxIn .3s both;transition:background .12s,color .12s,padding .15s}
+html body #px.v2 .pxi:nth-child(2){animation-delay:.04s}html body #px.v2 .pxi:nth-child(3){animation-delay:.08s}html body #px.v2 .pxi:nth-child(4){animation-delay:.12s}html body #px.v2 .pxi:nth-child(5){animation-delay:.16s}
+html body #px.v2 .pxi em{margin-left:auto;font:italic 700 .7em var(--cd)!important;letter-spacing:.14em;opacity:.45}
+html body #px.v2 .pxi.on{background:#fff;color:#08090b;box-shadow:inset 6px 0 0 #ff6a00;padding-left:24px}
+html body #px.v2 .pxi.on em{opacity:1;color:#ff6a00}
+html body #px.v2 .pxi.lock{color:#ffffff70}html body #px.v2 .pxi.lock.on{color:#08090b90}
+@keyframes pxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html body #px.v2 .pxft{position:absolute;left:3.4vw;right:auto;bottom:3vh;display:flex;gap:26px;font:italic 700 clamp(12px,1.9vh,16px) var(--cd)!important;letter-spacing:.12em;text-transform:uppercase!important;color:#c9ccd1}
+html body #px.v2 .pxft b{display:inline-block;margin-right:8px;padding:1px 8px;background:#fff;color:#08090b;font:italic 800 1em var(--cd)!important;letter-spacing:.06em}
+/* pause: a plain list on the left, the race still visible on the right */
+html body #pause{background:linear-gradient(90deg,#000000e8 0%,#000000b0 34%,#00000020 70%)!important;backdrop-filter:none!important;justify-content:flex-start!important;align-items:center!important}
+html body #pause .w{position:absolute!important;left:6vw!important;top:50%!important;transform:translateY(-50%)!important;width:min(26vw,380px)!important;min-width:280px;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+html body #pause .w .tb{text-align:left!important;padding:0 0 1.2vh!important;margin:0 0 2.4vh!important;background:none!important;border:0!important;border-bottom:1px solid #ffffff30!important;box-shadow:none!important;font:italic 900 clamp(40px,9vh,80px)/1 var(--cd)!important;letter-spacing:.01em!important;text-transform:uppercase!important;color:#fff!important;position:relative}
+html body #pause .w .tb::after{content:"";position:absolute;left:0;bottom:-2px;width:64px;height:3px;background:#ff6a00}
+html body #pause .w .b{padding:0!important;display:flex!important;flex-direction:column;gap:4px}
+html body #pause .w .b button{display:flex!important;align-items:center;width:100%!important;height:clamp(38px,6vh,54px)!important;margin:0!important;padding:0 18px!important;text-align:left!important;background:#00000080!important;border:0!important;box-shadow:inset 3px 0 0 #ffffff40!important;clip-path:none!important;color:#fff!important;font:italic 700 clamp(18px,3.2vh,28px) var(--cd)!important;letter-spacing:.05em!important;text-transform:uppercase!important;transform:none!important;transition:background .12s,padding .15s}
+html body #pause .w .b button:hover,html body #pause .w .b button:focus{background:#fff!important;color:#08090b!important;box-shadow:inset 6px 0 0 #ff6a00!important;padding-left:26px!important;transform:none!important}
+/* every other screen: buttons, tabs and chips in the same type and the same white focus */
+html body #s8show button,html body #ptOptions button,html body #s8career button,html body #s8res button,html body #s8setup button,html body #s8quick button,html body #s8cards button,html body #s8pick button{font-family:var(--cd)!important;font-style:italic!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase!important;clip-path:none!important}
+html body .gc,html body .mk{clip-path:none!important;border:0!important;background:#0d0e11!important;box-shadow:inset 0 3px 0 #ffffff1c,0 6px 18px #0008!important;transform:none!important;transition:box-shadow .15s,background .15s}
+html body .gc:hover,html body .mk:hover{background:#15171b!important;box-shadow:inset 0 0 0 2px #fff,inset 0 5px 0 #ff6a00,0 10px 26px #000a!important;transform:none!important}
+html body .gc.sel{box-shadow:inset 0 0 0 2px #ff6a00,0 10px 26px #000a!important;background:#1a130c!important}
+html body .gc .th{background:linear-gradient(180deg,#2a2c31,#141518)!important}
+html body .gc b,html body .gc .nm,html body .mk b,html body .mk .nm{font-family:var(--cd)!important;font-style:italic!important;font-weight:800!important;letter-spacing:.03em!important;text-transform:uppercase!important}
+html body #ptOptions{background:radial-gradient(120% 120% at 30% 20%,#1a1c20,#060607 70%)!important}
+html body #ptOptions>div,html body #ptOptions .w,html body #ptOptions section{background:#0d0e11ee!important;box-shadow:inset 0 3px 0 #ff6a00!important;border:0!important}
+html body #px.v2 .pxi::before{display:none!important}
+html body #pxBar .pxlg *,html body #pxBar .pxdv *:not(small),html body #pxBar .pxcl b,html body #pxBar .pxcl span,html body #px.v2 .pxi *,html body #px.v2 .pxft b,html body #px.v2 .pxcar span{font-family:inherit!important;font-style:inherit!important}
+html body #pxBar .pxlg b{font-weight:900!important}
+html body #pause .w::before,html body #pause .w::after,html body #pause .w .b::before,html body #pause .w .b::after,html body #pause .w .b button::before,html body #pause .w .b button::after{display:none!important}
+html body #pause .w .b button *{font:inherit!important}
+html body #pause .w .b button,html body #pause .w,html body #pause .w .tb{border-radius:0!important}html body #pause .w .tb::before{display:none!important}html body #pause .w .tb{text-shadow:0 4px 20px #000c!important}
+/* career hub in the same look */
+html body #s8career.gcOn .gcDlg{background:#000000cc!important;box-shadow:inset 0 3px 0 #ff6a00,0 20px 50px #000a!important;border:0!important;backdrop-filter:none!important}
+html body #s8career.gcOn .gcDlg.on{transform:translate(0,-50%)!important}
+html body #s8career.gcOn .gcDlg h6{font:italic 700 clamp(12px,1.8vh,15px) var(--cd)!important;letter-spacing:.16em!important;color:#ffb070!important}
+html body #s8career.gcOn .gcPf2 b{font:italic 800 clamp(22px,3.6vh,32px)/1 var(--cd)!important;text-transform:uppercase!important;letter-spacing:.02em!important}
+html body #s8career.gcOn .gcCh{gap:4px!important}
+html body #s8career.gcOn .gcRow{height:clamp(38px,5.6vh,52px)!important;padding:0 16px 0 18px!important;background:#ffffff0d!important;box-shadow:inset 3px 0 0 #ffffff40!important;color:#fff!important;font:italic 700 clamp(15px,2.4vh,22px) var(--cd)!important;letter-spacing:.05em!important;text-transform:uppercase!important;white-space:nowrap;text-shadow:none!important;transition:background .12s,padding .15s!important}
+html body #s8career.gcOn .gcRow:hover{background:#ffffff1c!important}
+html body #s8career.gcOn .gcRow.on{background:#fff!important;color:#08090b!important;box-shadow:inset 6px 0 0 #ff6a00!important;padding-left:24px!important}
+html body #s8career.gcOn .gcRow.on .mi{transform:none!important;color:#08090b}
+html body #s8career.gcOn .gcRow em{font:italic 700 .6em var(--cd)!important;letter-spacing:.14em!important;color:#ffffff80!important}
+html body #s8career.gcOn .gcRow.on em{color:#ff6a00!important}
+html body #s8career.gcOn .gcRow.on::after,html body #s8career.gcOn .gcO.on::after{display:none!important}
+html body #s8career.gcOn .gcO{background:#ffffff0d!important;box-shadow:inset 3px 0 0 #ffffff40!important}
+html body #s8career.gcOn .gcO.on{background:#fff!important;box-shadow:inset 6px 0 0 #ff6a00!important}
+html body #s8career.gcOn .gcO.on b,html body #s8career.gcOn .gcO.on em,html body #s8career.gcOn .gcO.on small,html body #s8career.gcOn .gcO.on .pz u{color:#08090b!important}
+html body #s8career.gcOn .gcO b{font:italic 700 clamp(16px,2.5vh,21px) var(--cd)!important;text-transform:uppercase!important;letter-spacing:.03em!important}
+html body #s8career.gcOn .gcO em{color:#ffb070!important}
+html body #s8career.gcOn .gcTier,html body #s8career.gcOn .gcCarI,html body #s8career.gcOn .gcBox{background:#000000c0!important;box-shadow:inset 0 3px 0 #ffffff26!important;border:0!important}
+html body #s8career.gcOn .gcTier{top:11vh!important;left:3.4vw!important}html body #s8career.gcOn .gcCarI{left:3.4vw!important}
+html body #s8career.gcOn .gcTier b,html body #s8career.gcOn .gcCarI b{font:italic 800 clamp(15px,2.4vh,20px) var(--cd)!important;text-transform:uppercase!important;letter-spacing:.04em!important}
+html body #s8career.gcOn .gcTier .bar i{background:#ff6a00!important;box-shadow:none!important}
+html body #s8career.gcOn .gcCarI .cd i u{background:#fff!important}
+html body #s8career.gcOn .gcBox{box-shadow:inset 0 3px 0 #ff6a00!important}
+html body #s8career.gcOn .gcBox b,html body #s8career.gcOn .gcBub b{font:italic 800 clamp(16px,2.6vh,22px) var(--cd)!important;text-transform:uppercase!important;color:#ffb070!important;letter-spacing:.04em!important}
+html body #s8career.gcOn .gcBub{background:#000000d8!important;box-shadow:inset 3px 0 0 #ff6a00!important}
+html body #s8career.gcOn .gcBub::after{background:#000000d8!important;box-shadow:none!important}
+`;css.textContent+=`
 /* ---- one top bar on every screen (Hakan: the tab at the top stays the same); the screens' own headers keep their space but are not drawn ---- */
 #pxBar{position:fixed;left:3.4vw;right:3.4vw;top:3.2vh;height:5.6vh;z-index:9000;display:none;align-items:center;gap:20px;border-bottom:1px solid #ffffff40;padding-bottom:1.6vh;color:#fff;font-family:var(--gt,"Inter","Segoe UI",Arial,sans-serif);pointer-events:none}
 #pxBar::after{content:"";position:absolute;left:0;bottom:-1px;width:90px;height:3px;background:#ff9d4d}
@@ -128,7 +173,7 @@ body.pxOn .hdr,body.pxOn #gtBar,body.pxOn #menu .menuTop{visibility:hidden!impor
 body.pxOn #s8career .crbox,body.pxOn #s8show .crbox,body.pxOn .crbox{display:none!important}
 body.pxOn #ptOptions h2{display:none!important}body.pxOn #ptOptions{padding-top:9vh!important;box-sizing:border-box!important}
 #tutOffer{display:none!important}
-body.ps3m #menu #gxBg,body.ps3m #menu{background:none!important}body.ps3m #menu #gxBg{display:none!important}
+
 body.studio #c{visibility:visible!important}
 #px .pxcap{position:absolute;right:3.4vw;bottom:9vh;text-align:right;text-shadow:0 2px 18px #000c}
 #px .pxcap small{display:block;font:700 11px var(--gt);letter-spacing:.3em;color:#ffb878}
@@ -267,7 +312,7 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
 
 /* ---- the shared top bar ---- */
 {const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString('en-US')+' Cr.';let bar=null,last='';
- const mk=()=>{if(bar||!document.body)return;bar=document.createElement('div');bar.id='pxBar';bar.innerHTML='<div class="pxlg">POLY <i>GT</i></div><div class="pxdv" id="pxDv"></div><div class="pxsc" id="pxSc" style="display:none"></div><div class="pxcl"><div><small>CREDITS</small><b id="pxCr"></b></div><div><small id="pxDt"></small><span id="pxTm"></span></div></div>';document.body.appendChild(bar);
+ const mk=()=>{if(bar||!document.body)return;bar=document.createElement('div');bar.id='pxBar';bar.innerHTML='<div class="pxlg"><b>POLY</b><i>GT</i></div><div class="pxdv" id="pxDv"></div><div class="pxsc" id="pxSc" style="display:none"></div><div class="pxcl"><div><small>CREDITS</small><b id="pxCr"></b></div><div><small id="pxDt"></small><span id="pxTm"></span></div></div>';document.body.appendChild(bar);
   $('pxDv').onclick=()=>{if(typeof scr!=='undefined'&&scr==='menu'&&P.registerDriver)P.registerDriver(()=>{},{rename:1})}};
  const TITLES={ptOptions:'Settings',s8res:'Results',s8quick:'Quick Play',s8cards:'Choose a mode',s8pick:'Choose a car',s8setup:'Race setup',s8rally:'Rally'};
  const tick=()=>{try{mk();if(!bar)return;const on=typeof scr!=='undefined'&&scr!=='game'&&scr!=='pause'&&P.bootDone&&!document.body.classList.contains('ptTitle')&&!document.body.classList.contains('gxAsking')&&!document.getElementById('ps3Reg');document.body.classList.toggle('pxOn',!!on);if(!on)return;
@@ -276,41 +321,41 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
   let t='';if(scr==='menu')t='';else if(scr==='s8show')t=(P.SR&&P.SR.kind==='brand')?'Brand Central':'Garage';else if(scr==='s8career')t='Career';else if(TITLES[scr])t=TITLES[scr];else{const h2=document.querySelector('#'+scr+' .hdr h2');t=h2?h2.textContent.replace(/\s+/g,' ').trim():''}
   const sc=$('pxSc');if(t!==last){last=t;sc.textContent=t;sc.style.display=t?'':'none'}}catch(e){}};
  setInterval(tick,400);tick()}
-/* ---- main menu logic: only the look is new, every action calls the game's own (now hidden) buttons ---- */
-{const $=id=>document.getElementById(id),sfx=n=>{try{P.sfx&&P.sfx(n)}catch(e){}},fmt=n=>Number(n||0).toLocaleString('en-US')+' Cr.';
+/* ---- main menu, round 45 (Hakan: bring the old 3D scenes back, the buttons have to be good): the rendered race scenes run behind it with a slow camera drift,
+   the categories are picture cards along the bottom and the focused one opens up to show what it holds. Every action still calls the game's own (hidden) buttons ---- */
+{const $=id=>document.getElementById(id),sfx=n=>{try{P.sfx&&P.sfx(n)}catch(e){}};
  let M=null,ci=0,ii=0,cats=[],built=false;
- const svgOf=el=>{const v=el&&el.querySelector('svg');return v?v.outerHTML:''};
+ const DESC={career:'Your own racing career. Vince books the races, Nina keeps the car alive, and the winnings buy the next one.',quick:'Every mode just for fun: races, Time Trial, Versus and Elimination. Pays no credits.',garage:'Your cars, their paint and their tuning.',brand:'Every maker, every new car, and what it costs.',driver:'The name on your licence. It is the name the whole career and the results use.',set:'Controls, graphics and sound.',log:'What changed in each version of the game.'};
+ const shots=()=>{const a=[];(P.MENU_SCENES||[]).forEach((x,k)=>{const v=P.menuShotCached&&P.menuShotCached(k);if(v)a.push(v)});(P.MENU_LOC||[]).forEach(k=>{const v=P.locShotCached&&P.locShotCached(k,'m');if(v)a.push(v)});return a};
  const build=()=>{const menu=$('menu'),dock=$('gxDock'),drop=$('gxDrop');if(!menu||!dock||built)return;const old=[...dock.querySelectorAll('.gxm')];if(!old.length)return;built=true;
   const NM={career:'Career',quick:'Quick Play',garage:'Garage',brand:'Brand Central'},GO={career:'Enter career',garage:'Open garage',brand:'Browse brands'};
-  cats=old.map((b,i)=>({k:b.dataset.k||'t'+i,n:NM[b.dataset.k]||(b.querySelector('b')?b.querySelector('b').textContent:'').replace(/NEW$/,'').trim(),ic:svgOf(b),old:b,items:()=>[{l:GO[b.dataset.k]||'Open',go:()=>b.click()}]}));
+  cats=old.map((b,i)=>({k:b.dataset.k||'t'+i,n:NM[b.dataset.k]||(b.querySelector('b')?b.querySelector('b').textContent:'').replace(/NEW$/,'').trim(),old:b,items:()=>[{l:GO[b.dataset.k]||'Open',go:()=>b.click()}]}));
   const qi=cats.findIndex(c=>c.k==='quick');if(qi>=0)cats[qi].items=()=>[...drop.querySelectorAll('.gxi')].map(e=>({l:e.querySelector('span')?e.querySelector('span').textContent:e.textContent,lock:e.classList.contains('lock'),go:()=>e.click()}));
-  cats.push({k:'driver',n:'Driver',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14 10h5M14 14h4M6 16c.6-1.6 5-1.6 6 0"/></svg>',items:()=>[{l:'Change driver name',go:()=>{P.registerDriver&&P.registerDriver(()=>{try{P.menuStats&&P.menuStats()}catch(e){}paintTop()},{rename:1})}}]});
-  cats.push({k:'set',n:'Settings',ic:svgOf($('gxSet')),items:()=>[{l:'Open settings',go:()=>$('gxSet').click()}]});
-  cats.push({k:'log',n:'Update log',ic:svgOf($('gxLog')),items:()=>[{l:'What is new',go:()=>$('gxLog').click()}]});
-  M=document.createElement('div');M.id='px';
-  M.innerHTML='<canvas class="wv"></canvas>'+
-   '<div class="pxtrk"></div><div class="pxls"></div><div class="pxcap"><small>CURRENT CAR</small><b></b><p></p></div>'+
-   '<div class="pxft"><span><b>\u2191 \u2193</b>Category</span><span><b>\u2190 \u2192</b>Item</span><span><b>Enter</b>Select</span></div>';
+  cats.push({k:'driver',n:'Driver',items:()=>[{l:'Change driver name',go:()=>{P.registerDriver&&P.registerDriver(()=>{try{P.menuStats&&P.menuStats()}catch(e){}car()},{rename:1})}}]});
+  cats.push({k:'set',n:'Settings',items:()=>[{l:'Open settings',go:()=>$('gxSet').click()}]});
+  cats.push({k:'log',n:'Update log',items:()=>[{l:'What is new',go:()=>$('gxLog').click()}]});
+  M=document.createElement('div');M.id='px';M.className='v2';
+  M.innerHTML='<div class="pxcar"><small>Current car</small><b></b><span></span></div><div class="pxrow"></div>'+
+   '<div class="pxft"><span><b>\u25c0 \u25b6</b>Category</span><span><b>\u25b2 \u25bc</b>Choose</span><span><b>Enter</b>Select</span></div>';
   menu.insertBefore(M,menu.firstChild.nextSibling);document.body.classList.add('ps3m');
-  const trk=M.querySelector('.pxtrk');cats.forEach((c,i)=>{const e=document.createElement('div');e.className='pxc';e.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i><div class="pxic">'+c.ic+'</div><b>'+c.n+'</b><small></small>';e.onmouseenter=()=>{if(i!==ci)focus(i)};e.onclick=()=>{if(i!==ci)focus(i);else run()};trk.appendChild(e);c.e=e});
-  wave(M.querySelector('canvas.wv'),()=>!M.isConnected,20);
-  
-  const t=()=>{if(!M.isConnected)return;paintTop();setTimeout(t,1000)};t();focus(0,1)};
- const car=()=>{try{const sv=P.SV(),sl=sv.sel&&sv.sel[0],c=sl&&P.CARS&&P.CARS.find(q=>q.id===sl.id);M.querySelector('.pxcap b').textContent=c?c.name:'';M.querySelector('.pxcap p').textContent=c?(c.cls?'Class '+c.cls:'')+(sv.stats?'  \u00b7  '+sv.stats.races+' races  \u00b7  '+sv.stats.wins+' wins':''):''}catch(e){}};
- const paintTop=()=>{if(!M)return;car()};
- const focus=(i,quiet)=>{ci=i;ii=0;if(!quiet)sfx('move');const c=cats[i];try{c.old&&c.old.dispatchEvent(new MouseEvent('mouseenter'))}catch(e){}draw()};
- const draw=()=>{if(!M)return;const w=innerWidth;
-  cats.forEach((c,i)=>{c.e.classList.toggle('on',i===ci);let cap='';try{cap=c.old?(c.old.querySelector('.gxc')||{}).textContent||'':''}catch(e){}c.e.querySelector('small').textContent=cap});
-  const its=cats[ci].items(),box=M.querySelector('.pxls');box.innerHTML='';
-  its.forEach((it,j)=>{const e=document.createElement('div');e.className='pxi'+(it.lock?' lock':'')+(j===ii?' on':'');e.innerHTML='<span>'+it.l+'</span>'+(it.lock?'<em>SOON</em>':'');e.onmouseenter=()=>{if(ii!==j){ii=j;sfx('move');draw()}};e.onclick=()=>{ii=j;run()};box.appendChild(e)});
-  let ds='';try{ds=($('gxDesc')||{}).textContent||''}catch(e){}const k=cats[ci].k;
-  const D2={driver:'Your name is printed on your licence and used all through the career.',set:'Controls, graphics and sound.',log:'What changed in each version.'};
-  if(!M.querySelector('.pxdesc')){const d=document.createElement('div');d.className='pxdesc';d.style.cssText='position:absolute;left:3.4vw;top:39vh;width:30vw;font:300 clamp(13px,2.1vh,18px)/1.5 var(--gt);color:#c9ccd1;text-shadow:0 1px 8px #000a';M.appendChild(d)}
-  M.querySelector('.pxdesc').textContent=D2[k]||ds;car()};
+  const row=M.querySelector('.pxrow');
+  cats.forEach((c,i)=>{const e=document.createElement('div');e.className='pxk';e.innerHTML='<canvas width="480" height="400"></canvas><div class="sh"></div><div class="tx"><i>'+String(i+1).padStart(2,'0')+'</i><b>'+c.n+'</b><p>'+(DESC[c.k]||'')+'</p><div class="its"></div></div>';
+   e.onmouseenter=()=>{if(i!==ci)focus(i)};e.addEventListener('click',ev=>{if(ev.target.closest('.pxi'))return;if(i!==ci)focus(i);else run()});row.appendChild(e);c.e=e;c.cv=e.querySelector('canvas')});
+  const pics=()=>{if(!M.isConnected)return;const s=shots();let miss=false;cats.forEach((c,i)=>{if(c.pic)return;if(!s.length){miss=true;return}const src=s[(i*2+1)%s.length],cv=c.cv,g=cv.getContext('2d'),k=Math.max(cv.width/src.width,cv.height/src.height),w=src.width*k,h=src.height*k;
+    /* each card shows a different part of its scene, so seven cards never look like one picture repeated */const ox=[.5,.3,.7,.45,.6,.35,.55][i%7];g.drawImage(src,(cv.width-w)*ox,(cv.height-h)/2,w,h);c.pic=s.length>i?1:0;if(!c.pic)miss=true});if(miss)setTimeout(pics,2500)};
+  pics();car();focus(0,1)};
+ const car=()=>{if(!M)return;try{const sv=P.SV(),sl=sv.sel&&sv.sel[0],c=sl&&P.CARS&&P.CARS.find(q=>q.id===sl.id);M.querySelector('.pxcar b').textContent=c?c.name:'';
+  M.querySelector('.pxcar span').textContent=c?[(c.cls?'Class '+c.cls:''),sv.stats?sv.stats.races+' races':'',sv.stats?sv.stats.wins+' wins':''].filter(Boolean).join('   /   '):''}catch(e){}};
+ const focus=(i,quiet)=>{const ch=i!==ci;ci=i;ii=0;if(!quiet)sfx('move');cats.forEach((c,j)=>{c.e.classList.toggle('on',j===i);if(j===i&&ch){c.e.classList.remove('sw');void c.e.offsetWidth;c.e.classList.add('sw')}});draw()};
+ const draw=()=>{if(!M)return;const c=cats[ci],its=c.items(),box=c.e.querySelector('.its');box.innerHTML='';
+  its.forEach((it,j)=>{const e=document.createElement('div');e.className='pxi'+(it.lock?' lock':'')+(j===ii?' on':'');e.innerHTML='<span>'+it.l+'</span>'+(it.lock?'<em>Soon</em>':'<em>\u25b6</em>');
+   e.onmouseenter=()=>{if(ii!==j){ii=j;sfx('move');draw()}};e.onclick=ev=>{ev.stopPropagation();ii=j;run()};box.appendChild(e)});
+  cats.forEach((q,j)=>{if(j!==ci)q.e.querySelector('.its').innerHTML=''})};
  const run=()=>{const its=cats[ci].items(),it=its[ii];if(!it)return;if(it.lock){sfx('back');return}sfx('select');it.go()};
- addEventListener('keydown',e=>{if(!M||typeof scr==='undefined'||scr!=='menu'||live||document.body.classList.contains('gxAsking'))return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;
+ addEventListener('keydown',e=>{if(!M||typeof scr==='undefined'||scr!=='menu'||document.getElementById('ps3Reg')||document.body.classList.contains('gxAsking'))return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;
   const L=k==='ArrowLeft'||k==='KeyA',R=k==='ArrowRight'||k==='KeyD',U=k==='ArrowUp'||k==='KeyW',D_=k==='ArrowDown'||k==='KeyS',E=k==='Enter'||k==='NumpadEnter'||k==='Space';if(!(L||R||U||D_||E))return;
-  e.stopImmediatePropagation();e.preventDefault();if(U)focus((ci+cats.length-1)%cats.length);else if(D_)focus((ci+1)%cats.length);else if(L){const n=cats[ci].items().length;ii=(ii+n-1)%n;sfx('move');draw()}else if(R){const n=cats[ci].items().length;ii=(ii+1)%n;sfx('move');draw()}else run()},true);
- const iv=setInterval(()=>{if(built){if(typeof scr!=='undefined'&&scr==='menu'&&M&&M.isConnected)draw();return}if(typeof scr!=='undefined'&&P.bootDone)build()},700);
+  e.stopImmediatePropagation();e.preventDefault();const n=cats[ci].items().length;
+  if(L)focus((ci+cats.length-1)%cats.length);else if(R)focus((ci+1)%cats.length);else if(U){ii=(ii+n-1)%n;sfx('move');draw()}else if(D_){ii=(ii+1)%n;sfx('move');draw()}else run()},true);
+ setInterval(()=>{if(built){if(typeof scr!=='undefined'&&scr==='menu'&&M&&M.isConnected)car();return}if(typeof scr!=='undefined'&&P.bootDone)build()},700);
 }
 })();
