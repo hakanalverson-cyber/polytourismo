@@ -37,6 +37,30 @@ const css=document.createElement('style');css.id='ps3css';css.textContent=`
 #ps3Cf .bt{display:flex;gap:12px;justify-content:center}#ps3Cf .bt .k{width:150px;height:44px}
 @media (max-width:900px){#ps3Reg{flex-direction:column;gap:14px;padding-top:7vh}#ps3Reg .lic{width:min(330px,70vw)}#ps3Reg .kb{width:92vw}}
 `;css.textContent+=`
+/* ---- race HUD: navy glass pills with a white top highlight ---- */
+body .gtP .pb,body .gtBadge b,body .gtTw .r b,body .gtTw .r span,body .gtRiv{background:linear-gradient(180deg,#ffffff26,#ffffff08 48%,#00000030 52%,#ffffff10),#0b1c38cc!important;box-shadow:inset 0 1px 0 #ffffff48,0 2px 8px #0007!important}
+body .gtP .pb,body .gtBadge b{border-radius:8px!important}
+body .gtTw .r b{border-radius:7px 0 0 7px!important}body .gtTw .r span{border-radius:0 7px 7px 0!important}
+body .gtTw .r.me b,body .gtTw .r.me span{background:linear-gradient(180deg,#ffffff,#d8e8fa 48%,#b4d0f0 52%,#e2eefb)!important;color:#0a1a30!important;box-shadow:inset 0 1px 0 #fff,0 0 16px #8fc3ff80!important}
+body .gtTw .r em{border-radius:6px!important;background:linear-gradient(180deg,#f0655b,#c81e1a 50%,#a01510)!important;box-shadow:inset 0 1px 0 #ffffff70!important}
+body .gtP .pc small.fl{background:linear-gradient(180deg,#e0605a,#a01510)!important;border-radius:5px!important}
+body .gtMir{border:0!important;border-radius:0 0 14px 14px!important;overflow:hidden;box-shadow:0 0 0 2px #ffffff40 inset,0 6px 18px #000a!important}
+body .gtRiv::after{border-top-color:#0b1c38!important}
+body .h8spd{background:linear-gradient(180deg,#ffffff1a,#ffffff06 48%,#00000030 52%,#ffffff0c),#0a1a34c8!important;border:0!important;border-radius:16px!important;box-shadow:inset 0 1px 0 #ffffff48,0 0 0 1px #ffffff1c,0 8px 24px #000a!important}
+body .gtTw .r.fl b{background:#06101fe6!important}
+
+/* ---- settings and the other full screens ---- */
+body #ptOptions{background:radial-gradient(120% 100% at 50% 30%,#10305c,#040b17 75%)!important}
+body #ptOptions>div,body #ptOptions .w,body #ptOptions section{background:linear-gradient(180deg,#ffffff16,#ffffff05 40%,#00000030),#0b1c38e6!important;border:0!important;border-radius:16px!important;box-shadow:inset 0 1px 0 #ffffff48,0 0 0 1px #ffffff20,0 30px 80px #000c!important}
+body #ptOptions h2{background:none!important;font:300 22px var(--gt)!important;letter-spacing:.2em!important;text-transform:uppercase;color:#fff!important;border:0!important;box-shadow:none!important}
+
+/* ---- one PS3 palette for every screen: the game's own colour variables are re-pointed (navy glass, white highlights, azure selection) ---- */
+:root{--bg:#040b17;--pn:#0a1830;--pn2:#11264a;--ln:#1d3a63;--ln2:#35587f;--tx:#eaf3ff;--dim:#8fabcf;--ac:#cfe6ff;--ac2:#ffd98a;
+ --gx:linear-gradient(180deg,#ffffff26 0%,#ffffff0a 48%,#00000026 52%,#ffffff10 100%),#0d2347e8;--gxhi:inset 0 1px 0 #ffffff50;--gxp:linear-gradient(180deg,#1b3a64e8,#0a1a33f2);--gxl:#ffffff30;--gxd:#a9c0dd;
+ --gxb:linear-gradient(180deg,#ffffff24,#ffffff0a 48%,#00000028 52%,#ffffff12);
+ --gxa:linear-gradient(180deg,#a9d3ff 0%,#5fa6ee 48%,#2f78d2 52%,#5ea4ee 100%);--gxaS:inset 0 1px 0 #ffffffc0,inset 0 -1px 0 #0a2a5a66,0 0 22px #6fb0ff90;
+ --ps-b1:#a9d3ff;--ps-b2:#5fa6ee;--ps-b3:#2f78d2}
+
 body #pause{background:radial-gradient(120% 100% at 50% 40%,#0c2a5299,#030a16e6)!important;backdrop-filter:blur(6px)}
 body #pause .w{background:linear-gradient(180deg,#ffffff18,#ffffff06 40%,#00000030)!important;border:0!important;border-radius:18px!important;box-shadow:inset 0 1px 0 #ffffff55,0 0 0 1px #ffffff24,0 30px 80px #000c,0 0 60px #2a5b9740!important}
 body #pause .w .tb{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-align:center!important;padding:22px 20px 6px!important;font:300 clamp(22px,3.6vh,32px) var(--gt)!important;letter-spacing:.3em!important;text-transform:uppercase!important;color:#fff!important;text-shadow:0 0 24px #6fb0ff}

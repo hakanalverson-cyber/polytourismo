@@ -240,3 +240,4 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - Hakan also wants: gameplay feel like Juiced 2 (career/rep/crew-style hooks), Mixamo animations (needs Adobe login, he must supply the files), framerate pass, graphics pass.
 
 - Stage 2 (same day): main menu is now a PS3 cross bar built in ps3.js (hides #gxTop/#gxBot, drives the old buttons, so no logic changed); pause menu restyled by CSS in ps3.js. Race HUD, results, settings, garage, career, pit UI and the tutorial card are still the old style.
+- Stage 3: ps3.js re-points the game's colour variables (:root --gx, --gxp, --gxa, --bg, --pn, ...) to one navy-glass PS3 palette, restyles the race HUD (position tower, speedo, mirror) and settings. Not yet individually reworked: results screen, garage and brand card grids (still dark grey cards in the new palette), career hub layout, pit UI, tutorial card. Results screen was not screenshotted.
