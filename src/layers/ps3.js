@@ -37,6 +37,13 @@ const css=document.createElement('style');css.id='ps3css';css.textContent=`
 #ps3Cf .bt{display:flex;gap:12px;justify-content:center}#ps3Cf .bt .k{width:150px;height:44px}
 @media (max-width:900px){#ps3Reg{flex-direction:column;gap:14px;padding-top:7vh}#ps3Reg .lic{width:min(330px,70vw)}#ps3Reg .kb{width:92vw}}
 `;css.textContent+=`
+/* ---- garage and brand grids: navy glass cards ---- */
+body .gc,body .mk{border-radius:16px!important;background:linear-gradient(180deg,#ffffff1e,#ffffff08 42%,#00000030),#0a1d3acc!important;box-shadow:inset 0 1px 0 #ffffff48,0 0 0 1px #ffffff1c,0 8px 22px #0007!important;border:0!important;overflow:hidden;transition:transform .15s,box-shadow .15s}
+body .gc:hover,body .mk:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 #fff,0 0 0 2px #cfe6ff,0 0 26px #6fb0ffa0,0 12px 28px #000a!important}
+body .gc.sel{box-shadow:inset 0 1px 0 #fff,0 0 0 2px #fff,0 0 30px #7fbaff!important}
+body .gc .th{background:radial-gradient(ellipse at 50% 85%,#4a6a96,#142846 72%)!important;border-radius:12px!important}
+body .gc.lock{opacity:.85}
+
 /* ---- race HUD: navy glass pills with a white top highlight ---- */
 body .gtP .pb,body .gtBadge b,body .gtTw .r b,body .gtTw .r span,body .gtRiv{background:linear-gradient(180deg,#ffffff26,#ffffff08 48%,#00000030 52%,#ffffff10),#0b1c38cc!important;box-shadow:inset 0 1px 0 #ffffff48,0 2px 8px #0007!important}
 body .gtP .pb,body .gtBadge b{border-radius:8px!important}
@@ -68,37 +75,42 @@ body #pause .w .b{padding:10px 26px 26px!important}
 body #pause .w .b button{background:none!important;box-shadow:none!important;border:0!important;border-radius:30px!important;height:clamp(40px,6.2vh,56px)!important;padding:0 22px!important;margin:3px 0!important;text-align:left!important;font:300 clamp(16px,2.6vh,23px) var(--gt)!important;letter-spacing:.05em!important;color:#cfe0f4!important;text-transform:none!important;transition:background .15s,transform .15s,color .15s}
 body #pause .w .b button:hover,body #pause .w .b button:focus{color:#08182c!important;font-weight:600!important;transform:translateX(8px);background:linear-gradient(180deg,#fff,#d5e7fa 48%,#aecdef 52%,#dcebfa)!important;box-shadow:inset 0 1px 0 #fff,0 0 28px #7fbaff90!important}
 
-/* ---- the main menu: a PS3 cross bar (categories across, their items down) on the game's own backdrop ---- */
+/* ---- the main menu: a PS3 cross bar (categories across, their items down) with the current car as the hero card ---- */
+html body:after{background:none!important;box-shadow:inset 0 0 140px #0007!important}
 body.ps3m #menu #gxTop,body.ps3m #menu #gxBot,body.ps3m #menu #gxShade,body.ps3m #menu .gxpad,body.ps3m #menu .mfoot{display:none!important}
-#ps3Menu{position:absolute;inset:0;z-index:4;color:#fff;font-family:var(--gt,"Inter","Segoe UI",Arial,sans-serif);-webkit-font-smoothing:antialiased;user-select:none;overflow:hidden;
- background:radial-gradient(130% 100% at 30% 30%,#10305c66 0%,#07142acc 55%,#02060ef0 100%)}
-#ps3Menu canvas.wv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
-#ps3Menu .tl{position:absolute;left:3.4vw;top:3.4vh;display:flex;align-items:center;gap:18px}
-#ps3Menu .lg{font:italic 900 clamp(20px,3.4vh,32px) var(--gt);letter-spacing:.08em}#ps3Menu .lg i{color:#7fb6f5;font-style:italic}
-#ps3Menu .dv{padding:5px 14px;border-radius:5px;background:#ffffff1c;box-shadow:inset 0 1px 0 #ffffff30,0 0 0 1px #ffffff18;font:600 12px var(--gt);letter-spacing:.14em;text-transform:uppercase;color:#d8e8fa;cursor:pointer}
-#ps3Menu .dv small{opacity:.6;margin-left:10px;letter-spacing:.1em}#ps3Menu .dv:hover{background:#ffffff38}
-#ps3Menu .tr{position:absolute;right:3.4vw;top:3.4vh;text-align:right;font:300 clamp(14px,2.4vh,22px) var(--gt);letter-spacing:.08em;line-height:1.35}
-#ps3Menu .tr b{font-weight:600;color:#bfe0ff}#ps3Menu .tr small{display:block;font-size:.62em;letter-spacing:.22em;opacity:.65}
-#ps3Menu::before{content:"";position:absolute;left:0;right:0;top:calc(3.4vh + 46px);height:1px;background:linear-gradient(90deg,#ffffffa0,#ffffff10 80%)}
-#ps3Menu .trk{position:absolute;left:0;top:25vh;height:19vh;width:100%;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
-#ps3Menu .cat{position:absolute;top:0;width:15vw;display:flex;flex-direction:column;align-items:center;gap:1.2vh;cursor:pointer;opacity:.5;transform:scale(.8);transition:opacity .25s,transform .25s}
-#ps3Menu .cat.on{opacity:1;transform:scale(1.18)}
-#ps3Menu .cat .ic{display:grid;place-items:center;width:clamp(48px,8.4vh,78px);aspect-ratio:1;border-radius:50%;background:linear-gradient(180deg,#ffffff34,#ffffff0c 50%,#00000030);box-shadow:inset 0 1px 0 #ffffff60,0 0 0 1px #ffffff30,0 6px 20px #0008}
-#ps3Menu .cat.on .ic{box-shadow:inset 0 1px 0 #fff,0 0 0 2px #fff,0 0 34px #6fb0ff,0 8px 24px #000a;background:linear-gradient(180deg,#ffffff66,#9cc7f533 55%,#1f4f8c55)}
-#ps3Menu .cat .ic svg{width:48%;height:48%}
-#ps3Menu .cat b{font:300 clamp(13px,2.2vh,19px) var(--gt);letter-spacing:.1em;text-shadow:0 2px 10px #000b;white-space:nowrap}
-#ps3Menu .cat small{margin-top:-.6vh;font:600 clamp(9px,1.4vh,12px) var(--gt);letter-spacing:.2em;color:#9fc4ee;opacity:0;transition:opacity .25s}#ps3Menu .cat.on small{opacity:1}
-#ps3Menu .its{position:absolute;top:47vh;width:30vw;min-width:320px;display:flex;flex-direction:column;gap:.5vh}
-#ps3Menu .it{display:flex;align-items:center;gap:14px;height:clamp(40px,6.6vh,60px);padding:0 18px;border-radius:30px;cursor:pointer;color:#cfe0f4;font:300 clamp(16px,2.7vh,25px) var(--gt);letter-spacing:.04em;transition:background .15s,color .15s,transform .15s}
-#ps3Menu .it::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffffff55;flex:none}
-#ps3Menu .it em{margin-left:auto;font:600 11px var(--gt);font-style:normal;letter-spacing:.18em;color:#8fb4d8}
-#ps3Menu .it.lock{opacity:.4}
-#ps3Menu .it.on{color:#08182c;font-weight:600;transform:translateX(10px);background:linear-gradient(180deg,#ffffff,#d5e7fa 48%,#aecdef 52%,#dcebfa);box-shadow:inset 0 1px 0 #fff,0 0 28px #7fbaff90}
-#ps3Menu .it.on::before{background:#2a6bc2}#ps3Menu .it.on em{color:#2a5b97}
-#ps3Menu .ds{position:absolute;left:0;top:calc(47vh + 3vh);width:34vw;margin-left:36vw;font:300 clamp(13px,2.1vh,18px)/1.6 var(--gt);color:#b8d0ea;letter-spacing:.02em;text-shadow:0 1px 8px #000a}
-#ps3Menu .ft{position:absolute;left:0;right:0;bottom:3.4vh;display:flex;gap:28px;justify-content:center;font-size:12px;color:#b9cde6;letter-spacing:.08em}
-#ps3Menu .ft b{display:inline-block;min-width:22px;padding:2px 8px;margin-right:7px;border-radius:5px;background:#ffffff22;color:#fff;font-weight:700;text-align:center}
-body.ps3m #menu #tutOffer{left:auto!important;right:3.4vw!important;bottom:9vh!important;z-index:6;border-radius:10px!important;background:linear-gradient(180deg,#1b3a64e6,#0b1a30f0)!important;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 1px #ffffff22,0 14px 40px #000a!important}
+#px{position:absolute;inset:0;z-index:4;color:#fff;font-family:var(--gt,"Inter","Segoe UI",Arial,sans-serif);-webkit-font-smoothing:antialiased;user-select:none;overflow:hidden;
+ background:linear-gradient(180deg,#030a16d9 0%,#0a1f3f66 34%,#0a1f3f40 60%,#030a16e6 100%)}
+#px canvas.wv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+#px .pxtop{position:absolute;left:3.4vw;right:3.4vw;top:3.2vh;height:5.6vh;display:flex;align-items:center;gap:20px;border-bottom:1px solid #ffffff40;padding-bottom:1.6vh}
+#px .pxlg{font:italic 900 clamp(20px,3.6vh,34px) var(--gt);letter-spacing:.08em}#px .pxlg i{color:#7fb6f5}
+#px .pxdv{display:flex;align-items:center;gap:10px;padding:6px 16px;border-radius:30px;background:linear-gradient(180deg,#ffffff30,#ffffff0c 50%,#00000028);box-shadow:inset 0 1px 0 #ffffff55,0 0 0 1px #ffffff22;font:600 clamp(11px,1.7vh,14px) var(--gt);letter-spacing:.14em;text-transform:uppercase;color:#e3f0ff;cursor:pointer}
+#px .pxdv small{opacity:.65;letter-spacing:.1em}#px .pxdv:hover{box-shadow:inset 0 1px 0 #fff,0 0 0 1px #fff,0 0 18px #8fc3ff}
+#px .pxcl{margin-left:auto;display:flex;align-items:center;gap:26px;font:300 clamp(15px,2.6vh,24px) var(--gt);letter-spacing:.08em}
+#px .pxcl b{font-weight:600;color:#bfe0ff}#px .pxcl small{display:block;font-size:.5em;letter-spacing:.28em;opacity:.65;text-align:right}
+#px .pxtrk{position:absolute;left:0;top:17vh;height:20vh;width:100%;transition:transform .34s cubic-bezier(.2,.7,.2,1)}
+#px .pxc{position:absolute;top:0;width:12vw;display:flex;flex-direction:column;align-items:center;gap:1.4vh;cursor:pointer;opacity:.55;transition:opacity .25s,transform .25s}
+#px .pxc.on{opacity:1}
+#px .pxic{display:grid;place-items:center;width:clamp(54px,9vh,84px);aspect-ratio:1;border-radius:22%;background:linear-gradient(180deg,#ffffff3a,#ffffff10 50%,#00000030);box-shadow:inset 0 1px 0 #ffffff66,0 0 0 1px #ffffff2e,0 8px 22px #0009;transition:transform .25s,box-shadow .25s}
+#px .pxc.on .pxic{transform:scale(1.28);background:linear-gradient(180deg,#ffffff80,#a9d3ff55 50%,#2f78d288);box-shadow:inset 0 1px 0 #fff,0 0 0 2px #fff,0 0 40px #6fb0ff,0 10px 28px #000b}
+#px .pxic svg{width:50%;height:50%;stroke-width:1.6}
+#px .pxc b{margin-top:.8vh;font:600 clamp(10px,1.6vh,14px) var(--gt);letter-spacing:.22em;text-transform:uppercase;text-shadow:0 2px 10px #000b;white-space:nowrap}
+#px .pxc.on b{font-size:clamp(13px,2.2vh,19px);letter-spacing:.2em}
+#px .pxc small{margin-top:-.8vh;font:600 clamp(9px,1.4vh,12px) var(--gt);letter-spacing:.2em;color:#a9d3ff;opacity:0;transition:opacity .25s}#px .pxc.on small{opacity:1}
+#px .pxls{position:absolute;left:3.4vw;top:49vh;width:30vw;min-width:340px;display:flex;flex-direction:column;gap:.7vh}
+#px .pxi{display:flex;align-items:center;gap:14px;height:clamp(42px,6.8vh,62px);padding:0 22px;border-radius:40px;cursor:pointer;color:#d6e6f8;font:300 clamp(17px,2.9vh,27px) var(--gt);letter-spacing:.04em;transition:background .15s,color .15s,transform .15s,box-shadow .15s;background:linear-gradient(180deg,#ffffff14,#ffffff04 50%,#00000020);box-shadow:inset 0 1px 0 #ffffff22}
+#px .pxi::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffffff66;flex:none}
+#px .pxi em{margin-left:auto;font:700 11px var(--gt);font-style:normal;letter-spacing:.18em;color:#8fb4d8}
+#px .pxi.lock{opacity:.4}
+#px .pxi.on{color:#07162a;font-weight:600;transform:translateX(12px);background:linear-gradient(180deg,#ffffff,#d9e9fa 48%,#b3d0f1 52%,#e0edfb);box-shadow:inset 0 1px 0 #fff,0 0 34px #7fbaffa0,0 8px 20px #0008}
+#px .pxi.on::before{background:#2a6bc2}#px .pxi.on em{color:#2a5b97}
+#px .pxcard{position:absolute;right:3.4vw;top:44vh;width:min(36vw,520px);padding:2.2vh 2vw 2.4vh;border-radius:22px;background:linear-gradient(180deg,#ffffff24,#ffffff08 40%,#00000030),#0a1d3acc;box-shadow:inset 0 1px 0 #ffffff55,0 0 0 1px #ffffff26,0 26px 70px #000c,0 0 50px #2a5b9740;backdrop-filter:blur(8px)}
+#px .pxcard small{display:block;font:700 11px var(--gt);letter-spacing:.26em;color:#a9d3ff}
+#px .pxcard canvas{display:block;width:100%;aspect-ratio:1.68;margin:1vh 0;border-radius:12px;background:radial-gradient(ellipse at 50% 85%,#4a6a96,#142846 70%)}
+#px .pxcard b{display:block;font:300 clamp(18px,3.2vh,30px) var(--gt);letter-spacing:.04em}
+#px .pxcard p{margin:.8vh 0 0;font:300 clamp(12px,1.9vh,16px)/1.55 var(--gt);color:#b8d0ea}
+#px .pxft{position:absolute;left:0;right:0;bottom:3.2vh;display:flex;gap:28px;justify-content:center;font-size:12px;color:#b9cde6;letter-spacing:.08em}
+#px .pxft b{display:inline-block;min-width:22px;padding:2px 8px;margin-right:7px;border-radius:5px;background:#ffffff22;color:#fff;font-weight:700;text-align:center}
+body.ps3m #menu #tutOffer{left:36vw!important;right:auto!important;bottom:9vh!important;max-width:22vw;z-index:6;border-radius:14px!important;background:linear-gradient(180deg,#ffffff1a,#ffffff06 40%,#00000030),#0a1d3acc!important;box-shadow:inset 0 1px 0 #ffffff44,0 0 0 1px #ffffff22,0 14px 40px #000a!important}
 `;document.head.appendChild(css);
 
 /* the PS3 wave: slow glowing ribbons, drawn at half size; stops itself when gone() says so */
@@ -157,30 +169,37 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
 
 /* ---- main menu logic: only the look is new, every action calls the game's own (now hidden) buttons ---- */
 {const $=id=>document.getElementById(id),sfx=n=>{try{P.sfx&&P.sfx(n)}catch(e){}},fmt=n=>Number(n||0).toLocaleString('en-US')+' Cr.';
- let M=null,ci=0,ii=0,cats=[],built=false,idle=0;
+ let M=null,ci=0,ii=0,cats=[],built=false;
  const svgOf=el=>{const v=el&&el.querySelector('svg');return v?v.outerHTML:''};
  const build=()=>{const menu=$('menu'),dock=$('gxDock'),drop=$('gxDrop');if(!menu||!dock||built)return;const old=[...dock.querySelectorAll('.gxm')];if(!old.length)return;built=true;
-  cats=old.map((b,i)=>({k:b.dataset.k||'t'+i,n:({career:'Career',quick:'Quick Play',garage:'Garage',brand:'Brand Central'})[b.dataset.k]||(b.querySelector('b')?b.querySelector('b').textContent:'').replace(/NEW$/,'').replace(/\d.*$/,'').trim(),ic:svgOf(b),old:b,items:()=>[{l:b.dataset.k==='career'?'Enter career':b.dataset.k==='garage'?'Open garage':b.dataset.k==='brand'?'Browse brands':'Open',go:()=>b.click()}]}));
-  const qi=cats.findIndex(c=>c.k==='quick');if(qi>=0)cats[qi].items=()=>[...drop.querySelectorAll('.gxi')].map((e,j)=>({l:e.querySelector('span')?e.querySelector('span').textContent:e.textContent,lock:e.classList.contains('lock'),go:()=>e.click()}));
-  cats.push({k:'driver',n:'Driver',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14 10h5M14 14h4M6 16c.6-1.6 5-1.6 6 0"/></svg>',items:()=>[{l:'Change driver name',go:()=>{P.registerDriver&&P.registerDriver(v=>{try{P.menuStats&&P.menuStats()}catch(e){}paintTop()},{rename:1})}}]});
+  const NM={career:'Career',quick:'Quick Play',garage:'Garage',brand:'Brand Central'},GO={career:'Enter career',garage:'Open garage',brand:'Browse brands'};
+  cats=old.map((b,i)=>({k:b.dataset.k||'t'+i,n:NM[b.dataset.k]||(b.querySelector('b')?b.querySelector('b').textContent:'').replace(/NEW$/,'').trim(),ic:svgOf(b),old:b,items:()=>[{l:GO[b.dataset.k]||'Open',go:()=>b.click()}]}));
+  const qi=cats.findIndex(c=>c.k==='quick');if(qi>=0)cats[qi].items=()=>[...drop.querySelectorAll('.gxi')].map(e=>({l:e.querySelector('span')?e.querySelector('span').textContent:e.textContent,lock:e.classList.contains('lock'),go:()=>e.click()}));
+  cats.push({k:'driver',n:'Driver',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14 10h5M14 14h4M6 16c.6-1.6 5-1.6 6 0"/></svg>',items:()=>[{l:'Change driver name',go:()=>{P.registerDriver&&P.registerDriver(()=>{try{P.menuStats&&P.menuStats()}catch(e){}paintTop()},{rename:1})}}]});
   cats.push({k:'set',n:'Settings',ic:svgOf($('gxSet')),items:()=>[{l:'Open settings',go:()=>$('gxSet').click()}]});
   cats.push({k:'log',n:'Update log',ic:svgOf($('gxLog')),items:()=>[{l:'What is new',go:()=>$('gxLog').click()}]});
-  M=document.createElement('div');M.id='ps3Menu';
-  M.innerHTML='<canvas class="wv"></canvas><div class="tl"><div class="lg">POLY <i>GT</i></div><div class="dv" id="ps3Dv"></div></div><div class="tr"><small>CREDITS</small><b id="ps3Cr"></b><small style="margin-top:8px" id="ps3Dt"></small><span id="ps3Tm"></span></div>'+
-   '<div class="trk"></div><div class="its"></div><div class="ds"></div><div class="ft"><span><b>\u2190 \u2192</b>Category</span><span><b>\u2191 \u2193</b>Item</span><span><b>Enter</b>Select</span></div>';
+  M=document.createElement('div');M.id='px';
+  M.innerHTML='<canvas class="wv"></canvas><div class="pxtop"><div class="pxlg">POLY <i>GT</i></div><div class="pxdv" id="pxDv"></div><div class="pxcl"><div><small>CREDITS</small><b id="pxCr"></b></div><div><small id="pxDt"></small><span id="pxTm"></span></div></div></div>'+
+   '<div class="pxtrk"></div><div class="pxls"></div><div class="pxcard"><small>CURRENT CAR</small><canvas width="504" height="300"></canvas><b></b><p></p></div>'+
+   '<div class="pxft"><span><b>\u2190 \u2192</b>Category</span><span><b>\u2191 \u2193</b>Item</span><span><b>Enter</b>Select</span></div>';
   menu.insertBefore(M,menu.firstChild.nextSibling);document.body.classList.add('ps3m');
-  const trk=M.querySelector('.trk');cats.forEach((c,i)=>{const e=document.createElement('div');e.className='cat';e.innerHTML='<div class="ic">'+c.ic+'</div><b>'+c.n+'</b><small></small>';e.onmouseenter=()=>{if(i!==ci)focus(i)};e.onclick=()=>{if(i!==ci)focus(i);else run()};trk.appendChild(e);c.e=e});
-  wave(M.querySelector('canvas'),()=>!M.isConnected,24);
-  M.querySelector('#ps3Dv').onclick=()=>{cats.find(c=>c.k==='driver').items()[0].go()};
+  const trk=M.querySelector('.pxtrk');cats.forEach((c,i)=>{const e=document.createElement('div');e.className='pxc';e.innerHTML='<div class="pxic">'+c.ic+'</div><b>'+c.n+'</b><small></small>';e.onmouseenter=()=>{if(i!==ci)focus(i)};e.onclick=()=>{if(i!==ci)focus(i);else run()};trk.appendChild(e);c.e=e});
+  wave(M.querySelector('canvas.wv'),()=>!M.isConnected,20);
+  M.querySelector('#pxDv').onclick=()=>{cats.find(c=>c.k==='driver').items()[0].go()};
   const t=()=>{if(!M.isConnected)return;paintTop();setTimeout(t,1000)};t();focus(0,1)};
- const paintTop=()=>{if(!M)return;const sv=P.SV(),n=(sv.name||'').trim();M.querySelector('#ps3Dv').innerHTML=(n||'New driver')+'<small>'+(sv.lic?'No. '+sv.lic.no:'')+'</small>';M.querySelector('#ps3Cr').textContent=fmt(sv.cr);
-  const d=new Date();M.querySelector('#ps3Dt').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(/,/g,'').toUpperCase();M.querySelector('#ps3Tm').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+ const car=()=>{try{const cv=M.querySelector('.pxcard canvas'),src=document.querySelector('#gxTop .gxcard canvas'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);if(src&&src.width)g.drawImage(src,0,0,cv.width,cv.height);
+  const sv=P.SV(),sl=sv.sel&&sv.sel[0],c=sl&&P.CARS&&P.CARS.find(q=>q.id===sl.id);M.querySelector('.pxcard b').textContent=c?c.name:'';M.querySelector('.pxcard p').textContent=c?(c.cls?'Class '+c.cls:'')+(sv.stats?'  \u00b7  '+sv.stats.races+' races  \u00b7  '+sv.stats.wins+' wins':''):''}catch(e){}};
+ const paintTop=()=>{if(!M)return;const sv=P.SV(),n=(sv.name||'').trim();M.querySelector('#pxDv').innerHTML=(n||'New driver')+(sv.lic?'<small>No. '+sv.lic.no+'</small>':'');M.querySelector('#pxCr').textContent=fmt(sv.cr);
+  const d=new Date();M.querySelector('#pxDt').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(/,/g,'').toUpperCase();M.querySelector('#pxTm').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');car()};
  const focus=(i,quiet)=>{ci=i;ii=0;if(!quiet)sfx('move');const c=cats[i];try{c.old&&c.old.dispatchEvent(new MouseEvent('mouseenter'))}catch(e){}draw()};
- const draw=()=>{if(!M)return;const g=14.5,w=innerWidth,x0=w*.26;M.querySelector('.trk').style.transform='translateX('+(x0-(ci+.5)*w*.15)+'px)';
-  cats.forEach((c,i)=>{c.e.style.left=(i*15)+'vw';c.e.classList.toggle('on',i===ci);let cap='';try{cap=c.old?(c.old.querySelector('.gxc')||{}).textContent||'':''}catch(e){}c.e.querySelector('small').textContent=cap});
-  const its=cats[ci].items(),box=M.querySelector('.its');box.style.left='calc(26vw - 4.5vw)';box.innerHTML='';its.forEach((it,j)=>{const e=document.createElement('div');e.className='it'+(it.lock?' lock':'')+(j===ii?' on':'');e.innerHTML='<span>'+it.l+'</span>'+(it.lock?'<em>SOON</em>':'');e.onmouseenter=()=>{if(ii!==j){ii=j;sfx('move');draw()}};e.onclick=()=>{ii=j;run()};box.appendChild(e)});
-  let ds='';try{ds=($('gxDesc')||{}).textContent||''}catch(e){}M.querySelector('.ds').textContent=cats[ci].k==='driver'?'Your name is printed on your licence and used all through the career.':cats[ci].k==='set'?'Controls, graphics and sound.':cats[ci].k==='log'?'What changed in each version.':ds;
-  const dsE=M.querySelector('.ds');dsE.style.marginLeft='0';dsE.style.left='calc(26vw + 30vw)';dsE.style.width='34vw';dsE.style.top='47vh'};
+ const draw=()=>{if(!M)return;const w=innerWidth;M.querySelector('.pxtrk').style.transform='translateX('+(w*.34-(ci+.5)*w*.12)+'px)';
+  cats.forEach((c,i)=>{c.e.style.left=(i*12)+'vw';c.e.classList.toggle('on',i===ci);let cap='';try{cap=c.old?(c.old.querySelector('.gxc')||{}).textContent||'':''}catch(e){}c.e.querySelector('small').textContent=cap});
+  const its=cats[ci].items(),box=M.querySelector('.pxls');box.innerHTML='';
+  its.forEach((it,j)=>{const e=document.createElement('div');e.className='pxi'+(it.lock?' lock':'')+(j===ii?' on':'');e.innerHTML='<span>'+it.l+'</span>'+(it.lock?'<em>SOON</em>':'');e.onmouseenter=()=>{if(ii!==j){ii=j;sfx('move');draw()}};e.onclick=()=>{ii=j;run()};box.appendChild(e)});
+  let ds='';try{ds=($('gxDesc')||{}).textContent||''}catch(e){}const k=cats[ci].k;
+  const D2={driver:'Your name is printed on your licence and used all through the career.',set:'Controls, graphics and sound.',log:'What changed in each version.'};
+  const pl=M.querySelector('.pxcard p');if(!M.querySelector('.pxdesc')){const d=document.createElement('div');d.className='pxdesc';d.style.cssText='position:absolute;left:3.4vw;top:39vh;width:30vw;font:300 clamp(13px,2.1vh,18px)/1.5 var(--gt);color:#b8d0ea;text-shadow:0 1px 8px #000a';M.appendChild(d)}
+  M.querySelector('.pxdesc').textContent=D2[k]||ds;car()};
  const run=()=>{const its=cats[ci].items(),it=its[ii];if(!it)return;if(it.lock){sfx('back');return}sfx('select');it.go()};
  addEventListener('keydown',e=>{if(!M||typeof scr==='undefined'||scr!=='menu'||live||document.body.classList.contains('gxAsking'))return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;
   const L=k==='ArrowLeft'||k==='KeyA',R=k==='ArrowRight'||k==='KeyD',U=k==='ArrowUp'||k==='KeyW',D_=k==='ArrowDown'||k==='KeyS',E=k==='Enter'||k==='NumpadEnter'||k==='Space';if(!(L||R||U||D_||E))return;

@@ -800,7 +800,6 @@ body{font-variant-numeric:tabular-nums}
 h1,h2,h3,.hdr h2,.btn,.hdr h2 em{font-style:italic}
 
 /* ===== main menu: GT-style top bar + drop-down ===== */
-*{border-radius:0!important}
 #menu .menuActions,#menu #logo,#menu .menuTop{display:none!important}
 #gtBar{position:absolute;left:0;right:0;top:0;height:72px;display:flex;align-items:stretch;justify-content:space-between;background:linear-gradient(180deg,#0a0d11f2,#0a0d11cc);border-bottom:1px solid #ffffff1c;z-index:5}
 #gtBar .gtl{display:flex;align-items:center;padding:0 28px;font:italic 800 20px var(--gt);letter-spacing:.14em;color:#fff;border-right:1px solid #ffffff14}
@@ -857,7 +856,6 @@ h1,h2,h3,.hdr h2,.btn,.hdr h2 em{font-style:italic}
 #s8show.gtb #shAct{min-width:240px;height:54px;font-size:15px;letter-spacing:.2em}
 
 /* ===== calmer type: upright, medium weight, modest tracking ===== */
-*:not(canvas):not(svg):not(path){font-style:normal!important;font-weight:500!important;letter-spacing:.05em!important}
 b,strong,h1,h2,h3,button,.btn,.gtab,.gti b,.hdr h2,#gtBar .gtl,.gtp,.crbox b,.qc h3,.card h3{font-weight:650!important}
 #gtBar .gtl{letter-spacing:.12em!important;font-weight:700!important}
 .gtab,.gtab span{letter-spacing:.1em!important}
