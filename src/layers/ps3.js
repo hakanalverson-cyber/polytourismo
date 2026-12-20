@@ -54,8 +54,6 @@ html body #ps3Reg{background:linear-gradient(100deg,#060607,#101114 60%,#0a0a0b)
 html body #ps3Reg .k.on{background-color:var(--A)!important}
 html body #ps3Reg .lic .nm{color:#fff!important}html body #ps3Reg .lic .t b,html body #ps3Reg .lic .t span{color:var(--A2)!important}\n
 /* ===== ROUND 45: one look for every menu. Condensed italic display type (Barlow Condensed), white for focus, orange only as a thin accent, square edges ===== */
-html body *:not(canvas):not(svg):not(path):not(circle):not(input[type=range]):not(#_p1):not(#_p2):not(#_p3),html body *:not(canvas)::before,html body *:not(canvas)::after{border-radius:0!important}
-html body #ps3Reg *:not(#_p1):not(#_p2):not(#_p3):not(#_p4){border-radius:0!important}
 /* the old rendered race scenes behind the main menu, with a slow camera drift */
 html body #menu #gxBg{display:block!important}
 html body #menu #gxBg canvas.on{animation:pxKB 16s cubic-bezier(.25,.6,.3,1) forwards!important}
@@ -342,7 +340,7 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
  let M=null,ci=0,ii=0,cats=[],built=false;
  const DESC={career:'Your own racing career. Vince books the races, Nina keeps the car alive, and the winnings buy the next one.',quick:'Every mode just for fun: races, Time Trial, Versus and Elimination. Pays no credits.',garage:'Your cars, their paint and their tuning.',brand:'Every maker, every new car, and what it costs.',driver:'The name on your licence. It is the name the whole career and the results use.',set:'Controls, graphics and sound.',log:'What changed in each version of the game.'};
  const shots=()=>{const a=[];(P.MENU_SCENES||[]).forEach((x,k)=>{const v=P.menuShotCached&&P.menuShotCached(k);if(v)a.push(v)});(P.MENU_LOC||[]).forEach(k=>{const v=P.locShotCached&&P.locShotCached(k,'m');if(v)a.push(v)});return a};
- const build=()=>{const menu=$('menu'),dock=$('gxDock'),drop=$('gxDrop');if(!menu||!dock||built)return;const old=[...dock.querySelectorAll('.gxm')];if(!old.length)return;built=true;
+ const build=()=>{if(P.x3)return;const menu=$('menu'),dock=$('gxDock'),drop=$('gxDrop');if(!menu||!dock||built)return;const old=[...dock.querySelectorAll('.gxm')];if(!old.length)return;built=true;
   const NM={career:'Career',quick:'Quick Play',garage:'Garage',brand:'Brand Central'},GO={career:'Enter career',garage:'Open garage',brand:'Browse brands'};
   cats=old.map((b,i)=>({k:b.dataset.k||'t'+i,n:NM[b.dataset.k]||(b.querySelector('b')?b.querySelector('b').textContent:'').replace(/NEW$/,'').trim(),old:b,items:()=>[{l:GO[b.dataset.k]||'Open',go:()=>b.click()}]}));
   const qi=cats.findIndex(c=>c.k==='quick');if(qi>=0)cats[qi].items=()=>[...drop.querySelectorAll('.gxi')].map(e=>({l:e.querySelector('span')?e.querySelector('span').textContent:e.textContent,lock:e.classList.contains('lock'),go:()=>e.click()}));

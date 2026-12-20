@@ -216,8 +216,14 @@ async function buildScene_(){GS.busy=true;const pr=f=>{try{GS.onProg&&GS.onProg(
   let tg=null;try{if(window.GAR3_B64)tg=await garTex(window.GAR3_B64)}catch(e){console.warn('career garage tex',e)}
   if(gm){for(const k in gm){gm[k].receiveShadow=true;gm[k].castShadow=false;if(!tg)sc.add(gm[k])}GS.clutter=gm.clutter||null;GS.gar=gm;try{navBuild(gm)}catch(e){console.warn('career map',e)}}
   if(tg){sc.add(tg.g);GS.clutter=tg.clutter;GS.tex=tg}
-  else{const f=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x8d9097,roughness:.9}));f.rotation.x=-Math.PI/2;sc.add(f);
-   const w=new THREE.Mesh(new THREE.PlaneGeometry(40,10),new THREE.MeshStandardMaterial({color:0xc9bba8,roughness:1}));w.position.set(0,5,-6.2);sc.add(w)}
+  /* Dec 20 (PS3 art direction): without the garage model (lite builds) the car stands in a dark showroom: a glossy floor, a graded back wall,
+     light bars that bloom, a pool of cool light under the car */
+  else{sc.background=new THREE.Color(0x070a10);sc.fog=new THREE.Fog(0x070a10,14,40);const f=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshLambertMaterial({color:0x0c1016}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;sc.add(f);
+   const wc=document.createElement('canvas');wc.width=8;wc.height=256;{const g=wc.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#030407');gr.addColorStop(.6,'#0d131c');gr.addColorStop(.85,'#1a2638');gr.addColorStop(1,'#0b1018');g.fillStyle=gr;g.fillRect(0,0,8,256)}
+   const w=new THREE.Mesh(new THREE.PlaneGeometry(60,12),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(wc)}));w.position.set(0,6,-6.2);sc.add(w);
+   const lm=new THREE.MeshBasicMaterial({color:0xdfeaff});for(let i=-3;i<=3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(2.2,.05,.05),lm);b.position.set(i*3.1,3.3,-6.1);sc.add(b)}
+   const pc=document.createElement('canvas');pc.width=pc.height=256;{const g=pc.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'rgba(150,195,255,.22)');gr.addColorStop(.5,'rgba(80,130,210,.06)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,256,256)}
+   const pool=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(pc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pool.rotation.x=-Math.PI/2;pool.position.set(SPOT.car.x,.01,SPOT.car.z);sc.add(pool)}
   try{if(window.GPROP_B64){const pm=garMesh(window.GPROP_B64);if(pm.laptop){pm.laptop.position.copy(LAPTOP.p);pm.laptop.rotation.y=LAPTOP.ry;pm.laptop.scale.setScalar(1.35);pm.laptop.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});sc.add(pm.laptop);GS.laptop=pm.laptop}}}catch(e){console.warn('career props',e)}
   pr(.35);
   /* Studio Ochi people (Hakan's packs): one character out of a pack, picked by its place along x. Skins with only a few bones are props
@@ -269,7 +275,7 @@ function renderGarage(){const k=GS.fk,F=focusSet();if(k<.02){R.render(GS.sc,GS.c
  if(!BL.a||BL.a.width!==w||BL.a.height!==h){for(const r of [BL.a,BL.b])if(r)r.dispose();const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false};BL.a=new THREE.WebGLRenderTarget(w,h,o);BL.b=new THREE.WebGLRenderTarget(w,h,o);BL.a.texture.encoding=BL.b.texture.encoding=THREE.sRGBEncoding}
  F.forEach(o=>o.visible=false);R.setRenderTarget(BL.a);R.clear();R.render(GS.sc,GS.cam);F.forEach(o=>o.visible=true);
  const u=BL.q.blur.uniforms;for(let i=0;i<3;i++){const r=k*(1+i*1.2);u.dir.value.set(r/w,0);blPass(BL.q.blur,BL.a,BL.b);u.dir.value.set(0,r/h);blPass(BL.q.blur,BL.b,BL.a)}
- R.setRenderTarget(null);const cp=BL.q.copy;cp.uniforms.uA.value=1-k*.3;cp.uniforms.tD.value=BL.a.texture;BL.q.q.material=cp;R.render(BL.q.sc,BL.q.cam);if(!F.length)return;
+ R.setRenderTarget(null);const cp=BL.q.copy;cp.uniforms.uA.value=1-k*.55;/* Dec 20: darker behind the dialogs, so the glass panels read */cp.uniforms.tD.value=BL.a.texture;BL.q.q.material=cp;R.render(BL.q.sc,BL.q.cam);if(!F.length)return;
  const all=[...Object.values(GS.gar||{}),GS.car,GS.laptop,GS.red&&GS.red.g,GS.vin&&GS.vin.g].filter(Boolean),vis=all.map(o=>o.visible),bg=GS.sc.background;
  all.forEach(o=>o.visible=F.includes(o));GS.sc.background=null;const ac=R.autoClear;R.autoClear=false;R.clearDepth();R.render(GS.sc,GS.cam);R.autoClear=ac;GS.sc.background=bg;all.forEach((o,i)=>o.visible=vis[i])}
 /* the hover outline: whatever is hovered is drawn alone into a mask, then one full-screen pass draws a soft white rim around it */
