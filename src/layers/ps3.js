@@ -36,8 +36,53 @@ const css=document.createElement('style');css.id='ps3css';css.textContent=`
 #ps3Cf p{margin:0 0 20px;font-size:13px;line-height:1.55;color:#a9c0dd}
 #ps3Cf .bt{display:flex;gap:12px;justify-content:center}#ps3Cf .bt .k{width:150px;height:44px}
 @media (max-width:900px){#ps3Reg{flex-direction:column;gap:14px;padding-top:7vh}#ps3Reg .lic{width:min(330px,70vw)}#ps3Reg .kb{width:92vw}}
+`;css.textContent+=`
+body #pause{background:radial-gradient(120% 100% at 50% 40%,#0c2a5299,#030a16e6)!important;backdrop-filter:blur(6px)}
+body #pause .w{background:linear-gradient(180deg,#ffffff18,#ffffff06 40%,#00000030)!important;border:0!important;border-radius:18px!important;box-shadow:inset 0 1px 0 #ffffff55,0 0 0 1px #ffffff24,0 30px 80px #000c,0 0 60px #2a5b9740!important}
+body #pause .w .tb{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-align:center!important;padding:22px 20px 6px!important;font:300 clamp(22px,3.6vh,32px) var(--gt)!important;letter-spacing:.3em!important;text-transform:uppercase!important;color:#fff!important;text-shadow:0 0 24px #6fb0ff}
+body #pause .w .b{padding:10px 26px 26px!important}
+body #pause .w .b button{background:none!important;box-shadow:none!important;border:0!important;border-radius:30px!important;height:clamp(40px,6.2vh,56px)!important;padding:0 22px!important;margin:3px 0!important;text-align:left!important;font:300 clamp(16px,2.6vh,23px) var(--gt)!important;letter-spacing:.05em!important;color:#cfe0f4!important;text-transform:none!important;transition:background .15s,transform .15s,color .15s}
+body #pause .w .b button:hover,body #pause .w .b button:focus{color:#08182c!important;font-weight:600!important;transform:translateX(8px);background:linear-gradient(180deg,#fff,#d5e7fa 48%,#aecdef 52%,#dcebfa)!important;box-shadow:inset 0 1px 0 #fff,0 0 28px #7fbaff90!important}
+
+/* ---- the main menu: a PS3 cross bar (categories across, their items down) on the game's own backdrop ---- */
+body.ps3m #menu #gxTop,body.ps3m #menu #gxBot,body.ps3m #menu #gxShade,body.ps3m #menu .gxpad,body.ps3m #menu .mfoot{display:none!important}
+#ps3Menu{position:absolute;inset:0;z-index:4;color:#fff;font-family:var(--gt,"Inter","Segoe UI",Arial,sans-serif);-webkit-font-smoothing:antialiased;user-select:none;overflow:hidden;
+ background:radial-gradient(130% 100% at 30% 30%,#10305c66 0%,#07142acc 55%,#02060ef0 100%)}
+#ps3Menu canvas.wv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+#ps3Menu .tl{position:absolute;left:3.4vw;top:3.4vh;display:flex;align-items:center;gap:18px}
+#ps3Menu .lg{font:italic 900 clamp(20px,3.4vh,32px) var(--gt);letter-spacing:.08em}#ps3Menu .lg i{color:#7fb6f5;font-style:italic}
+#ps3Menu .dv{padding:5px 14px;border-radius:5px;background:#ffffff1c;box-shadow:inset 0 1px 0 #ffffff30,0 0 0 1px #ffffff18;font:600 12px var(--gt);letter-spacing:.14em;text-transform:uppercase;color:#d8e8fa;cursor:pointer}
+#ps3Menu .dv small{opacity:.6;margin-left:10px;letter-spacing:.1em}#ps3Menu .dv:hover{background:#ffffff38}
+#ps3Menu .tr{position:absolute;right:3.4vw;top:3.4vh;text-align:right;font:300 clamp(14px,2.4vh,22px) var(--gt);letter-spacing:.08em;line-height:1.35}
+#ps3Menu .tr b{font-weight:600;color:#bfe0ff}#ps3Menu .tr small{display:block;font-size:.62em;letter-spacing:.22em;opacity:.65}
+#ps3Menu::before{content:"";position:absolute;left:0;right:0;top:calc(3.4vh + 46px);height:1px;background:linear-gradient(90deg,#ffffffa0,#ffffff10 80%)}
+#ps3Menu .trk{position:absolute;left:0;top:25vh;height:19vh;width:100%;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+#ps3Menu .cat{position:absolute;top:0;width:15vw;display:flex;flex-direction:column;align-items:center;gap:1.2vh;cursor:pointer;opacity:.5;transform:scale(.8);transition:opacity .25s,transform .25s}
+#ps3Menu .cat.on{opacity:1;transform:scale(1.18)}
+#ps3Menu .cat .ic{display:grid;place-items:center;width:clamp(48px,8.4vh,78px);aspect-ratio:1;border-radius:50%;background:linear-gradient(180deg,#ffffff34,#ffffff0c 50%,#00000030);box-shadow:inset 0 1px 0 #ffffff60,0 0 0 1px #ffffff30,0 6px 20px #0008}
+#ps3Menu .cat.on .ic{box-shadow:inset 0 1px 0 #fff,0 0 0 2px #fff,0 0 34px #6fb0ff,0 8px 24px #000a;background:linear-gradient(180deg,#ffffff66,#9cc7f533 55%,#1f4f8c55)}
+#ps3Menu .cat .ic svg{width:48%;height:48%}
+#ps3Menu .cat b{font:300 clamp(13px,2.2vh,19px) var(--gt);letter-spacing:.1em;text-shadow:0 2px 10px #000b;white-space:nowrap}
+#ps3Menu .cat small{margin-top:-.6vh;font:600 clamp(9px,1.4vh,12px) var(--gt);letter-spacing:.2em;color:#9fc4ee;opacity:0;transition:opacity .25s}#ps3Menu .cat.on small{opacity:1}
+#ps3Menu .its{position:absolute;top:47vh;width:30vw;min-width:320px;display:flex;flex-direction:column;gap:.5vh}
+#ps3Menu .it{display:flex;align-items:center;gap:14px;height:clamp(40px,6.6vh,60px);padding:0 18px;border-radius:30px;cursor:pointer;color:#cfe0f4;font:300 clamp(16px,2.7vh,25px) var(--gt);letter-spacing:.04em;transition:background .15s,color .15s,transform .15s}
+#ps3Menu .it::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffffff55;flex:none}
+#ps3Menu .it em{margin-left:auto;font:600 11px var(--gt);font-style:normal;letter-spacing:.18em;color:#8fb4d8}
+#ps3Menu .it.lock{opacity:.4}
+#ps3Menu .it.on{color:#08182c;font-weight:600;transform:translateX(10px);background:linear-gradient(180deg,#ffffff,#d5e7fa 48%,#aecdef 52%,#dcebfa);box-shadow:inset 0 1px 0 #fff,0 0 28px #7fbaff90}
+#ps3Menu .it.on::before{background:#2a6bc2}#ps3Menu .it.on em{color:#2a5b97}
+#ps3Menu .ds{position:absolute;left:0;top:calc(47vh + 3vh);width:34vw;margin-left:36vw;font:300 clamp(13px,2.1vh,18px)/1.6 var(--gt);color:#b8d0ea;letter-spacing:.02em;text-shadow:0 1px 8px #000a}
+#ps3Menu .ft{position:absolute;left:0;right:0;bottom:3.4vh;display:flex;gap:28px;justify-content:center;font-size:12px;color:#b9cde6;letter-spacing:.08em}
+#ps3Menu .ft b{display:inline-block;min-width:22px;padding:2px 8px;margin-right:7px;border-radius:5px;background:#ffffff22;color:#fff;font-weight:700;text-align:center}
+body.ps3m #menu #tutOffer{left:auto!important;right:3.4vw!important;bottom:9vh!important;z-index:6;border-radius:10px!important;background:linear-gradient(180deg,#1b3a64e6,#0b1a30f0)!important;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 1px #ffffff22,0 14px 40px #000a!important}
 `;document.head.appendChild(css);
 
+/* the PS3 wave: slow glowing ribbons, drawn at half size; stops itself when gone() says so */
+function wave(cv,gone,fps){const g=cv.getContext('2d');const sz=()=>{cv.width=Math.max(2,innerWidth>>1);cv.height=Math.max(2,innerHeight>>1)};sz();let raf=0,last=0;const t0=performance.now();
+ const loop=now=>{if(gone()){return}raf=requestAnimationFrame(loop);if(fps&&now-last<1000/fps)return;last=now;if(cv.width!==Math.max(2,innerWidth>>1))sz();const t=(now-t0)/1000,W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+  for(let k=0;k<5;k++){g.beginPath();const a=H*(.18+.09*k),ph=t*(.28+.07*k)+k*1.7;for(let x=0;x<=W;x+=8){const y=H*.62+Math.sin(x/W*5.2+ph)*a*.55+Math.sin(x/W*2.1-ph*.7)*a*.4;x?g.lineTo(x,y):g.moveTo(x,y)}
+   g.lineTo(W,H);g.lineTo(0,H);g.closePath();const gr=g.createLinearGradient(0,H*.3,0,H);gr.addColorStop(0,'rgba(120,180,255,'+(.05+.015*k)+')');gr.addColorStop(1,'rgba(20,60,140,0)');g.fillStyle=gr;g.fill();g.strokeStyle='rgba(190,225,255,'+(.10+.03*k)+')';g.lineWidth=1.2;g.stroke()}g.globalCompositeOperation='source-over'};
+ raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf)}
 const ROWS=['ABCDEFGHIJ','KLMNOPQRST','UVWXYZ0123','456789-\'._'];
 let live=null;
 const lic=n=>{let h=7;for(const ch of n)h=(h*131+ch.charCodeAt(0))>>>0;return String(10000000+(h%89999999))};
@@ -67,7 +112,7 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
  const del=()=>{name=name.slice(0,-1);err='';sfx('move');paint()};
  const ask=()=>{if(!valid(name)){err='Use at least 3 characters, with at least one letter';sfx('back');paint();return}name=name.trim();phase='cf';cf=1;sfx('select');paint()};
  const press=v=>{if(v==='DEL')del();else if(v==='OK')ask();else add(v)};
- const finish=ok=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd,true);if(ok){const sv=P.SV();sv.name=name.trim().slice(0,12);sv.lic={no:lic(sv.name),date:Date.now()};sv.askedName=1;P.save();sfx('select');try{done&&done(sv.name)}catch(e){console.warn(e)}}
+ const finish=ok=>{window.removeEventListener('keydown',kd,true);if(ok){const sv=P.SV();sv.name=name.trim().slice(0,12);sv.lic={no:lic(sv.name),date:Date.now()};sv.askedName=1;P.save();sfx('select');try{done&&done(sv.name)}catch(e){console.warn(e)}}
   o.classList.add('out');document.body.classList.remove('gxAsking');setTimeout(()=>{o.remove();live=null},450)};
  const kd=e=>{const k=e.code,tg=e.target;if(tg&&tg.tagName==='INPUT')return;e.stopImmediatePropagation();e.preventDefault();
   if(phase==='cf'){if(k==='ArrowLeft'||k==='ArrowRight'||k==='KeyA'||k==='KeyD'){cf=cf?0:1;sfx('move');paint}else if(k==='Enter'||k==='NumpadEnter'||k==='Space'){if(cf)finish(true);else{phase='edit';sfx('back');paint()}}else if(k==='Escape'||k==='Backspace'){phase='edit';sfx('back')}paint();return}
@@ -82,11 +127,40 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
  window.addEventListener('keydown',kd,true);
  kb.addEventListener('click',e=>{const t=e.target.closest('.k');if(!t)return;for(let ri=0;ri<cells.length;ri++)for(const q of cells[ri])if(q.e===t){r=ri;c=q.col}press(t.dataset.k)});
  cfE.addEventListener('click',e=>{const t=e.target.closest('.k');if(!t)return;if(+t.dataset.c)finish(true);else{phase='edit';sfx('back');paint()}});
- /* the PS3 wave: slow glowing ribbons */
- const cv=o.querySelector('canvas'),g=cv.getContext('2d');const sz=()=>{cv.width=Math.max(2,innerWidth>>1);cv.height=Math.max(2,innerHeight>>1)};sz();
- const t0=performance.now();const loop=()=>{raf=requestAnimationFrame(loop);const t=(performance.now()-t0)/1000,W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
-  for(let k=0;k<5;k++){g.beginPath();const a=H*(.18+.09*k),ph=t*(.28+.07*k)+k*1.7;for(let x=0;x<=W;x+=8){const y=H*.62+Math.sin(x/W*5.2+ph)*a*.55+Math.sin(x/W*2.1-ph*.7)*a*.4;x?g.lineTo(x,y):g.moveTo(x,y)}
-   g.lineTo(W,H);g.lineTo(0,H);g.closePath();const gr=g.createLinearGradient(0,H*.3,0,H);gr.addColorStop(0,'rgba(120,180,255,'+(.05+.015*k)+')');gr.addColorStop(1,'rgba(20,60,140,0)');g.fillStyle=gr;g.fill();g.strokeStyle='rgba(190,225,255,'+(.10+.03*k)+')';g.lineWidth=1.2;g.stroke()}g.globalCompositeOperation='source-over'};loop();
+ const stopWave=wave(o.querySelector('canvas'),()=>!o.isConnected);
  document.body.classList.add('gxAsking');requestAnimationFrame(()=>o.classList.add('on'));paint();
  return o};
+
+/* ---- main menu logic: only the look is new, every action calls the game's own (now hidden) buttons ---- */
+{const $=id=>document.getElementById(id),sfx=n=>{try{P.sfx&&P.sfx(n)}catch(e){}},fmt=n=>Number(n||0).toLocaleString('en-US')+' Cr.';
+ let M=null,ci=0,ii=0,cats=[],built=false,idle=0;
+ const svgOf=el=>{const v=el&&el.querySelector('svg');return v?v.outerHTML:''};
+ const build=()=>{const menu=$('menu'),dock=$('gxDock'),drop=$('gxDrop');if(!menu||!dock||built)return;const old=[...dock.querySelectorAll('.gxm')];if(!old.length)return;built=true;
+  cats=old.map((b,i)=>({k:b.dataset.k||'t'+i,n:({career:'Career',quick:'Quick Play',garage:'Garage',brand:'Brand Central'})[b.dataset.k]||(b.querySelector('b')?b.querySelector('b').textContent:'').replace(/NEW$/,'').replace(/\d.*$/,'').trim(),ic:svgOf(b),old:b,items:()=>[{l:b.dataset.k==='career'?'Enter career':b.dataset.k==='garage'?'Open garage':b.dataset.k==='brand'?'Browse brands':'Open',go:()=>b.click()}]}));
+  const qi=cats.findIndex(c=>c.k==='quick');if(qi>=0)cats[qi].items=()=>[...drop.querySelectorAll('.gxi')].map((e,j)=>({l:e.querySelector('span')?e.querySelector('span').textContent:e.textContent,lock:e.classList.contains('lock'),go:()=>e.click()}));
+  cats.push({k:'driver',n:'Driver',ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14 10h5M14 14h4M6 16c.6-1.6 5-1.6 6 0"/></svg>',items:()=>[{l:'Change driver name',go:()=>{P.registerDriver&&P.registerDriver(v=>{try{P.menuStats&&P.menuStats()}catch(e){}paintTop()},{rename:1})}}]});
+  cats.push({k:'set',n:'Settings',ic:svgOf($('gxSet')),items:()=>[{l:'Open settings',go:()=>$('gxSet').click()}]});
+  cats.push({k:'log',n:'Update log',ic:svgOf($('gxLog')),items:()=>[{l:'What is new',go:()=>$('gxLog').click()}]});
+  M=document.createElement('div');M.id='ps3Menu';
+  M.innerHTML='<canvas class="wv"></canvas><div class="tl"><div class="lg">POLY <i>GT</i></div><div class="dv" id="ps3Dv"></div></div><div class="tr"><small>CREDITS</small><b id="ps3Cr"></b><small style="margin-top:8px" id="ps3Dt"></small><span id="ps3Tm"></span></div>'+
+   '<div class="trk"></div><div class="its"></div><div class="ds"></div><div class="ft"><span><b>\u2190 \u2192</b>Category</span><span><b>\u2191 \u2193</b>Item</span><span><b>Enter</b>Select</span></div>';
+  menu.insertBefore(M,menu.firstChild.nextSibling);document.body.classList.add('ps3m');
+  const trk=M.querySelector('.trk');cats.forEach((c,i)=>{const e=document.createElement('div');e.className='cat';e.innerHTML='<div class="ic">'+c.ic+'</div><b>'+c.n+'</b><small></small>';e.onmouseenter=()=>{if(i!==ci)focus(i)};e.onclick=()=>{if(i!==ci)focus(i);else run()};trk.appendChild(e);c.e=e});
+  wave(M.querySelector('canvas'),()=>!M.isConnected,24);
+  M.querySelector('#ps3Dv').onclick=()=>{cats.find(c=>c.k==='driver').items()[0].go()};
+  const t=()=>{if(!M.isConnected)return;paintTop();setTimeout(t,1000)};t();focus(0,1)};
+ const paintTop=()=>{if(!M)return;const sv=P.SV(),n=(sv.name||'').trim();M.querySelector('#ps3Dv').innerHTML=(n||'New driver')+'<small>'+(sv.lic?'No. '+sv.lic.no:'')+'</small>';M.querySelector('#ps3Cr').textContent=fmt(sv.cr);
+  const d=new Date();M.querySelector('#ps3Dt').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(/,/g,'').toUpperCase();M.querySelector('#ps3Tm').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+ const focus=(i,quiet)=>{ci=i;ii=0;if(!quiet)sfx('move');const c=cats[i];try{c.old&&c.old.dispatchEvent(new MouseEvent('mouseenter'))}catch(e){}draw()};
+ const draw=()=>{if(!M)return;const g=14.5,w=innerWidth,x0=w*.26;M.querySelector('.trk').style.transform='translateX('+(x0-(ci+.5)*w*.15)+'px)';
+  cats.forEach((c,i)=>{c.e.style.left=(i*15)+'vw';c.e.classList.toggle('on',i===ci);let cap='';try{cap=c.old?(c.old.querySelector('.gxc')||{}).textContent||'':''}catch(e){}c.e.querySelector('small').textContent=cap});
+  const its=cats[ci].items(),box=M.querySelector('.its');box.style.left='calc(26vw - 4.5vw)';box.innerHTML='';its.forEach((it,j)=>{const e=document.createElement('div');e.className='it'+(it.lock?' lock':'')+(j===ii?' on':'');e.innerHTML='<span>'+it.l+'</span>'+(it.lock?'<em>SOON</em>':'');e.onmouseenter=()=>{if(ii!==j){ii=j;sfx('move');draw()}};e.onclick=()=>{ii=j;run()};box.appendChild(e)});
+  let ds='';try{ds=($('gxDesc')||{}).textContent||''}catch(e){}M.querySelector('.ds').textContent=cats[ci].k==='driver'?'Your name is printed on your licence and used all through the career.':cats[ci].k==='set'?'Controls, graphics and sound.':cats[ci].k==='log'?'What changed in each version.':ds;
+  const dsE=M.querySelector('.ds');dsE.style.marginLeft='0';dsE.style.left='calc(26vw + 30vw)';dsE.style.width='34vw';dsE.style.top='47vh'};
+ const run=()=>{const its=cats[ci].items(),it=its[ii];if(!it)return;if(it.lock){sfx('back');return}sfx('select');it.go()};
+ addEventListener('keydown',e=>{if(!M||typeof scr==='undefined'||scr!=='menu'||live||document.body.classList.contains('gxAsking'))return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;
+  const L=k==='ArrowLeft'||k==='KeyA',R=k==='ArrowRight'||k==='KeyD',U=k==='ArrowUp'||k==='KeyW',D_=k==='ArrowDown'||k==='KeyS',E=k==='Enter'||k==='NumpadEnter'||k==='Space';if(!(L||R||U||D_||E))return;
+  e.stopImmediatePropagation();e.preventDefault();if(L)focus((ci+cats.length-1)%cats.length);else if(R)focus((ci+1)%cats.length);else if(U){const n=cats[ci].items().length;ii=(ii+n-1)%n;sfx('move');draw()}else if(D_){const n=cats[ci].items().length;ii=(ii+1)%n;sfx('move');draw()}else run()},true);
+ const iv=setInterval(()=>{if(built){if(typeof scr!=='undefined'&&scr==='menu'&&M&&M.isConnected)draw();return}if(typeof scr!=='undefined'&&P.bootDone)build()},700);
+}
 })();

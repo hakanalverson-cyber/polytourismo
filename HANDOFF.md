@@ -238,3 +238,5 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - src/layers/ps3.js (new, last layer): Driver Registration screen (licence card, on-screen keyboard, confirm step, PS3 wave background). Shown on first start and from the profile name in the menu (rename). Name 3 to 12 chars, saved as SV.name and SV.lic.
 - NOT done yet (Hakan wants ALL of it, no old styling left): main menu, pause menu, race HUD, results, settings, garage, career screens, pit UI. style.css is 190 KB of stacked overrides (:root blocks at lines 2, 202, 347, 797, 1122, 1395, 1802); the plan is to replace them screen by screen with one PS3 token set instead of adding another layer.
 - Hakan also wants: gameplay feel like Juiced 2 (career/rep/crew-style hooks), Mixamo animations (needs Adobe login, he must supply the files), framerate pass, graphics pass.
+
+- Stage 2 (same day): main menu is now a PS3 cross bar built in ps3.js (hides #gxTop/#gxBot, drives the old buttons, so no logic changed); pause menu restyled by CSS in ps3.js. Race HUD, results, settings, garage, career, pit UI and the tutorial card are still the old style.
