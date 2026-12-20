@@ -57,6 +57,8 @@ PT8.pp=car=>Math.round(300+(car.top-30)*14+(car.acc-18)*9+(car.grip-.9)*320+(car
 PT8.surfFx=(car,gravel)=>{const off=car.off;const g=gravel?lerpf(.5,.95,off):lerpf(1.04,.96,off),t=gravel?lerpf(.78,1,off):1;return{g:Math.round((g-1)*100),t:Math.round((t-1)*100),a:gravel?Math.round((lerpf(.6,.97,off)-1)*100):0}};
 PT8.surfRank=car=>{const o=car.off;return{tar:o<.5?'good':o<.8?'ok':'poor',grv:o>=.85?'good':o>=.6?'ok':'poor'}};
 /* ---------------- save ---------------- */
+/* Dec 20: history zeroed for everybody (Hakan): one time, every stored key of ours is removed and the game starts as a new driver */
+try{if(localStorage.getItem('pt-zero')!=='2'){for(const k of Object.keys(localStorage))if(/^pt/i.test(k))localStorage.removeItem(k);localStorage.setItem('pt-zero','2')}}catch(e){}
 const SKEY='pt8-save';
 const defSave=()=>({v:1,cr:3500,owned:{merc:1},sel:[{id:'merc',alt:0},{id:'merc',alt:0},{id:'merc',alt:0},{id:'merc',alt:0}],career:{done:{}},ta:{},stats:{earned:0,races:0,wins:0}});
 let SV=defSave();

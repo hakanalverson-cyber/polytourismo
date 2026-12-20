@@ -296,9 +296,9 @@ const mi=(n,l)=>'<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="current
  const pfEdit=()=>{const b=$('gxPfName');if(b.querySelector('input'))return;const i=document.createElement('input');i.maxLength=12;i.spellcheck=false;i.value=pfName();i.placeholder='Your name';b.textContent='';b.appendChild(i);i.focus();i.select();
   let done=false;const end=ok=>{if(done)return;done=true;if(ok){const v=i.value.replace(/[<>&"]/g,'').trim().slice(0,12);P.SV().name=v;P.save();(ST.names=ST.names||[])[0]=v;P.sfx&&P.sfx('select')}pfPaint()};
   i.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Enter'){e.preventDefault();end(true)}else if(e.code==='Escape'){e.preventDefault();end(false)}});i.addEventListener('blur',()=>end(true))};
- $('gxPfName').onclick=()=>{pfOn=true;paint();pfEdit()};
+ $('gxPfName').onclick=()=>{if(P.registerDriver){P.registerDriver(v=>{(ST.names=ST.names||[])[0]=v;pfPaint()},{rename:1});return}pfOn=true;paint();pfEdit()};
  /* 0.02: asked once, the first time the menu comes up: "What is your name?" (kept in the save file; it never asks again) */
- const askName=()=>{const sv=P.SV();if(sv.name||sv.askedName)return;sv.askedName=1;P.save();document.body.classList.add('gxAsking');
+ const askName=()=>{const sv=P.SV();if(sv.name)return;if(P.registerDriver){P.registerDriver(v=>{(ST.names=ST.names||[])[0]=v;pfPaint()});return}sv.askedName=1;P.save();document.body.classList.add('gxAsking');
   const o=document.createElement('div');o.id='gxAsk';o.innerHTML='<div class="bx"><h2>What is your name?</h2><input maxlength="12" spellcheck="false" placeholder="Your name"><div class="bt"><button class="btn go"><span>OK</span></button></div></div>';document.body.appendChild(o);
   const i=o.querySelector('input'),ok=()=>{const v=i.value.replace(/[<>&"]/g,'').trim().slice(0,12);if(v){P.SV().name=v;P.save();(ST.names=ST.names||[])[0]=v}P.sfx&&P.sfx('select');o.classList.add('out');document.body.classList.remove('gxAsking');setTimeout(()=>o.remove(),400);pfPaint()};
   i.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Enter'){e.preventDefault();ok()}});o.querySelector('button').onclick=ok;requestAnimationFrame(()=>{o.classList.add('on');i.focus()})};

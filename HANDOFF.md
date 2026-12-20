@@ -232,3 +232,9 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - pit.js zfix(): garage, line and tarmac layers within 5 cm of the road get a polygon offset (z-fighting).
 - Known leftovers: Hungaroring s145 and Interlagos box 205 "crossings" are a bridge collider and cone posts, not rails. Silverstone exit gap is a mesh-only cut.
 - Hakan's planned order after this: restyle ALL UI (race HUD, main menu, pause menu, everything), then framerate, then graphics, then career and feel. He also wants shaders/looks as similar as possible across maps (looknorm tuning), deferred.
+
+## Round 39 (Dec 20): PS3 / Gran Turismo UI reset, stage 1
+- History zeroed: core.js removes every localStorage key starting with "pt" once (flag pt-zero=2). Bump the flag value to wipe again.
+- src/layers/ps3.js (new, last layer): Driver Registration screen (licence card, on-screen keyboard, confirm step, PS3 wave background). Shown on first start and from the profile name in the menu (rename). Name 3 to 12 chars, saved as SV.name and SV.lic.
+- NOT done yet (Hakan wants ALL of it, no old styling left): main menu, pause menu, race HUD, results, settings, garage, career screens, pit UI. style.css is 190 KB of stacked overrides (:root blocks at lines 2, 202, 347, 797, 1122, 1395, 1802); the plan is to replace them screen by screen with one PS3 token set instead of adding another layer.
+- Hakan also wants: gameplay feel like Juiced 2 (career/rep/crew-style hooks), Mixamo animations (needs Adobe login, he must supply the files), framerate pass, graphics pass.
