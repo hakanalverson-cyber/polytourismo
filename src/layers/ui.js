@@ -857,7 +857,7 @@ let menuAng=.6;
 function drawMenu3d(dt){const sl=(P.SV().sel&&P.SV().sel[0])||{id:'merc',alt:0};SR.kind='garage';SR.id=sl.id;SR.alt=sl.alt||0;SR.rally=false;studioOn();ensureStudio();if(P.studioDress)P.studioDress(S,SR);
  const idx=P.modelOf(SR.id,SR.alt);if(S.idx!==idx&&CAR_MODELS[idx])setStudioCar(idx);if(S.car)S.car.visible=true;S.rev=null;
  menuAng+=dt*.3;S.turn.rotation.y=menuAng;const W=R.domElement.width,H=R.domElement.height;S.cam.aspect=W/H;const ca=.5+Math.sin(T0*.15)*.1;S.cam.position.set(Math.sin(ca)*12.2,2.3+Math.sin(T0*.2)*.12,Math.cos(ca)*12.2);S.cam.lookAt(0,.7,0);
- S.cam.setViewOffset(W,H,-W*.17,-H*.10,W,H);S.cam.updateProjectionMatrix();R.setScissorTest(false);R.setViewport(0,0,W,H);S.post.render(S.sc,S.cam);R.setRenderTarget(null)}
+ S.cam.setViewOffset(W,H,-W*.13,-H*.06,W,H);S.cam.updateProjectionMatrix();R.setScissorTest(false);R.setViewport(0,0,W,H);S.post.render(S.sc,S.cam);R.setRenderTarget(null)}
 P.menu3dOn=true;
 /* ---- garage cards: every car as a card, owned in colour, the rest blacked out ---- */
 try{SR.of=localStorage.getItem('pt9-ownfirst')==='1'}catch(e){SR.of=false}
