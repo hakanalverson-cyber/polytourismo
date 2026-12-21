@@ -261,7 +261,7 @@ html body #px.v4 .pxcur b{padding:0;font:300 clamp(24px,5vh,48px)/1 var(--gt);le
 html body #px.v4 .pxdesc{bottom:9vh;left:5vw;color:#b4c0d0;text-shadow:0 1px 6px #000;font-weight:400}
 html body #px.v4 .pxft{left:5vw;color:#b4c0d0;text-shadow:0 1px 6px #000}
 html body #px.v4 .pxft b{border-color:#ffffff70}
-html body #px.v4 .pxdots,html body #px.v4 .pxsh,html body #px.v4 .pxspec{display:none}
+html body #px.v4 .pxdots,html body #px.v4 .pxsh,html body #px.v4 .pxspec,html body #px.v4 .pxcur{display:none!important}
 html body.px3d #px.v4 .pxcats,html body.px3d #px.v4 .pxbars{opacity:0;pointer-events:none}
 html body.px3d #px.v4{background:radial-gradient(ellipse at 70% 55%,#0000 45%,#00000090 100%),linear-gradient(0deg,#000000a0,#0000 22%)!important}
 html body #px.v4 .pxspec{position:absolute;right:4.4vw;top:19.5vh;width:24vw;padding:1.2vh 1vw;background:linear-gradient(270deg,#000000a0,#0000);color:#cfe0f5;font:600 clamp(9px,1.35vh,12px) var(--gt);letter-spacing:.22em;text-transform:uppercase;text-shadow:0 1px 4px #000}
