@@ -445,7 +445,7 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
   cats.push({k:'log',n:'Update log',items:()=>[{l:'What is new',go:()=>$('gxLog').click()}]});
   M=document.createElement('div');M.id='px';M.className='v4';
   M.innerHTML='<div class="pxcats"></div><div class="pxbars"></div><div class="pxcur"><small>NOW SHOWING</small><b></b></div><div class="pxdesc"></div><div class="pxdots"></div><div class="pxft"><span><b>\u2191\u2193</b>Section</span><span><b>\u2190\u2192</b>Mode</span><span><b>Enter</b>Select</span></div>';
-  for(let i=0;i<16;i++){const t=document.createElement('i');t.className='pxsh';t.style.cssText='left:'+(8+Math.random()*88)+'vw;top:'+(12+Math.random()*80)+'vh;--s:'+(10+Math.random()*30)+'px;--r:'+(Math.random()*360|0)+'deg;--d:'+(3+Math.random()*4)+'s;animation-delay:-'+(Math.random()*5)+'s';M.appendChild(t)}
+  for(let i=0;i<16;i++){const t=document.createElement('i');t.className='pxsh';t.style.cssText='left:'+(46+Math.random()*50)+'vw;top:'+(12+Math.random()*80)+'vh;--s:'+(10+Math.random()*30)+'px;--r:'+(Math.random()*360|0)+'deg;--d:'+(3+Math.random()*4)+'s;animation-delay:-'+(Math.random()*5)+'s';M.appendChild(t)}
   menu.insertBefore(M,menu.firstChild.nextSibling);document.body.classList.add('ps3m');
   const box=M.querySelector('.pxcats');
   cats.forEach((c,i)=>{const e=document.createElement('div');e.className='pxc4';e.innerHTML='<u>'+c.n+'</u><b>'+c.n+'</b>';e.onmouseenter=()=>{if(i!==ci)focus(i)};e.onclick=()=>{if(i!==ci)focus(i);run()};box.appendChild(e);c.e=e});
