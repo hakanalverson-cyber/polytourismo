@@ -151,7 +151,7 @@ function menuScene2(){const pt=photo();let t0=performance.now()/1000,order=[],cu
    c.fov=cur.fov;c.aspect=W/H;c.updateProjectionMatrix();c.setViewOffset(W,H,0,0,W,H);
    pt.fade.material.opacity=shotT<FADE?1-sm(shotT/FADE):shotT>DUR-FADE?sm((shotT-(DUR-FADE))/FADE):0;pt.fade.scale.setScalar(Math.max(1,W/H)*2);
    if(shotT>=DUR)next()}};
- window.__cin={self,pt,SH,go(i){const s=SH[i];pt.set(s);cur=s;shotT=1.2;order=[]}};
+ window.__cin={self,pt,SH,get cur(){return cur},go(i){const s=SH[i];pt.set(s);cur=s;shotT=1.2;order=[]}};
  return self}
 
 /* Brand Central: a one second fade up from black on the way in, a quick black dip on the way out */

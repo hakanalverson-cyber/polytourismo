@@ -1128,7 +1128,7 @@ frame=function(n){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,
  else if(scr==='s8show'){/* Brand Central's maker list covers the studio with its stills: don't render the studio behind it */if(!inGrid()&&!RGFOLD()&&!$('s8show').classList.contains('mkl'))drawShow(dt)}
  /* 0.02: no studio render behind any menu screen: the main menu, Quickplay and the race setup bring their own stills, the cards, circuit select and race office
     sit on the same stills (#v8Bg). The canvas is hidden there, so an old frame can never show through while a screen fades in */
- else if(scr==='menu'){if(P.menu3dOn)try{drawMenu3d(dt)}catch(e){P.menu3dOn=false;console.warn('menu3d',e)}}
+ else if(scr==='menu'){/* round 51 (Hakan: bring the old 3D main menu viewer back): the cinematic studio shoots with every car and its mirror reflection */if(P.menuCin!==false)try{if(typeof menuScene==='function'){P.cinMS=P.cinMS||menuScene();P.cinMS.tick(Math.max(0,T0));if(P.cinMS.draw)P.cinMS.draw();else{R.setScissorTest(false);R.setViewport(0,0,R.domElement.width,R.domElement.height);R.render(P.cinMS.sc,P.cinMS.cam)}}}catch(e){P.menuCin=false;console.warn('menu cinema',e)}if(P.menuCin===false&&P.menu3dOn)try{drawMenu3d(dt)}catch(e){P.menu3dOn=false;console.warn('menu3d',e)}}
  else if(MENU_BG.includes(scr)){}};
 /* pause menu */
 (function(){const b=$('pause').querySelector('.b'),opt=[...b.querySelectorAll('button')].pop();b.innerHTML='<button id="pRes">Resume</button><button id="pRst">Restart</button><button id="pQuit">Quit to menu</button>';b.appendChild(opt);opt.textContent='Options';

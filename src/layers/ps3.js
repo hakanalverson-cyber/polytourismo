@@ -217,6 +217,29 @@ html body #s8career.gcOn .gcBub::after{background:#06080eec!important}
 html body .gtP .pb,html body .gtBadge b,html body .gtTw .r b,html body .gtTw .r span,html body .gtRiv,html body .h8spd{background:linear-gradient(180deg,#2a2e36e8,#0a0c10ee)!important;box-shadow:inset 0 1px 0 #ffffff48,0 0 0 1px #000!important;clip-path:none!important}
 html body .gtTw .r.me b,html body .gtTw .r.me span{background:var(--FB)!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffffd0,0 0 16px #2a8cf099!important}
 html body #pxBar .pxlg *,html body #px.v3 *{font-style:normal}
+
+/* ===== round 51: the old cinematic 3D menu, nothing on top but a list ===== */
+html body.ps3m #menu #gxBg{display:none!important}
+html body.ps3m #menu{background:none!important}
+html body #px.v4{background:linear-gradient(90deg,#000000a0 0%,#00000040 24%,#0000 44%),linear-gradient(0deg,#000000a8 0%,#0000 18%)!important;font-family:var(--gt)}
+html body #pxFx,html body #pxGh{display:none!important}
+html body #px.v4 .pxcats{position:absolute;left:3.4vw;top:16vh;width:19vw;display:flex;flex-direction:column;gap:.7vh}
+html body #px.v4 .pxc4{display:flex;align-items:center;gap:14px;height:clamp(34px,5.6vh,50px);padding:0 1.2vw;cursor:pointer;background:linear-gradient(90deg,#000000a0,#00000040);border-left:3px solid #ffffff30;color:#e8edf5;text-shadow:0 1px 6px #000;transition:background .15s,padding .15s,border-color .15s}
+html body #px.v4 .pxc4 i{font:700 clamp(10px,1.5vh,13px) var(--gt);font-style:normal;color:#7fb4ff;letter-spacing:.1em}
+html body #px.v4 .pxc4 b{font:700 clamp(15px,2.5vh,22px) var(--gt);letter-spacing:.04em;text-transform:uppercase}
+html body #px.v4 .pxc4.on{background:linear-gradient(180deg,#58a8ff,#1259b8);border-left-color:#fff;padding-left:1.8vw;box-shadow:inset 0 1px 0 #ffffffb0,0 0 24px #2a8cf080;color:#fff}
+html body #px.v4 .pxc4.on i{color:#fff}
+html body #px.v4 .pxbars{position:absolute;left:23.6vw;width:17vw;display:flex;flex-direction:column;gap:.6vh}
+html body #px.v4 .pxbar{height:clamp(30px,4.8vh,44px);padding:0 1.1vw;display:flex;align-items:center;justify-content:space-between;background:#000000b0;border-left:3px solid #ffffff30;color:#d8e0ee;font:600 clamp(13px,2.1vh,19px) var(--gt);letter-spacing:.02em;cursor:pointer;animation:pxIn2 .3s both}
+html body #px.v4 .pxbar.on{background:#fff;color:#08111f;border-left-color:#2a8cf0}
+html body #px.v4 .pxbar.lock{opacity:.5}html body #px.v4 .pxbar em{font:700 .6em var(--gt);font-style:normal;letter-spacing:.14em}
+html body #px.v4 .pxcur{position:absolute;right:3.4vw;top:12vh;text-align:right}
+html body #px.v4 .pxcur small{display:block;font:600 clamp(9px,1.3vh,11px) var(--gt);letter-spacing:.3em;color:#9ad4ff}
+html body #px.v4 .pxcur b{display:block;margin-top:.4vh;font:300 clamp(24px,5.6vh,52px)/1 var(--gt);letter-spacing:-.01em;text-transform:uppercase;background:linear-gradient(180deg,#fff,#9ab9e6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px #000)}
+html body #px.v4 .pxcur b.sw{animation:pxIn2 .7s both}
+html body #px.v4 .pxdesc{position:absolute;left:3.4vw;bottom:9vh;width:34vw;font:400 clamp(11px,1.7vh,14px)/1.5 var(--gt);color:#d4dcea;text-shadow:0 1px 8px #000}
+html body #px.v4 .pxft{position:absolute;left:3.4vw;bottom:3.4vh;display:flex;gap:26px;font:600 clamp(11px,1.6vh,14px) var(--gt);letter-spacing:.08em;color:#c9d6ea;text-shadow:0 1px 6px #000}
+html body #px.v4 .pxft b{display:inline-block;margin-right:8px;padding:0 8px;border:1px solid #ffffffa0;border-radius:12px!important;font-weight:700}
 `;css.textContent+=`
 /* ---- one top bar on every screen (Hakan: the tab at the top stays the same); the screens' own headers keep their space but are not drawn ---- */
 #pxBar{position:fixed;left:3.4vw;right:3.4vw;top:3.2vh;height:5.6vh;z-index:9000;display:none;align-items:center;gap:20px;border-bottom:1px solid #ffffff40;padding-bottom:1.6vh;color:#fff;font-family:var(--gt,"Inter","Segoe UI",Arial,sans-serif);pointer-events:none}
@@ -384,45 +407,35 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
 /* ---- depth layers behind every menu (round 50): light streaks, a vignette and a ghost screen title ---- */
 {const mk=()=>{if(!document.body||document.getElementById('pxFx'))return;const f=document.createElement('div');f.id='pxFx';for(let i=0;i<9;i++){const e=document.createElement('i');e.style.left=(8+i*11)+'vw';e.style.animationDelay=(-(i*.77)%3.4)+'s';e.style.animationDuration=(2.6+(i%4)*.5)+'s';f.appendChild(e)}document.body.appendChild(f);const v=document.createElement('div');v.id='pxVg';document.body.appendChild(v);const g=document.createElement('div');g.id='pxGh';document.body.appendChild(g)};
  setInterval(()=>{try{mk();const g=document.getElementById('pxGh'),sc=document.getElementById('pxSc'),t=(typeof scr!=='undefined'&&scr==='menu')?'':(sc&&sc.style.display!=='none'?sc.textContent:'');if(g&&g.textContent!==t){g.textContent=t}}catch(e){}},400)}
-/* ---- main menu, round 47: a photo mosaic of framed tiles, a metal side rail with glossy bars, a dotted map and a thin grid behind. Every action still calls the game's own (hidden) buttons ---- */
+/* ---- main menu, round 51: nothing but the cinematic studio shoots behind a plain list. Every action still calls the game's own (hidden) buttons ---- */
 {const $=id=>document.getElementById(id),sfx=n=>{try{P.sfx&&P.sfx(n)}catch(e){}};
- let M=null,ci=0,ii=0,cats=[],built=false;
+ let M=null,ci=0,ii=0,cats=[],built=false,shown='';
  const DESC={career:'Your own racing career. Vince books the races, Nina keeps the car alive, the winnings buy the next one.',quick:'Every mode just for fun. Pays no credits.',garage:'Your cars, their paint and their tuning.',brand:'Every maker, every new car and what it costs.',driver:'The name on your licence, used by the whole career.',set:'Controls, graphics and sound.',log:'What changed in each version of the game.'};
- const IC={driver:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14 10h5M14 14h4M6 17c.6-2 5-2 6 0"/></svg>',set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 6h14M5 12h14M5 18h9"/></svg>'};
- const shots=()=>{const a=[];(P.MENU_SCENES||[]).forEach((x,k)=>{const v=P.menuShotCached&&P.menuShotCached(k);if(v)a.push(v)});(P.MENU_LOC||[]).forEach(k=>{const v=P.locShotCached&&P.locShotCached(k,'m');if(v)a.push(v)});return a};
  const build=()=>{const menu=$('menu'),dock=$('gxDock'),drop=$('gxDrop');if(!menu||!dock||built)return;const old=[...dock.querySelectorAll('.gxm')];if(!old.length)return;built=true;
   const NM={career:'Career',quick:'Quick Play',garage:'Garage',brand:'Brand Central'},GO={career:'Enter career',garage:'Open garage',brand:'Browse brands'};
   cats=old.map((b,i)=>({k:b.dataset.k||'t'+i,n:NM[b.dataset.k]||(b.querySelector('b')?b.querySelector('b').textContent:'').replace(/NEW$/,'').trim(),old:b,items:()=>[{l:GO[b.dataset.k]||'Open',go:()=>b.click()}]}));
   const qi=cats.findIndex(c=>c.k==='quick');if(qi>=0)cats[qi].items=()=>[...drop.querySelectorAll('.gxi')].map(e=>({l:e.querySelector('span')?e.querySelector('span').textContent:e.textContent,lock:e.classList.contains('lock'),go:()=>e.click()}));
-  cats.push({k:'driver',n:'Driver',items:()=>[{l:'Change driver name',go:()=>{P.registerDriver&&P.registerDriver(()=>{car()},{rename:1})}}]});
+  cats.push({k:'driver',n:'Driver',items:()=>[{l:'Change driver name',go:()=>{P.registerDriver&&P.registerDriver(()=>{},{rename:1})}}]});
   cats.push({k:'set',n:'Settings',items:()=>[{l:'Open settings',go:()=>$('gxSet').click()}]});
   cats.push({k:'log',n:'Update log',items:()=>[{l:'What is new',go:()=>$('gxLog').click()}]});
-  M=document.createElement('div');M.id='px';M.className='v3';
-  M.innerHTML='<div class="pxmap"></div><div class="pxgrid"></div>'+
-   '<div class="pxside"><div class="pxvt">POLY GT</div><div class="pxpan"><div class="pxpro"><div class="av"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a4.2 4.2 0 1 1 0 8.4A4.2 4.2 0 0 1 12 3zM4 21c.4-4.6 3.8-7 8-7s7.6 2.4 8 7z"/></svg></div><b></b><small></small></div><div class="pxbars"></div><div class="pxrd"></div></div></div>'+
-   '<div class="pxmos"></div><div class="pxdesc"></div><div class="pxft"><span><b>\u21c5</b>Choose</span><span><b>\u21c4</b>Section</span><span><b>Enter</b>Select</span></div>';
+  M=document.createElement('div');M.id='px';M.className='v4';
+  M.innerHTML='<div class="pxcats"></div><div class="pxbars"></div><div class="pxcur"><small>NOW SHOWING</small><b></b></div><div class="pxdesc"></div><div class="pxft"><span><b>\u2191\u2193</b>Section</span><span><b>\u2190\u2192</b>Mode</span><span><b>Enter</b>Select</span></div>';
   menu.insertBefore(M,menu.firstChild.nextSibling);document.body.classList.add('ps3m');
-  const mos=M.querySelector('.pxmos'),rd=M.querySelector('.pxrd');
-  cats.forEach((c,i)=>{let e;if(i<4){e=document.createElement('div');e.className='pxk';e.innerHTML='<canvas width="720" height="560"></canvas><div class="tint"></div><b>'+c.n+'</b>';mos.appendChild(e);c.cv=e.querySelector('canvas')}
-   else{e=document.createElement('div');e.className='pxr';e.innerHTML='<div class="ci">'+(IC[c.k]||'')+'</div><small>'+c.n+'</small>';rd.appendChild(e)}
-   e.onmouseenter=()=>{if(i!==ci)focus(i)};e.onclick=()=>{if(i!==ci)focus(i);run()};c.e=e});
-  {const e=document.createElement('div');e.className='pxcur';e.innerHTML='<small>CURRENT CAR</small><b></b><span></span>';mos.appendChild(e)}
-  const pics=()=>{if(!M.isConnected)return;const s=shots();let miss=false;cats.forEach((c,i)=>{if(!c.cv||c.pic)return;if(!s.length){miss=true;return}const src=s[(i*2+1)%s.length],cv=c.cv,g=cv.getContext('2d'),k=Math.max(cv.width/src.width,cv.height/src.height),w=src.width*k,h=src.height*k;g.drawImage(src,(cv.width-w)*[.5,.2,.8,.4][i%4],(cv.height-h)/2,w,h);c.pic=1});if(miss)setTimeout(pics,2500)};
-  pics();car();focus(0,1)};
- const car=()=>{if(!M)return;try{const sv=P.SV(),sl=sv.sel&&sv.sel[0],c=sl&&P.CARS&&P.CARS.find(q=>q.id===sl.id),cu=M.querySelector('.pxcur');cu.querySelector('b').textContent=c?c.name:'';
-  cu.querySelector('span').textContent=c?[(c.cls?'Class '+c.cls:''),sv.stats?sv.stats.races+' races':'',sv.stats?sv.stats.wins+' wins':''].filter(Boolean).join('  /  '):'';
-  M.querySelector('.pxpro b').textContent=(sv.name||'New driver');M.querySelector('.pxpro small').textContent=sv.lic?'No. '+sv.lic.no:''}catch(e){}};
- const focus=(i,quiet)=>{const ch=i!==ci;ci=i;ii=0;if(!quiet)sfx('move');cats.forEach((c,j)=>c.e.classList.toggle('on',j===i));draw()};
+  const box=M.querySelector('.pxcats');
+  cats.forEach((c,i)=>{const e=document.createElement('div');e.className='pxc4';e.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i><b>'+c.n+'</b>';e.onmouseenter=()=>{if(i!==ci)focus(i)};e.onclick=()=>{if(i!==ci)focus(i);run()};box.appendChild(e);c.e=e});
+  focus(0,1)};
+ const focus=(i,quiet)=>{ci=i;ii=0;if(!quiet)sfx('move');cats.forEach((c,j)=>c.e.classList.toggle('on',j===i));draw()};
  const draw=()=>{if(!M)return;const c=cats[ci],its=c.items(),box=M.querySelector('.pxbars');box.innerHTML='';
-  const h=document.createElement('div');h.className='pxbh';h.textContent=c.n;box.appendChild(h);
-  its.forEach((it,j)=>{const e=document.createElement('div');e.className='pxbar'+(it.lock?' lock':'')+(j===ii?' on':'');e.innerHTML='<span>'+it.l+'</span>'+(it.lock?'<em>SOON</em>':'<em>\u203a</em>');
+  box.style.top=(c.e.offsetTop+M.querySelector('.pxcats').offsetTop)+'px';
+  its.forEach((it,j)=>{const e=document.createElement('div');e.className='pxbar'+(it.lock?' lock':'')+(j===ii?' on':'');e.innerHTML='<span>'+it.l+'</span>'+(it.lock?'<em>SOON</em>':'');
    e.onmouseenter=()=>{if(ii!==j){ii=j;sfx('move');draw()}};e.onclick=()=>{ii=j;run()};box.appendChild(e)});
   M.querySelector('.pxdesc').textContent=DESC[c.k]||''};
  const run=()=>{const its=cats[ci].items(),it=its[ii];if(!it)return;if(it.lock){sfx('back');return}sfx('select');it.go()};
+ const nm=()=>{if(!M)return;try{const cur=window.__cin&&window.__cin.cur,n=cur&&cur.cars&&cur.cars[0]&&cur.cars[0][0];if(n&&n!==shown){shown=n;const b=M.querySelector('.pxcur b');b.classList.remove('sw');void b.offsetWidth;b.textContent=n;b.classList.add('sw')}}catch(e){}};
  addEventListener('keydown',e=>{if(!M||typeof scr==='undefined'||scr!=='menu'||document.getElementById('ps3Reg')||document.body.classList.contains('gxAsking'))return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;
   const L=k==='ArrowLeft'||k==='KeyA',R=k==='ArrowRight'||k==='KeyD',U=k==='ArrowUp'||k==='KeyW',D_=k==='ArrowDown'||k==='KeyS',E=k==='Enter'||k==='NumpadEnter'||k==='Space';if(!(L||R||U||D_||E))return;
   e.stopImmediatePropagation();e.preventDefault();const n=cats[ci].items().length;
-  if(L)focus((ci+cats.length-1)%cats.length);else if(R)focus((ci+1)%cats.length);else if(U){ii=(ii+n-1)%n;sfx('move');draw()}else if(D_){ii=(ii+1)%n;sfx('move');draw()}else run()},true);
- setInterval(()=>{if(built){if(typeof scr!=='undefined'&&scr==='menu'&&M&&M.isConnected)car();return}if(typeof scr!=='undefined'&&P.bootDone)build()},700);
+  if(U)focus((ci+cats.length-1)%cats.length);else if(D_)focus((ci+1)%cats.length);else if(L){ii=(ii+n-1)%n;sfx('move');draw()}else if(R){ii=(ii+1)%n;sfx('move');draw()}else run()},true);
+ setInterval(()=>{if(built){if(typeof scr!=='undefined'&&scr==='menu')nm();return}if(typeof scr!=='undefined'&&P.bootDone)build()},500);
 }
 })();
