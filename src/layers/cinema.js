@@ -145,8 +145,36 @@ function draw(pt){if(!ST.on){ST.on=true;ST.sh=0;ST.last=0;ST.tm=R.toneMapping;ST
  const now=performance.now();if(now-ST.last<31&&!pt.dirty)return;ST.last=now;P.menuShadowHold=true;R.shadowMap.autoUpdate=false;if(pt.dirty||!ST.sh){R.shadowMap.needsUpdate=true;ST.sh=1;pt.dirty=0}
  POST.bl.value=pt.bl;POST.render(pt.sc,pt.cam);R.setRenderTarget(null)}
 const sh0=show;show=function(n){if(ST.on&&SCR.indexOf(n)<0)off();return sh0.apply(this,arguments)};setInterval(()=>{if(ST.on&&SCR.indexOf(scr)<0)off()},200);
+
+/* ===== menu lettering that stands in the studio: extruded planes lit by nothing but fog, mirrored in the glass floor, picked with a ray ===== */
+const LB={root:null,mir:null,rows:[],subs:[],sc:null,want:null,gen:-1,anch:null,ray:null,ready:false};
+const lbFont=px=>'italic 800 '+px+'px "PT Cond","Barlow Condensed","Arial Narrow",sans-serif';
+function lbRow(txt,sub){txt=txt.toUpperCase();const px=sub?96:140,c=document.createElement('canvas'),g=c.getContext('2d');g.font=lbFont(px);const w=Math.ceil(g.measureText(txt).width+px*.3);c.width=w;c.height=Math.ceil(px*1.2);g.font=lbFont(px);g.textBaseline='middle';g.fillStyle='#fff';g.fillText(txt,px*.12,c.height*.54);
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;t.minFilter=THREE.LinearMipmapLinearFilter;const wd=c.width/c.height,geo=new THREE.PlaneGeometry(wd,1);geo.translate(wd/2,0,0);
+ const grp=new THREE.Group(),layers=[];for(let i=6;i>=1;i--){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,color:0x2b313b}));m.position.set(i*.011,-i*.011,-i*.026);m.renderOrder=1;grp.add(m);layers.push(m)}
+ const f=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,color:0xf2f5f9}));f.renderOrder=2;grp.add(f);
+ if(sub)grp.scale.setScalar(.58);grp.userData={f,layers,wd,sub:!!sub,x:0,tx:0,z:0,tz:0,y:0};return grp}
+function lbPaint(r,on,d,lock){const mr=r.userData.mr;const f=r.userData.f,L=r.userData.layers,o=Math.max(.18,1-d*.13)*(lock?.45:1);f.material.color.setHex(on?(r.userData.sub?0xbfe4ff:0xcfeaff):0xe9edf2);f.material.opacity=on?1:o;L.forEach(m=>{m.material.color.setHex(on?0x2b6fcf:0x2b313b);m.material.opacity=on?1:o});if(mr){const k=mr.children,n=k.length-1;k.forEach((m,j)=>{if(j===n){m.material.color.copy(f.material.color);m.material.opacity=f.material.opacity}else{m.material.color.copy(L[0].material.color);m.material.opacity=L[0].material.opacity}})}}
+function lbBuild(sc){if(LB.root)sc.remove(LB.root,LB.mir);const mk=()=>{const g=new THREE.Group(),sc2=new THREE.Group();g.add(sc2);return[g,sc2]};
+ const w=LB.want;if(!w){LB.root=LB.mir=null;return}
+ const[R,S]=mk();LB.rows=w.main.map(t=>lbRow(t,0));LB.subs=w.sub.map(t=>lbRow(t,1));LB.rows.forEach(r=>S.add(r));LB.subs.forEach(r=>S.add(r));LB.root=R;LB.sc=S;sc.add(R);
+ const M=R.clone(true);M.scale.y=-1;sc.add(M);LB.mir=M;LB.mirS=M.children[0];LB.mirS.children.forEach((mr,k)=>{const r=(LB.rows.concat(LB.subs))[k];if(!r)return;r.userData.mr=mr;mr.children.forEach(m=>{m.material=m.material.clone();m.material.depthTest=true;m.renderOrder=-1})});LB.gen=w.gen;lbLayout(true)}
+function lbLayout(snap){const w=LB.want;if(!w||!LB.root)return;let maxW=0;LB.rows.forEach((r,i)=>{const on=i===w.sel,d=Math.abs(i-w.sel);r.userData.y=-i*1.0;r.userData.tx=on?.55:0;r.userData.tz=on?.35:0;maxW=Math.max(maxW,r.userData.wd);lbPaint(r,on,d,0)});
+ const step=.74,n=LB.subs.length,selY=-w.sel*1.0,botY=-(LB.rows.length-1)*1.0,top=Math.min(selY+.1,botY+(n-1)*step+.1);
+ LB.subs.forEach((r,j)=>{const on=j===w.ssel;r.userData.y=top-j*step;r.userData.tx=maxW+1.2+(on?.35:0);r.userData.tz=on?.2:0;r.position.y=r.userData.y;if(snap){r.position.x=r.userData.tx}lbPaint(r,on,Math.abs(j-w.ssel)*.4,w.lock&&w.lock[j])});
+ LB.rows.forEach(r=>{r.position.y=r.userData.y;if(snap){r.position.x=r.userData.tx;r.position.z=r.userData.tz}});
+ syncMir()}
+function syncMir(){if(!LB.mirS)return;const a=LB.sc.children,b=LB.mirS.children;for(let i=0;i<a.length&&i<b.length;i++){b[i].position.copy(a[i].position)}}
+function lbPlace(pt,cur,W,H){if(!LB.root||!cur)return;const A=cur.a,cp=new THREE.Vector3(...A[0]),lp=new THREE.Vector3(...A[1]),f=lp.clone().sub(cp);f.y=0;f.normalize();const d=6.6,hf=d*Math.tan(cur.fov*Math.PI/360),hw=hf*W/H,right=new THREE.Vector3(-f.z,0,f.x);
+ const pos=cp.clone().add(f.clone().multiplyScalar(d)).add(right.multiplyScalar(-1.16*hw));const yaw=Math.atan2(cp.x-pos.x,cp.z-pos.z)+.36;
+ const rowH=hf*2*.082,topY=cp.y+(.5-.105)*hf*2;
+ [LB.root,LB.mir].forEach(g=>{g.position.set(pos.x,0,pos.z);g.rotation.y=yaw});[LB.sc,LB.mirS].forEach(g=>{g.scale.setScalar(rowH);g.position.y=topY});LB.sc.position.y=topY;LB.mirS.position.y=topY}
+function lbTick(){if(!LB.root)return;let moved=0;const all=LB.rows.concat(LB.subs);all.forEach(r=>{const u=r.userData;const dx=u.tx-r.position.x,dz=u.tz-r.position.z;if(Math.abs(dx)>.002||Math.abs(dz)>.002){r.position.x+=dx*.25;r.position.z+=dz*.25;moved=1}});if(moved)syncMir()}
+function lbPick(x,y){if(!LB.root||!pt0)return null;LB.ray=LB.ray||new THREE.Raycaster();LB.ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight*2-1)),pt0.cam);const list=[];LB.rows.forEach((r,i)=>list.push([r.userData.f,'m',i]));LB.subs.forEach((r,i)=>list.push([r.userData.f,'s',i]));
+ LB.root.updateMatrixWorld(true);const hit=LB.ray.intersectObjects(list.map(q=>q[0]),false)[0];if(!hit)return null;const q=list.find(z=>z[0]===hit.object);return{g:q[1],i:q[2]}}
+let pt0=null;
 /* a shuffled run of stills, forever */
-function menuScene2(){const pt=photo();let t0=performance.now()/1000,order=[],cur=null,shotT=0,last=-1;
+function menuScene2(){const pt=photo();pt0=pt;let lbShot=null;let t0=performance.now()/1000,order=[],cur=null,shotT=0,last=-1;
  const DUR=7.4,FADE=.8;
  function next(n){n=n|0;if(!order.length){/* 0.02: the menus show only the studio sets (black void, white, pale), the backdrop the glossy black bars were made for */order=SH.map((_,i)=>i).filter(i=>SH[i].m);if(!order.length)order=SH.map((_,i)=>i);order.sort(()=>Math.random()-.5);if(order[0]===last)order.push(order.shift())}
   const k=order.shift(),s=SH[k];last=k;if(!pt.set(s)){if(n<SH.length)return next(n+1);cur=null;return}cur=s;shotT=0}
@@ -156,9 +184,10 @@ function menuScene2(){const pt=photo();let t0=performance.now()/1000,order=[],cu
    c.position.set(A[0][0]+(B[0][0]-A[0][0])*e,A[0][1]+(B[0][1]-A[0][1])*e,A[0][2]+(B[0][2]-A[0][2])*e);
    c.lookAt(A[1][0]+(B[1][0]-A[1][0])*e,A[1][1]+(B[1][1]-A[1][1])*e,A[1][2]+(B[1][2]-A[1][2])*e);
    c.fov=cur.fov;c.aspect=W/H;c.updateProjectionMatrix();c.setViewOffset(W,H,-W*.13,0,W,H);
+   if(LB.want&&LB.gen!==LB.want.gen)lbBuild(pt.sc);if(LB.root&&lbShot!==cur){lbShot=cur;lbPlace(pt,cur,W,H)}lbTick();
    pt.fade.material.opacity=shotT<FADE?1-sm(shotT/FADE):shotT>DUR-FADE?sm((shotT-(DUR-FADE))/FADE):0;pt.fade.scale.setScalar(Math.max(1,W/H)*2);
    if(shotT>=DUR)next()}};
- window.__cin={self,pt,SH,get cur(){return cur},go(i){const s=SH[i];pt.set(s);cur=s;shotT=1.2;order=[]}};
+ window.__cin={self,pt,SH,setLabels(w){const nw=!LB.want||w.gen!==LB.want.gen;LB.want=w;if(!nw)lbLayout(false);else{lbShot=null}},pick:lbPick,hasLabels:()=>!!LB.root,get cur(){return cur},go(i){const s=SH[i];pt.set(s);cur=s;shotT=1.2;order=[]}};
  return self}
 
 /* Brand Central: a one second fade up from black on the way in, a quick black dip on the way out */
