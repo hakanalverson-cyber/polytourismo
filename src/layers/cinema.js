@@ -8,13 +8,13 @@ const C={cnt:'LAMBORGHINI COUNTACH',f40:'FERRARI F40',r34:'NISSAN SKYLINE GT-R R
 /* cars: [name, x, z, yaw in degrees]; nose points +z at yaw 0, +yaw swings it toward +x. Cameras look from a to b over the shot. */
 const row=(ns,dx,dz,x0,z0,yaw)=>ns.map((n,i)=>[n,x0+i*dx,z0+i*dz,yaw||0]);
 const SH=[
- /* menu shoots: bright sets, the cars always in one tidy formation so the eye lands on them */
- {m:1,env:'void',cars:row([C.f40,C.zon,C.hur,C.ave],3.5,-3.9,0,0,28),a:[[-5.4,.7,8.4],[1.6,.6,-3.2]],b:[[-3.8,.75,9.2],[1.4,.6,-3.2]],fov:34},
- {m:1,env:'void',cars:row([C.gt2,C.p918,C.mar,C.r8],3.5,-3.9,0,0,-28),a:[[5.4,.7,8.4],[-1.6,.6,-3.2]],b:[[3.8,.75,9.2],[-1.4,.6,-3.2]],fov:34},
- {m:1,env:'void',cars:row([C.ven,C.f40,C.zon,C.ave],3.6,0,-5.4,0,-20),a:[[9,.5,6.4],[-1,.6,0]],b:[[6,.55,7.4],[-.6,.6,0]],fov:34},
- {m:1,env:'void',cars:[[C.hur,-2.3,0,12],[C.ave,2.3,0,-12]],a:[[-.6,.6,12.4],[-.6,.65,0]],b:[[-.6,.7,11.4],[-.6,.65,0]],fov:34},
- {m:1,env:'void',cars:[[C.f40,0,0,-32]],a:[[4.6,.55,6.4],[0,.65,0]],b:[[3.4,.6,6.9],[0,.65,0]],fov:32},
- {m:1,env:'void',cars:[[C.zon,0,0,0],[C.ven,-3.6,-3.4,0],[C.mur,3.6,-3.4,0]],a:[[-.9,.6,12.6],[-.9,.7,-1]],b:[[-.9,.75,11.6],[-.9,.7,-1]],fov:36},
+ /* menu shoots: a lit exhibition hall, the cars packed in tidy formations that fill the frame beside the lettering */
+ {m:1,env:'hall',cars:row([C.f40,C.zon,C.hur,C.ave,C.p918],4.2,-2.7,0,0,28),a:[[-3,1.05,8.2],[.35,.75,0]],b:[[-2.3,1.1,8.7],[.35,.75,0]],fov:34},
+ {m:1,env:'hall',cars:row([C.gt2,C.p918,C.mar,C.r8,C.f40],2.7,-3.7,0,0,-28),a:[[2,1,9],[-.5,.75,-2.6]],b:[[1.2,1.1,9.6],[-.4,.75,-2.6]],fov:34},
+ {m:1,env:'hall',cars:[...row([C.ven,C.f40,C.zon],3,0,-2.5,0,-24),...row([C.ave,C.hur,C.gt2],3,0,-1,-5.4,-24)],a:[[.6,1.3,10.2],[-1.6,.75,-1]],b:[[-.4,1.45,10.8],[-1.5,.75,-1]],fov:34},
+ {m:1,env:'hall',cars:[[C.hur,-1.5,0,14],[C.ave,1.9,0,-14],...row([C.f40,C.zon,C.p918],3.1,0,-2.9,-5.4,0)],a:[[.2,1.15,9.8],[.2,.8,-1]],b:[[.2,1.3,9],[.2,.8,-1]],fov:34},
+ {m:1,env:'hall',cars:[[C.f40,.3,0,-32],[C.gt2,-1.6,-6.4,-32],[C.zon,3.2,-6.4,-32]],a:[[3.6,.75,7.5],[0,.75,-.4]],b:[[2.7,.85,8],[0,.75,-.4]],fov:34},
+ {m:1,env:'hall',cars:[[C.zon,.2,0,0],[C.ven,-2.3,-4,0],[C.mur,2.8,-4,0],[C.f40,.2,-8,0],[C.ave,5.4,-8,0]],a:[[.3,1.25,8.8],[.3,.8,-2]],b:[[.3,1.5,8],[.3,.8,-2]],fov:36},
  /* black studio */
  {env:'void',cars:row([C.f40,C.zon,C.gt2,C.p918,C.ave],3.4,4.6,-6.8,-9.2,0),a:[[-9,.8,12],[0,.7,0]],b:[[-4,.9,13],[0,.7,0]],fov:38},
  {env:'void',cars:[[C.f40,-2.5,0,10],[C.dia,2.5,.4,-10]],a:[[0,.7,9],[0,.65,0]],b:[[1.4,.8,7.4],[0,.65,0]],fov:34},
@@ -76,6 +76,16 @@ const ENV={
  void:{bg:0x010203,fog:[0x010203,18,60],hs:0x6f7f95,hg:0x05070a,hp:.28,kc:0xfff1de,kp:2.1,kp3:[6,11,7],rc:0x5b86ff,rp:1.6,rp3:[-9,4,-8],pts:[[0xff7a44,5,[5,1.6,-6]]],
   soft:[[16,5,0,9,0,1.5707,0,[2.2,2.2,2.4]],[2,8,-9,4,-1,0,1.5707,[1.2,1.5,2.6]],[2,8,9,4,-1,0,1.5707,[2.2,1.4,.9]]],
   build(g){g.add(floor(80,80,0x0a0c10));}},
+ /* the menu's exhibition hall: ribbed back wall, a lit portal, rows of ceiling tubes. Everything is mirrored under the glass floor like the cars are */
+ hall:{bg:0x05080d,fog:[0x070b12,16,58],hs:0x7f93ad,hg:0x080b10,hp:.42,kc:0xfff1de,kp:2.3,kp3:[5,11,8],rc:0x5b86ff,rp:1.6,rp3:[-9,5,-8],pts:[],bl:.16,
+  soft:[[3,18,-4,9,0,1.5707,0,[2.6,2.7,2.9]],[3,18,4,9,0,1.5707,0,[2.6,2.5,2.4]],[2,8,-9,4,-1,0,1.5707,[1,1.4,2.4]],[2,8,9,4,-1,0,1.5707,[2,1.5,1]]],
+  build(g){g.add(floor(120,120,0x0b0e13,{roughness:.78,opacity:.74,envMapIntensity:.4}));const h=new THREE.Group(),wall=bm(0x0d131c,{envMapIntensity:.25}),rib=bm(0x1c2736,{envMapIntensity:.25}),dark=bm(0x07090d,{envMapIntensity:.2}),wh=em(0xdce8ff,1.5),bl=em(0x3f8cff,1.3);
+   box([90,11,.6],wall,0,5.5,-19,h);for(let i=-22;i<=22;i++)box([.35,9.6,.5],rib,i*2,5.2,-18.5,h);
+   box([90,.9,1],dark,0,.45,-18.4,h);box([90,.07,.1],bl,0,.95,-17.86,h);box([90,.6,1.2],dark,0,9.9,-18.3,h);
+   for(const x of[-13,-6.5,0,6.5,13]){box([.8,10,.8],dark,x+3.2,5,-15,h);/* no light strips on the left, the lettering stands there */if(x>=0)box([.09,6,.09],wh,x+3.2,4,-14.55,h)}
+   for(const x of[.5,4.7,8.9,13.1]){for(let k=0;k<4;k++)box([.2,.1,3.6],wh,x,5.7,-15.5+k*5,h);box([.45,.22,22],dark,x,5.88,-8,h)}
+   for(let k=0;k<5;k++)box([60,.35,.35],dark,0,6.3,-16+k*5,h);
+   h.traverse(o=>{if(o.isMesh)o.castShadow=false});const m=h.clone(true);m.scale.y=-1;g.add(h,m)}},
  neon:{bg:0x040208,fog:[0x0e0418,14,70],hs:0x4a2f78,hg:0x07040c,hp:.3,kc:0xff7ad8,kp:1.5,kp3:[7,9,5],rc:0x38e8ff,rp:2,rp3:[-9,4,-7],pts:[[0xff3fb0,16,[5,2.8,3]],[0x20e0ff,16,[-6,2.8,-3]]],
   soft:[[10,4,-9,5,0,0,1.5707,[.4,2.4,2.8]],[10,4,9,5,0,0,1.5707,[2.8,.5,2.2]],[14,4,0,9,0,1.5707,0,[.8,.8,1.2]]],
   build(g){g.add(floor(44,140,0x0a0912,{roughness:.22}));
@@ -135,7 +145,10 @@ function photo(){const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1
  return{sc,cam,fade,dirty:1,get bl(){return curBl},set(s){this.dirty=1;const e=ENV[s.env];curBl=e.bl||.2;if(curEnv!==s.env){env.clear();e.build(env);curEnv=s.env}
   sc.background=new THREE.Color(e.bg);sc.environment=envMap(s.env);sc.fog=new THREE.Fog(e.fog[0],e.fog[1],e.fog[2]);hemi.color.setHex(e.hs);hemi.groundColor.setHex(e.hg);hemi.intensity=e.hp*.6;key.color.setHex(e.kc);key.intensity=e.kp*.5;key.position.set(...e.kp3);rim.color.setHex(e.rc);rim.intensity=e.rp*(s.m?.16:.55);/* the menu shots keep the floor glare down, it sits right behind the lettering */rim.position.set(...e.rp3);
   [p1,p2].forEach((p,i)=>{const q=e.pts[i];p.intensity=q?q[1]*.4:0;if(q){p.color.setHex(q[0]);p.position.set(...q[2])}});
-  curCars.forEach(o=>sc.remove(o));curCars=[];let ok=true;s.cars.forEach((q,i)=>{const c=carById(q[0]),b=c&&build(sc,c.id);if(!b){if(i===0)ok=false;return}const o=b.g.clone(true);o.position.set(q[1],0,q[2]);o.rotation.y=(q[3]||0)*Math.PI/180;sc.add(o);curCars.push(o);const m=o.clone(true);m.scale.y=-1;m.traverse(q=>{if(q.isMesh){q.castShadow=false;q.receiveShadow=false}});sc.add(m);curCars.push(m)});return ok&&curCars.length>0}}}
+  curCars.forEach(o=>sc.remove(o));curCars=[];let ok=true;const used=new Set(s.cars.map(q=>q[0]));s.cars.forEach((q,i)=>{let c=carById(q[0]),b=c&&build(sc,c.id);
+   /* a menu formation never has a hole: a car whose model is not there is replaced */
+   if(!b&&s.m)for(const n of Object.values(C)){if(used.has(n))continue;c=carById(n);b=c&&build(sc,c.id);if(b){used.add(n);break}}
+   if(!b){if(i===0)ok=false;return}const o=b.g.clone(true);o.position.set(q[1],0,q[2]);o.rotation.y=(q[3]||0)*Math.PI/180;sc.add(o);curCars.push(o);const m=o.clone(true);m.scale.y=-1;m.traverse(q=>{if(q.isMesh){q.castShadow=false;q.receiveShadow=false}});sc.add(m);curCars.push(m)});return ok&&curCars.length>0}}}
 /* the studio's own render path (MSAA, bloom, tone map, vignette) at native resolution */
 const ST={on:false,last:0,sh:0},SCR=['menu','s8cards','s8quick','s8setup','s8career','s8res'];let POST=null;
 function off(){if(!ST.on)return;ST.on=false;P.menuShadowHold=false;R.shadowMap.autoUpdate=true;R.toneMapping=ST.tm;R.shadowMap.enabled=ST.se;R.shadowMap.type=ST.st;$('c').style.imageRendering='';R.setRenderTarget(null);try{rs()}catch(e){}}
@@ -153,7 +166,7 @@ const lbFont=px=>'900 '+px+'px "PT Inter","Inter",Arial,sans-serif';
 /* real letter solids: the text is drawn to a canvas, its outlines are traced (marching squares), simplified and extruded with a bevel */
 const GC={};
 function lbGeo(txt){if(GC[txt])return GC[txt];
- const px=140,c=document.createElement('canvas'),g=c.getContext('2d'),ls=()=>{try{g.letterSpacing=(px*.09)+'px'}catch(e){}};g.font=lbFont(px);ls();const W=Math.ceil(g.measureText(txt).width+px*.6),H=Math.ceil(px*1.25);c.width=W;c.height=H;g.font=lbFont(px);ls();g.textBaseline='middle';g.fillStyle='#fff';g.strokeStyle='#fff';g.lineJoin='miter';g.miterLimit=3;g.lineWidth=px*.02;g.strokeText(txt,px*.2,H*.54);g.fillText(txt,px*.2,H*.54);
+ const px=140,c=document.createElement('canvas'),g=c.getContext('2d'),ls=()=>{try{g.letterSpacing=(px*.12)+'px';g.wordSpacing=(px*.16)+'px'}catch(e){}};g.font=lbFont(px);ls();const W=Math.ceil(g.measureText(txt).width+px*.6),H=Math.ceil(px*1.25);c.width=W;c.height=H;g.font=lbFont(px);ls();g.textBaseline='middle';g.fillStyle='#fff';g.strokeStyle='#fff';g.lineJoin='miter';g.miterLimit=3;g.lineWidth=px*.065;g.strokeText(txt,px*.2,H*.54);g.fillText(txt,px*.2,H*.54);
  const d=g.getImageData(0,0,W,H).data,v=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:(d[(y*W+x)*4+3]>127?1:0);
  const adj=new Map(),kk=p=>p[0]+','+p[1],add=(a,b)=>{const ka=kk(a),kb=kk(b);if(!adj.has(ka))adj.set(ka,[]);if(!adj.has(kb))adj.set(kb,[]);adj.get(ka).push(b);adj.get(kb).push(a)};
  for(let y=-1;y<H;y++)for(let x=-1;x<W;x++){const i=v(x,y)*8+v(x+1,y)*4+v(x+1,y+1)*2+v(x,y+1);if(i===0||i===15)continue;const T=[2*x+1,2*y],R=[2*x+2,2*y+1],B=[2*x+1,2*y+2],L=[2*x,2*y+1];
@@ -166,16 +179,16 @@ function lbGeo(txt){if(GC[txt])return GC[txt];
  const area=q=>{let a=0;for(let i=0;i<q.length;i++){const p=q[i],n=q[(i+1)%q.length];a+=p[0]*n[1]-n[0]*p[1]}return a/2};
  const inside=(pt,q)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){if(((q[i][1]>pt[1])!==(q[j][1]>pt[1]))&&(pt[0]<(q[j][0]-q[i][0])*(pt[1]-q[i][1])/(q[j][1]-q[i][1])+q[i][0]))c=!c}return c};
  const info=L2.map((q,i)=>({q,a:Math.abs(area(q)),par:L2.map((o,j)=>j!==i&&inside(q[0],o)?j:-1).filter(j=>j>=0)}));
- const X=p=>p[0]/2/H*1.08,Y=p=>(H/2-p[1]/2)/H;
+ const X=p=>p[0]/2/H*1.12,Y=p=>(H/2-p[1]/2)/H;
  const shapes=[];const map=new Map();info.forEach((o,i)=>{if(o.par.length%2===0){const sh=new THREE.Shape(o.q.map(p=>new THREE.Vector2(X(p),Y(p))));shapes.push(sh);map.set(i,sh)}});
  info.forEach((o,i)=>{if(o.par.length%2===1){let best=-1,ba=1e18;o.par.forEach(j=>{if(map.has(j)&&info[j].a<ba){ba=info[j].a;best=j}});if(best>=0)map.get(best).holes.push(new THREE.Path(o.q.map(p=>new THREE.Vector2(X(p),Y(p)))))}});
- const geo=new THREE.ExtrudeGeometry(shapes,{depth:.36,bevelEnabled:true,bevelThickness:.03,bevelSize:.012,bevelSegments:1,curveSegments:1});geo.translate(0,0,-.18);
- return GC[txt]={geo,wd:W/H*1.08}}
+ const geo=new THREE.ExtrudeGeometry(shapes,{depth:.8,bevelEnabled:true,bevelThickness:.035,bevelSize:.014,bevelSegments:1,curveSegments:1});geo.translate(0,0,-.62);
+ return GC[txt]={geo,wd:W/H*1.12}}
 /* faces and sides are separate materials, so a word always reads as a bright shape on a dark block. Drawn after the cut's black fade: the list never blinks out */
 function lbRow(txt){const o=lbGeo(txt.toUpperCase()),mk=()=>new THREE.MeshStandardMaterial({roughness:.6,metalness:.05,envMapIntensity:.15,transparent:true,fog:false}),face=mk(),side=mk(),mesh=new THREE.Mesh(o.geo,[face,side]);mesh.renderOrder=1000;
  const grp=new THREE.Group();grp.add(mesh);grp.userData={f:mesh,face,side,wd:o.wd,tx:0,tz:0};return grp}
-function lbPaint(r,on,lock){const u=r.userData;if(on){u.face.color.setHex(0x1668e8);u.face.emissive.setHex(0x0d55d8);u.side.color.setHex(0x0a2c66);u.side.emissive.setHex(0x04163a)}
- else{const k=lock?.4:1;u.face.color.setRGB(.5*k,.52*k,.55*k);u.face.emissive.setRGB(.3*k,.32*k,.35*k);u.side.color.setRGB(.09,.1,.12);u.side.emissive.setRGB(.012,.014,.018)}}
+function lbPaint(r,on,lock){const u=r.userData;if(on){u.face.color.setHex(0x1668e8);u.face.emissive.setHex(0x0d55d8);u.side.color.setHex(0x08285e);u.side.emissive.setHex(0x04163a)}
+ else{const k=lock?.4:1;u.face.color.setRGB(.5*k,.52*k,.55*k);u.face.emissive.setRGB(.52*k,.54*k,.57*k);u.side.color.setRGB(.1,.112,.135);u.side.emissive.setRGB(.018,.021,.028)}}
 function lbBuild(sc){const w=LB.want;if(!w)return;if(LB.font<2){if(!LB.font){LB.font=1;const ok=()=>{LB.font=2};try{document.fonts.load(lbFont(140),'QUICK PLAY').then(ok,ok)}catch(e){ok()}}return}
  if(LB.root){sc.remove(LB.root,LB.mir);LB.rows.forEach(r=>{r.userData.face.dispose();r.userData.side.dispose()})}
  LB.root=new THREE.Group();LB.sc=new THREE.Group();LB.root.add(LB.sc);LB.rows=w.main.map(lbRow);LB.rows.forEach(r=>LB.sc.add(r));
@@ -184,8 +197,8 @@ function lbLayout(snap){const w=LB.want;if(!w||!LB.root)return;LB.rows.forEach((
 function syncMir(){if(!LB.mirS)return;const a=LB.sc.children,b=LB.mirS.children;for(let i=0;i<a.length&&i<b.length;i++){b[i].position.copy(a[i].position);b[i].scale.copy(a[i].scale)}}
 /* the block keeps its place in the frame while the camera travels, with a little of the real parallax left in */
 const lbA=new THREE.Vector3(),lbB=new THREE.Vector3();
-function lbPlace(cur,e,W,H){if(!LB.root||!cur)return;const A=cur.a,B=cur.b,q=e*.9,mix=(k,o)=>o.set(A[k][0]+(B[k][0]-A[k][0])*q,A[k][1]+(B[k][1]-A[k][1])*q,A[k][2]+(B[k][2]-A[k][2])*q),cp=mix(0,lbA),f=mix(1,lbB).sub(cp);f.y=0;f.normalize();
- const d=4.4,hf=d*Math.tan(cur.fov*Math.PI/360),hw=hf*W/H,x=cp.x+f.x*d+f.z*1.22*hw,z=cp.z+f.z*d-f.x*1.22*hw,yaw=Math.atan2(cp.x-x,cp.z-z)+.12,rowH=hf*2*.078,topY=cp.y+(.5-.135)*hf*2;
+function lbPlace(cur,e,W,H){if(!LB.root||!cur)return;const A=cur.a,B=cur.b,q=e*.9,mix=(k,o)=>o.set(A[k][0]+(B[k][0]-A[k][0])*q,A[k][1]+(B[k][1]-A[k][1])*q,A[k][2]+(B[k][2]-A[k][2])*q),cp=mix(0,lbA),f=mix(1,lbB).sub(cp),tilt=f.y/Math.hypot(f.x,f.z);f.y=0;f.normalize();
+ const d=4.4,hf=d*Math.tan(cur.fov*Math.PI/360),hw=hf*W/H,x=cp.x+f.x*d+f.z*1.22*hw,z=cp.z+f.z*d-f.x*1.22*hw,yaw=Math.atan2(cp.x-x,cp.z-z)+.24,rowH=hf*2*.078,topY=cp.y+d*tilt+(.5-.135)*hf*2;
  for(const g of[LB.root,LB.mir]){g.position.set(x,0,z);g.rotation.y=yaw}for(const g of[LB.sc,LB.mirS]){g.scale.setScalar(rowH);g.position.y=topY}}
 function lbTick(){if(!LB.root)return;let moved=0;LB.rows.forEach(r=>{const u=r.userData,dx=u.tx-r.position.x,dz=u.tz-r.position.z;if(Math.abs(dx)>.002||Math.abs(dz)>.002){r.position.x+=dx*.25;r.position.z+=dz*.25;moved=1}});if(moved)syncMir()}
 function lbPick(x,y){if(!LB.root||!pt0)return null;LB.ray=LB.ray||new THREE.Raycaster();LB.ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight*2-1)),pt0.cam);LB.root.updateMatrixWorld(true);

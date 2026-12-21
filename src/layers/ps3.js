@@ -106,6 +106,7 @@ html body #px.v3 .pxdesc{position:absolute;left:24.6vw;right:3vw;bottom:9.4vh;fo
 html body #px.v3 .pxft{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:2vw;padding:1.2vh 3vw;background:linear-gradient(180deg,#3a3f48,#14171c);border:1px solid #ffffff40;border-bottom:0;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 100%,0 100%);font:600 clamp(11px,1.7vh,15px) var(--gt);letter-spacing:.08em;color:#fff}
 html body #px.v3 .pxft b{display:inline-block;margin-right:8px;padding:0 8px;border:1px solid #ffffffa0;border-radius:12px!important;font-weight:700}
 /* top bar: a dark strip with status pills */
+html body.px3d #pxBar{background:linear-gradient(180deg,#000,#000000f0 82%,#0009)!important}
 html body #pxBar{left:0!important;right:0!important;top:0!important;height:6.4vh!important;padding:0 3vw 0 4vw!important;gap:12px!important;align-items:center!important;background:linear-gradient(180deg,#000000e8,#000000a0 70%,#0000)!important;border:0!important}
 html body #pxBar::after{display:none!important}
 html body #pxBar>*{border:0!important;box-shadow:none!important;text-shadow:none!important}
