@@ -241,29 +241,47 @@ html body #px.v4 .pxdesc{position:absolute;left:3.4vw;bottom:9vh;width:34vw;font
 html body #px.v4 .pxft{position:absolute;left:3.4vw;bottom:3.4vh;display:flex;gap:26px;font:600 clamp(11px,1.6vh,14px) var(--gt);letter-spacing:.08em;color:#c9d6ea;text-shadow:0 1px 6px #000}
 html body #px.v4 .pxft b{display:inline-block;margin-right:8px;padding:0 8px;border:1px solid #ffffffa0;border-radius:12px!important;font-weight:700}
 
-/* ===== round 53: our own look. A black glass studio, faceted chrome type with its reflection in the floor, wireframe polygon shards ===== */
-html body #px.v4{background:radial-gradient(ellipse at 72% 55%,#0000 35%,#000000a0 100%),linear-gradient(90deg,#000000c0,#0000 52%)!important}
-html body #px.v4 .pxcats{left:4.4vw;top:15vh;width:56vw;gap:.4vh;transform:skewX(-9deg);transform-origin:0 100%}
-html body #px.v4 .pxc4{position:relative;display:block;height:auto;padding:0;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;line-height:.95;transition:transform .22s cubic-bezier(.2,.9,.3,1.3),opacity .2s;opacity:.62}
+/* ===== round 54: lettering that sits in the studio (GRID) plus engineering diagrams (Gran Turismo) ===== */
+html body #px.v4{background:radial-gradient(ellipse at 70% 55%,#0000 40%,#000000a8 100%),linear-gradient(90deg,#000000b0,#0000 55%),linear-gradient(0deg,#000000b0,#0000 24%)!important}
+html body #px.v4 .pxcats{left:5vw;top:19vh;width:50vw;gap:.2vh;transform:perspective(1500px) rotateY(17deg) rotateZ(-1.5deg);transform-origin:0 50%;transform-style:preserve-3d}
+html body #px.v4 .pxc4{position:relative;display:block;height:auto;padding:0;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;line-height:.98;opacity:calc(1 - var(--d,0)*.12);transition:transform .25s cubic-bezier(.2,.9,.3,1.2),opacity .2s;filter:blur(calc(var(--d,0)*.25px))}
 html body #px.v4 .pxc4 u{display:none}
-html body #px.v4 .pxc4 b{display:inline-block;text-decoration:none;font:800 italic clamp(30px,7.2vh,80px)/.98 var(--cd,var(--gt));letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;padding-right:.2em;text-shadow:none!important;
- background:linear-gradient(112deg,#f4f7fb 0 24%,#aeb9c9 24% 41%,#ffffff 41% 58%,#7d8aa0 58% 77%,#dfe6f0 77%);-webkit-background-clip:text;background-clip:text;color:transparent}
-html body #px.v4 .pxc4.on{opacity:1;transform:translateX(2.2vw)}
-html body #px.v4 .pxc4.on b{background:linear-gradient(112deg,#bff0ff 0 22%,#4cc3ff 22% 39%,#e8fbff 39% 55%,#1d78e6 55% 75%,#6fd8ff 75%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 18px #2a9cff99)}
-html body #px.v4 .pxc4.on::before{content:"";position:absolute;left:-2.2vw;top:.22em;bottom:.22em;width:.55vw;background:linear-gradient(180deg,#9ae0ff,#1d78e6);clip-path:polygon(0 0,100% 0,60% 100%,0 100%);font-size:clamp(30px,7.2vh,80px);box-shadow:0 0 14px #2a9cff}
+html body #px.v4 .pxc4 b{display:inline-block;font:800 italic clamp(30px,7.4vh,82px)/.98 var(--cd,var(--gt));letter-spacing:.015em;text-transform:uppercase;white-space:nowrap;color:#e9edf2;text-shadow:1px 1px 0 #9aa3ae,2px 2px 0 #7d8691,3px 3px 0 #5f6770,4px 5px 0 #454b53,6px 9px 14px #000000b0;transition:color .2s}
+html body #px.v4 .pxc4.on{transform:translateX(1.4vw) translateZ(40px);filter:none;opacity:1}
+html body #px.v4 .pxc4.on b{color:#ffffff;text-shadow:1px 1px 0 #cfe6ff,2px 2px 0 #8fc4ff,3px 3px 0 #4a96e8,4px 5px 0 #2561b0,6px 9px 16px #000000c0,0 0 28px #5fb0ff88}
 html body #px.v4 .pxc4 i{display:none}
-html body #px.v4 .pxbars{top:auto!important;bottom:15vh;left:4.8vw;width:auto;flex-direction:row;flex-wrap:wrap;gap:.9vw}
-html body #px.v4 .pxbar{height:auto;padding:.7vh 1.1vw;background:#ffffff14;border:0;border-bottom:2px solid #ffffff30;clip-path:polygon(.7vw 0,100% 0,calc(100% - .7vw) 100%,0 100%);color:#d8e2f0;font:700 italic clamp(14px,2.5vh,24px) var(--cd,var(--gt));letter-spacing:.08em;text-transform:uppercase;text-shadow:none}
-html body #px.v4 .pxbar.on{background:linear-gradient(180deg,#e8fbff,#9ad8ff);color:#07203f;border-bottom-color:#2a9cff}
+html body #px.v4 .pxbars{top:auto!important;bottom:15.5vh;left:5vw;width:auto;flex-direction:row;flex-wrap:wrap;gap:0}
+html body #px.v4 .pxbar{height:auto;padding:.4vh 1.4vw .4vh 0;margin-right:1.4vw;background:none;border:0;border-right:1px solid #ffffff30;clip-path:none;color:#9aa6b6;font:600 clamp(12px,1.9vh,17px) var(--gt);letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 6px #000}
+html body #px.v4 .pxbar:last-child{border-right:0}
+html body #px.v4 .pxbar.on{background:none;color:#fff;box-shadow:inset 0 -2px 0 #4cb0ff}
 html body #px.v4 .pxbar.lock{opacity:.4}
-html body #px.v4 .pxcur small{color:#7fc8ff;text-shadow:none}
-html body #px.v4 .pxcur b{padding:0 .3em 0 0;text-shadow:none!important;font:800 italic clamp(24px,5.4vh,52px)/1 var(--cd,var(--gt));background:linear-gradient(112deg,#ffffff 0 30%,#9fd8ff 30% 55%,#ffffff 55% 75%,#5fb4f5 75%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 12px #000a)}
-html body #px.v4 .pxdesc{bottom:9vh;left:4.8vw;color:#c4d0e2;text-shadow:0 1px 6px #000;font-weight:500}
-html body #px.v4 .pxft{left:4.8vw;color:#c4d0e2;text-shadow:0 1px 6px #000}
-html body #px.v4 .pxft b{border-color:#ffffff80}
-html body #px.v4 .pxdots{display:none}
-html body #px.v4 .pxsh{position:absolute;width:var(--s);height:var(--s);background:linear-gradient(135deg,#ffffff30,#4cc3ff12);border:0;clip-path:polygon(50% 0,100% 100%,0 100%,50% 0,50% 12%,14% 92%,86% 92%,50% 12%);animation:pxSh var(--d) ease-in-out infinite alternate;opacity:.8;background:#bfe8ff}
-@keyframes pxSh{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(-3vh) rotate(calc(var(--r) + 40deg))}}
+html body #px.v4 .pxcur{top:12vh;right:4.4vw}
+html body #px.v4 .pxcur small{color:#8ab4e6;letter-spacing:.34em;text-shadow:none}
+html body #px.v4 .pxcur b{padding:0;font:300 clamp(24px,5vh,48px)/1 var(--gt);letter-spacing:.04em;text-shadow:none!important;background:none;color:#fff;filter:drop-shadow(0 3px 10px #000a)}
+html body #px.v4 .pxdesc{bottom:9vh;left:5vw;color:#b4c0d0;text-shadow:0 1px 6px #000;font-weight:400}
+html body #px.v4 .pxft{left:5vw;color:#b4c0d0;text-shadow:0 1px 6px #000}
+html body #px.v4 .pxft b{border-color:#ffffff70}
+html body #px.v4 .pxdots,html body #px.v4 .pxsh{display:none}
+html body #px.v4 .pxspec{position:absolute;right:4.4vw;top:19.5vh;width:24vw;padding:1.2vh 1vw;background:linear-gradient(270deg,#000000a0,#0000);color:#cfe0f5;font:600 clamp(9px,1.35vh,12px) var(--gt);letter-spacing:.22em;text-transform:uppercase;text-shadow:0 1px 4px #000}
+html body #px.v4 .pxspec svg{display:block;width:100%;height:auto;overflow:visible}
+html body #px.v4 .pxspec .ln{fill:none;stroke:#bcd8ff;stroke-width:1;opacity:.85}
+html body #px.v4 .pxspec .dm{fill:none;stroke:#7fb4f0;stroke-width:.8}
+html body #px.v4 .pxspec text{fill:#9cc4f4;font:600 7px var(--gt);letter-spacing:.2em}
+html body #px.v4 .pxspec .hd{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff40;padding-bottom:.7vh;margin-bottom:1vh}
+html body #px.v4 .pxspec .hd b{color:#fff;font-weight:700}
+html body #px.v4 .pxspec .r{display:flex;align-items:center;gap:.8vw;margin-top:.9vh}
+html body #px.v4 .pxspec .r span{width:8vw;color:#9cb4d4}
+html body #px.v4 .pxspec .r em{flex:1;height:.9vh;display:block;background:repeating-linear-gradient(90deg,#ffffff22 0 6px,transparent 6px 8px)}
+html body #px.v4 .pxspec .r em i{display:block;height:100%;background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 8px);width:var(--v)}
+html body #px.v4 .pxspec .r b{width:2.2vw;text-align:right;color:#fff}
+/* variant B: Gran Turismo leaning, lettering flatter and lighter */
+body.pxvB #px.v4 .pxcats{transform:perspective(1800px) rotateY(8deg)}
+body.pxvB #px.v4 .pxc4 b{font-weight:600;font-style:normal;letter-spacing:.12em;text-shadow:0 2px 12px #000a;font-size:clamp(26px,6vh,64px)}
+body.pxvB #px.v4 .pxc4.on b{text-shadow:0 0 26px #5fb0ff99,0 2px 12px #000a;color:#fff}
+/* variant C: GRID leaning, the lettering lit warm like the garage lamps */
+body.pxvC #px.v4 .pxc4 b{color:#f3ead8;text-shadow:1px 1px 0 #c9b690,2px 2px 0 #9a875f,3px 3px 0 #6f6140,4px 5px 0 #3f3724,6px 9px 14px #000000b0}
+body.pxvC #px.v4 .pxc4.on b{color:#fff6dc;text-shadow:1px 1px 0 #ffe9a0,2px 2px 0 #ffcf55,3px 3px 0 #d49a14,4px 5px 0 #8a5d08,6px 9px 16px #000000c0,0 0 28px #ffc75c80}
+body.pxvC #px.v4 .pxbar.on{box-shadow:inset 0 -2px 0 #ffcf55}
 #pxBar::before{content:"";position:absolute;left:-3.4vw;right:-3.4vw;top:-3.2vh;bottom:-2vh;background:linear-gradient(180deg,#000000b0,#0000);z-index:-1}
 `;css.textContent+=`
 /* ---- one top bar on every screen (Hakan: the tab at the top stays the same); the screens' own headers keep their space but are not drawn ---- */
@@ -444,20 +462,26 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
   cats.push({k:'set',n:'Settings',items:()=>[{l:'Open settings',go:()=>$('gxSet').click()}]});
   cats.push({k:'log',n:'Update log',items:()=>[{l:'What is new',go:()=>$('gxLog').click()}]});
   M=document.createElement('div');M.id='px';M.className='v4';
-  M.innerHTML='<div class="pxcats"></div><div class="pxbars"></div><div class="pxcur"><small>NOW SHOWING</small><b></b></div><div class="pxdesc"></div><div class="pxdots"></div><div class="pxft"><span><b>\u2191\u2193</b>Section</span><span><b>\u2190\u2192</b>Mode</span><span><b>Enter</b>Select</span></div>';
-  for(let i=0;i<16;i++){const t=document.createElement('i');t.className='pxsh';t.style.cssText='left:'+(46+Math.random()*50)+'vw;top:'+(12+Math.random()*80)+'vh;--s:'+(10+Math.random()*30)+'px;--r:'+(Math.random()*360|0)+'deg;--d:'+(3+Math.random()*4)+'s;animation-delay:-'+(Math.random()*5)+'s';M.appendChild(t)}
+  M.innerHTML='<div class="pxcats"></div><div class="pxbars"></div><div class="pxcur"><small>NOW SHOWING</small><b></b></div><div class="pxdesc"></div><div class="pxspec"></div><div class="pxft"><span><b>\u2191\u2193</b>Section</span><span><b>\u2190\u2192</b>Mode</span><span><b>Enter</b>Select</span></div>';
+  for(let i=0;i<0;i++){const t=document.createElement('i');t.className='pxsh';t.style.cssText='left:'+(46+Math.random()*50)+'vw;top:'+(12+Math.random()*80)+'vh;--s:'+(10+Math.random()*30)+'px;--r:'+(Math.random()*360|0)+'deg;--d:'+(3+Math.random()*4)+'s;animation-delay:-'+(Math.random()*5)+'s';M.appendChild(t)}
   menu.insertBefore(M,menu.firstChild.nextSibling);document.body.classList.add('ps3m');
   const box=M.querySelector('.pxcats');
   cats.forEach((c,i)=>{const e=document.createElement('div');e.className='pxc4';e.innerHTML='<u>'+c.n+'</u><b>'+c.n+'</b>';e.onmouseenter=()=>{if(i!==ci)focus(i)};e.onclick=()=>{if(i!==ci)focus(i);run()};box.appendChild(e);c.e=e});
   focus(0,1)};
- const focus=(i,quiet)=>{ci=i;ii=0;if(!quiet)sfx('move');cats.forEach((c,j)=>c.e.classList.toggle('on',j===i));draw()};
+ const focus=(i,quiet)=>{ci=i;ii=0;if(!quiet)sfx('move');cats.forEach((c,j)=>{c.e.classList.toggle('on',j===i);c.e.style.setProperty('--d',Math.abs(j-i))});draw()};
  const draw=()=>{if(!M)return;const c=cats[ci],its=c.items(),box=M.querySelector('.pxbars');box.innerHTML='';
   box.style.top=(c.e.offsetTop+M.querySelector('.pxcats').offsetTop)+'px';
   its.forEach((it,j)=>{const e=document.createElement('div');e.className='pxbar'+(it.lock?' lock':'')+(j===ii?' on':'');e.innerHTML='<span>'+it.l+'</span>'+(it.lock?'<em>SOON</em>':'');
    e.onmouseenter=()=>{if(ii!==j){ii=j;sfx('move');draw()}};e.onclick=()=>{ii=j;run()};box.appendChild(e)});
   M.querySelector('.pxdesc').textContent=DESC[c.k]||''};
  const run=()=>{const its=cats[ci].items(),it=its[ii];if(!it)return;if(it.lock){sfx('back');return}sfx('select');it.go()};
- const nm=()=>{if(!M)return;try{const cur=window.__cin&&window.__cin.cur,n=cur&&cur.cars&&cur.cars[0]&&cur.cars[0][0];if(n&&n!==shown){shown=n;const b=M.querySelector('.pxcur b');b.classList.remove('sw');void b.offsetWidth;b.textContent=n;b.classList.add('sw')}}catch(e){}};
+
+ const mx=k=>Math.max(...P.CARS.map(c=>+c[k]||0),1);
+ const BP='<svg viewBox="0 0 360 132"><path class="ln" d="M12 92 L34 88 L66 62 Q104 42 156 40 Q206 40 240 58 L304 68 Q338 74 350 88 L350 96 L12 96Z"/><path class="ln" d="M84 64 Q118 50 158 49 L158 66 L74 68Z M170 49 Q206 49 232 62 L226 68 L170 68Z"/><circle class="ln" cx="82" cy="96" r="17"/><circle class="ln" cx="82" cy="96" r="8"/><circle class="ln" cx="282" cy="96" r="17"/><circle class="ln" cx="282" cy="96" r="8"/><path class="dm" d="M12 118 H350 M12 113 V123 M350 113 V123 M82 108 V123 M282 108 V123"/><path class="dm" d="M362 40 V96 M357 40 H367 M357 96 H367"/><path class="dm" d="M12 30 H350" stroke-dasharray="2 3"/><text x="181" y="127" text-anchor="middle">OVERALL LENGTH</text><text x="47" y="116" text-anchor="middle">F</text><text x="316" y="116" text-anchor="middle">R</text><text x="12" y="24">SIDE ELEVATION  1:20</text></svg>';
+ const spec=n=>{const c=P.CARS.find(q=>q.name===n);const el=M&&M.querySelector('.pxspec');if(!el)return;if(!c){el.innerHTML='';return}
+  const row=(l,k)=>{const v=Math.round(100*(+c[k]||0)/mx(k));return '<div class="r"><span>'+l+'</span><em><i style="--v:'+v+'%"></i></em><b>'+v+'</b></div>'};
+  el.innerHTML='<div class="hd"><span>CLASS <b>'+c.cls+'</b></span><span>'+(c.type||'')+'</span><span><b>'+(c.drive||'')+'</b></span></div>'+BP+row('TOP SPEED','top')+row('ACCELERATION','acc')+row('GRIP','grip')+row('BRAKING','brk')};
+ const nm=()=>{if(!M)return;try{const cur=window.__cin&&window.__cin.cur,n=cur&&cur.cars&&cur.cars[0]&&cur.cars[0][0];if(n&&n!==shown){shown=n;const b=M.querySelector('.pxcur b');b.classList.remove('sw');void b.offsetWidth;b.textContent=n;b.classList.add('sw');spec(n)}}catch(e){}};
  addEventListener('keydown',e=>{if(!M||typeof scr==='undefined'||scr!=='menu'||document.getElementById('ps3Reg')||document.body.classList.contains('gxAsking'))return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;
   const L=k==='ArrowLeft'||k==='KeyA',R=k==='ArrowRight'||k==='KeyD',U=k==='ArrowUp'||k==='KeyW',D_=k==='ArrowDown'||k==='KeyS',E=k==='Enter'||k==='NumpadEnter'||k==='Space';if(!(L||R||U||D_||E))return;
   e.stopImmediatePropagation();e.preventDefault();const n=cats[ci].items().length;
