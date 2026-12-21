@@ -8,6 +8,13 @@ const C={cnt:'LAMBORGHINI COUNTACH',f40:'FERRARI F40',r34:'NISSAN SKYLINE GT-R R
 /* cars: [name, x, z, yaw in degrees]; nose points +z at yaw 0, +yaw swings it toward +x. Cameras look from a to b over the shot. */
 const row=(ns,dx,dz,x0,z0,yaw)=>ns.map((n,i)=>[n,x0+i*dx,z0+i*dz,yaw||0]);
 const SH=[
+ /* menu shoots: bright sets, the cars always in one tidy formation so the eye lands on them */
+ {m:1,env:'pale',cars:row([C.f40,C.zon,C.hur,C.ave],3.5,-3.9,0,0,28),a:[[-5.4,.7,8.4],[1.6,.6,-3.2]],b:[[-3.8,.75,9.2],[1.4,.6,-3.2]],fov:34},
+ {m:1,env:'white',cars:row([C.gt2,C.p918,C.mar,C.r8],3.5,-3.9,0,0,-28),a:[[5.4,.7,8.4],[-1.6,.6,-3.2]],b:[[3.8,.75,9.2],[-1.4,.6,-3.2]],fov:34},
+ {m:1,env:'pale',cars:row([C.ven,C.f40,C.zon,C.ave],3.6,0,-5.4,0,-20),a:[[9,.5,6.4],[-1,.6,0]],b:[[6,.55,7.4],[-.6,.6,0]],fov:34},
+ {m:1,env:'white',cars:[[C.hur,-2.3,0,12],[C.ave,2.3,0,-12]],a:[[0,.6,9],[0,.65,0]],b:[[0,.7,7.6],[0,.65,0]],fov:34},
+ {m:1,env:'pale',cars:[[C.f40,0,0,-32]],a:[[4.6,.55,6.4],[0,.65,0]],b:[[3.4,.6,6.9],[0,.65,0]],fov:32},
+ {m:1,env:'white',cars:[[C.zon,0,0,0],[C.ven,-3.6,-3.4,0],[C.mur,3.6,-3.4,0]],a:[[0,.6,9],[0,.7,-1]],b:[[0,.75,7.6],[0,.7,-1]],fov:36},
  /* black studio */
  {env:'void',cars:row([C.f40,C.zon,C.gt2,C.p918,C.ave],3.4,4.6,-6.8,-9.2,0),a:[[-9,.8,12],[0,.7,0]],b:[[-4,.9,13],[0,.7,0]],fov:38},
  {env:'void',cars:[[C.f40,-2.5,0,10],[C.dia,2.5,.4,-10]],a:[[0,.7,9],[0,.65,0]],b:[[1.4,.8,7.4],[0,.65,0]],fov:34},
@@ -141,14 +148,14 @@ const sh0=show;show=function(n){if(ST.on&&SCR.indexOf(n)<0)off();return sh0.appl
 /* a shuffled run of stills, forever */
 function menuScene2(){const pt=photo();let t0=performance.now()/1000,order=[],cur=null,shotT=0,last=-1;
  const DUR=7.4,FADE=.8;
- function next(n){n=n|0;if(!order.length){/* 0.02: the menus show only the studio sets (black void, white, pale), the backdrop the glossy black bars were made for */order=SH.map((_,i)=>i).filter(i=>['void','white','pale'].includes(SH[i].env));if(!order.length)order=SH.map((_,i)=>i);order.sort(()=>Math.random()-.5);if(order[0]===last)order.push(order.shift())}
+ function next(n){n=n|0;if(!order.length){/* 0.02: the menus show only the studio sets (black void, white, pale), the backdrop the glossy black bars were made for */order=SH.map((_,i)=>i).filter(i=>SH[i].m);if(!order.length)order=SH.map((_,i)=>i);order.sort(()=>Math.random()-.5);if(order[0]===last)order.push(order.shift())}
   const k=order.shift(),s=SH[k];last=k;if(!pt.set(s)){if(n<SH.length)return next(n+1);cur=null;return}cur=s;shotT=0}
  const self={sc:pt.sc,cam:pt.cam,draw(){draw(pt)},
   tick(time){const now=performance.now()/1000,dt=Math.min(.1,now-t0);t0=now;const W=innerWidth,H=innerHeight;
    if(!cur){next();if(!cur)return}shotT+=dt;const u=cl(shotT/DUR,0,1),e=sm(u),A=cur.a,B=cur.b,c=pt.cam;
    c.position.set(A[0][0]+(B[0][0]-A[0][0])*e,A[0][1]+(B[0][1]-A[0][1])*e,A[0][2]+(B[0][2]-A[0][2])*e);
    c.lookAt(A[1][0]+(B[1][0]-A[1][0])*e,A[1][1]+(B[1][1]-A[1][1])*e,A[1][2]+(B[1][2]-A[1][2])*e);
-   c.fov=cur.fov;c.aspect=W/H;c.updateProjectionMatrix();c.setViewOffset(W,H,0,0,W,H);
+   c.fov=cur.fov;c.aspect=W/H;c.updateProjectionMatrix();c.setViewOffset(W,H,-W*.13,0,W,H);
    pt.fade.material.opacity=shotT<FADE?1-sm(shotT/FADE):shotT>DUR-FADE?sm((shotT-(DUR-FADE))/FADE):0;pt.fade.scale.setScalar(Math.max(1,W/H)*2);
    if(shotT>=DUR)next()}};
  window.__cin={self,pt,SH,get cur(){return cur},go(i){const s=SH[i];pt.set(s);cur=s;shotT=1.2;order=[]}};

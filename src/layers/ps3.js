@@ -240,6 +240,32 @@ html body #px.v4 .pxcur b.sw{animation:pxIn2 .7s both}
 html body #px.v4 .pxdesc{position:absolute;left:3.4vw;bottom:9vh;width:34vw;font:400 clamp(11px,1.7vh,14px)/1.5 var(--gt);color:#d4dcea;text-shadow:0 1px 8px #000}
 html body #px.v4 .pxft{position:absolute;left:3.4vw;bottom:3.4vh;display:flex;gap:26px;font:600 clamp(11px,1.6vh,14px) var(--gt);letter-spacing:.08em;color:#c9d6ea;text-shadow:0 1px 6px #000}
 html body #px.v4 .pxft b{display:inline-block;margin-right:8px;padding:0 8px;border:1px solid #ffffffa0;border-radius:12px!important;font-weight:700}
+
+/* ===== round 52: Dirt 3 style. Huge tilted extruded type, a bright studio, gold shards, a halftone floor ===== */
+html body #px.v4{background:radial-gradient(ellipse at 70% 40%,#0000 40%,#00000030 100%),linear-gradient(90deg,#ffffff40,#0000 50%)!important}
+html body #px.v4 .pxcats{left:4vw;top:15vh;width:62vw;gap:0;transform:rotate(-6deg) skewX(-8deg);transform-origin:0 0;perspective:900px}
+html body #px.v4 .pxc4{position:relative;display:block;height:auto;padding:0;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;line-height:.92;transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}
+html body #px.v4 .pxc4 b,html body #px.v4 .pxc4 u{display:block;text-decoration:none;font:900 italic clamp(32px,8.2vh,92px)/.92 var(--cd,var(--gt));letter-spacing:.005em;text-transform:uppercase;white-space:nowrap}
+html body #px.v4 .pxc4 u{position:absolute;left:0;top:0;z-index:0;color:#46524a;text-shadow:1px 1px 0 #46524a,2px 2px 0 #46524a,3px 3px 0 #424e46,4px 4px 0 #3f4a43,5px 5px 0 #3b463f,6px 6px 0 #38423b,7px 7px 0 #343e38,8px 8px 0 #313a34,10px 12px 14px #0000004d}
+html body #px.v4 .pxc4 b{position:relative;z-index:1;text-shadow:none!important;filter:none!important;background:linear-gradient(180deg,#a9b4a8 0%,#76847a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body #px.v4 .pxc4:nth-child(n+4) b{filter:saturate(.8)}
+html body #px.v4 .pxc4.on{transform:translateX(1.6vw) scale(1.04)}
+html body #px.v4 .pxc4.on b{background:linear-gradient(180deg,#8ff8de 0%,#25d0ad 62%,#9ae9d8 100%);-webkit-background-clip:text;background-clip:text}
+html body #px.v4 .pxc4.on u{color:#17705e;text-shadow:1px 1px 0 #1b7b68,2px 2px 0 #1a7664,3px 3px 0 #187060,4px 4px 0 #166a5b,5px 5px 0 #146456,6px 6px 0 #125e51,7px 7px 0 #10584c,8px 8px 0 #0e5247,12px 14px 20px #00302866,0 0 40px #4effd855}
+html body #px.v4 .pxc4 i{display:none}
+html body #px.v4 .pxbars{top:auto!important;bottom:15vh;left:4.4vw;width:auto;flex-direction:row;flex-wrap:wrap;gap:1.2vw}
+html body #px.v4 .pxbar{height:auto;padding:.5vh 0;background:none;border:0;border-bottom:3px solid transparent;color:#34433b;font:800 italic clamp(16px,2.9vh,28px) var(--cd,var(--gt));letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 0 #fff9}
+html body #px.v4 .pxbar.on{background:none;border-bottom-color:#1fbd9d;color:#0c8d74}
+html body #px.v4 .pxbar.lock{opacity:.45}
+html body #px.v4 .pxcur small{color:#2c6d5f;text-shadow:0 1px 0 #fff9}
+html body #px.v4 .pxcur b{padding:0 .3em 0 0;text-shadow:none!important;font:900 italic clamp(24px,5.4vh,52px)/1 var(--cd,var(--gt));background:linear-gradient(180deg,#34463d,#1ea98c);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #fff8) drop-shadow(0 6px 10px #0003)}
+html body #px.v4 .pxdesc{bottom:9vh;left:4.4vw;color:#2a3830;text-shadow:0 1px 0 #fffa;font-weight:600}
+html body #px.v4 .pxft{left:4.4vw;color:#2a3830;text-shadow:0 1px 0 #fffa}
+html body #px.v4 .pxft b{border-color:#2a3830a0}
+html body #px.v4 .pxdots{position:absolute;left:0;right:0;bottom:0;height:34vh;pointer-events:none;background:radial-gradient(#2d4a3acc 1.3px,#0000 1.9px) 0 0/10px 10px;-webkit-mask-image:linear-gradient(0deg,#000,#0000);mask-image:linear-gradient(0deg,#000,#0000);opacity:.55}
+html body #px.v4 .pxsh{position:absolute;width:var(--s);height:var(--s);background:linear-gradient(135deg,#ffe66a,#e6a300 55%,#a86a00);clip-path:polygon(50% 0,100% 100%,0 100%);animation:pxSh var(--d) ease-in-out infinite alternate;filter:drop-shadow(0 4px 4px #0004)}
+@keyframes pxSh{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(-3vh) rotate(calc(var(--r) + 40deg))}}
+#pxBar::before{content:"";position:absolute;left:-3.4vw;right:-3.4vw;top:-3.2vh;bottom:-2vh;background:linear-gradient(180deg,#000000b0,#0000);z-index:-1}
 `;css.textContent+=`
 /* ---- one top bar on every screen (Hakan: the tab at the top stays the same); the screens' own headers keep their space but are not drawn ---- */
 #pxBar{position:fixed;left:3.4vw;right:3.4vw;top:3.2vh;height:5.6vh;z-index:9000;display:none;align-items:center;gap:20px;border-bottom:1px solid #ffffff40;padding-bottom:1.6vh;color:#fff;font-family:var(--gt,"Inter","Segoe UI",Arial,sans-serif);pointer-events:none}
@@ -419,10 +445,11 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
   cats.push({k:'set',n:'Settings',items:()=>[{l:'Open settings',go:()=>$('gxSet').click()}]});
   cats.push({k:'log',n:'Update log',items:()=>[{l:'What is new',go:()=>$('gxLog').click()}]});
   M=document.createElement('div');M.id='px';M.className='v4';
-  M.innerHTML='<div class="pxcats"></div><div class="pxbars"></div><div class="pxcur"><small>NOW SHOWING</small><b></b></div><div class="pxdesc"></div><div class="pxft"><span><b>\u2191\u2193</b>Section</span><span><b>\u2190\u2192</b>Mode</span><span><b>Enter</b>Select</span></div>';
+  M.innerHTML='<div class="pxcats"></div><div class="pxbars"></div><div class="pxcur"><small>NOW SHOWING</small><b></b></div><div class="pxdesc"></div><div class="pxdots"></div><div class="pxft"><span><b>\u2191\u2193</b>Section</span><span><b>\u2190\u2192</b>Mode</span><span><b>Enter</b>Select</span></div>';
+  for(let i=0;i<16;i++){const t=document.createElement('i');t.className='pxsh';t.style.cssText='left:'+(8+Math.random()*88)+'vw;top:'+(12+Math.random()*80)+'vh;--s:'+(10+Math.random()*30)+'px;--r:'+(Math.random()*360|0)+'deg;--d:'+(3+Math.random()*4)+'s;animation-delay:-'+(Math.random()*5)+'s';M.appendChild(t)}
   menu.insertBefore(M,menu.firstChild.nextSibling);document.body.classList.add('ps3m');
   const box=M.querySelector('.pxcats');
-  cats.forEach((c,i)=>{const e=document.createElement('div');e.className='pxc4';e.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i><b>'+c.n+'</b>';e.onmouseenter=()=>{if(i!==ci)focus(i)};e.onclick=()=>{if(i!==ci)focus(i);run()};box.appendChild(e);c.e=e});
+  cats.forEach((c,i)=>{const e=document.createElement('div');e.className='pxc4';e.innerHTML='<u>'+c.n+'</u><b>'+c.n+'</b>';e.onmouseenter=()=>{if(i!==ci)focus(i)};e.onclick=()=>{if(i!==ci)focus(i);run()};box.appendChild(e);c.e=e});
   focus(0,1)};
  const focus=(i,quiet)=>{ci=i;ii=0;if(!quiet)sfx('move');cats.forEach((c,j)=>c.e.classList.toggle('on',j===i));draw()};
  const draw=()=>{if(!M)return;const c=cats[ci],its=c.items(),box=M.querySelector('.pxbars');box.innerHTML='';
