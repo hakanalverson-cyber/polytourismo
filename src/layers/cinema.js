@@ -152,7 +152,7 @@ const lbFont=px=>'italic 800 '+px+'px "PT Cond","Barlow Condensed","Arial Narrow
 /* real letter solids: the text is drawn to a canvas, its outlines are traced (marching squares), simplified and extruded with a bevel */
 const GC={};
 function lbGeo(txt,sub){const key=txt+(sub?'/s':'/m');if(GC[key])return GC[key];
- const px=140,c=document.createElement('canvas'),g=c.getContext('2d'),ls=()=>{try{g.letterSpacing=(px*.2)+'px'}catch(e){}};g.font=lbFont(px);ls();const W=Math.ceil(g.measureText(txt).width+px*.6),H=Math.ceil(px*1.25);c.width=W;c.height=H;g.font=lbFont(px);ls();g.textBaseline='middle';g.fillStyle='#fff';g.strokeStyle='#fff';g.lineJoin='miter';g.miterLimit=3;g.lineWidth=px*.06;g.strokeText(txt,px*.16,H*.54);g.fillText(txt,px*.16,H*.54);
+ const px=140,c=document.createElement('canvas'),g=c.getContext('2d'),ls=()=>{try{g.letterSpacing=(px*.15)+'px'}catch(e){}};g.font=lbFont(px);ls();const W=Math.ceil(g.measureText(txt).width+px*.6),H=Math.ceil(px*1.25);c.width=W;c.height=H;g.font=lbFont(px);ls();g.textBaseline='middle';g.fillStyle='#fff';g.strokeStyle='#fff';g.lineJoin='round';g.lineWidth=px*.085;g.save();g.translate(px*.2,H*.54);g.transform(1,0,.21,1,-.21*H*.0,0);g.strokeText(txt,0,0);g.fillText(txt,0,0);g.restore();
  const d=g.getImageData(0,0,W,H).data,v=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:(d[(y*W+x)*4+3]>127?1:0);
  const adj=new Map(),kk=p=>p[0]+','+p[1],add=(a,b)=>{const ka=kk(a),kb=kk(b);if(!adj.has(ka))adj.set(ka,[]);if(!adj.has(kb))adj.set(kb,[]);adj.get(ka).push(b);adj.get(kb).push(a)};
  for(let y=-1;y<H;y++)for(let x=-1;x<W;x++){const i=v(x,y)*8+v(x+1,y)*4+v(x+1,y+1)*2+v(x,y+1);if(i===0||i===15)continue;const T=[2*x+1,2*y],R=[2*x+2,2*y+1],B=[2*x+1,2*y+2],L=[2*x,2*y+1];
@@ -165,16 +165,16 @@ function lbGeo(txt,sub){const key=txt+(sub?'/s':'/m');if(GC[key])return GC[key];
  const area=q=>{let a=0;for(let i=0;i<q.length;i++){const p=q[i],n=q[(i+1)%q.length];a+=p[0]*n[1]-n[0]*p[1]}return a/2};
  const inside=(pt,q)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){if(((q[i][1]>pt[1])!==(q[j][1]>pt[1]))&&(pt[0]<(q[j][0]-q[i][0])*(pt[1]-q[i][1])/(q[j][1]-q[i][1])+q[i][0]))c=!c}return c};
  const info=L2.map((q,i)=>({q,a:Math.abs(area(q)),par:L2.map((o,j)=>j!==i&&inside(q[0],o)?j:-1).filter(j=>j>=0)}));
- const X=p=>p[0]/2/H*1.2,Y=p=>(H/2-p[1]/2)/H;
+ const X=p=>p[0]/2/H*1.35,Y=p=>(H/2-p[1]/2)/H;
  const shapes=[];const map=new Map();info.forEach((o,i)=>{if(o.par.length%2===0){const sh=new THREE.Shape(o.q.map(p=>new THREE.Vector2(X(p),Y(p))));shapes.push(sh);map.set(i,sh)}});
  info.forEach((o,i)=>{if(o.par.length%2===1){let best=-1,ba=1e18;o.par.forEach(j=>{if(map.has(j)&&info[j].a<ba){ba=info[j].a;best=j}});if(best>=0)map.get(best).holes.push(new THREE.Path(o.q.map(p=>new THREE.Vector2(X(p),Y(p)))))}});
- const geo=new THREE.ExtrudeGeometry(shapes,{depth:.8,bevelEnabled:true,bevelThickness:.02,bevelSize:.008,bevelSegments:1,curveSegments:1});geo.translate(0,0,-.4);
+ const geo=new THREE.ExtrudeGeometry(shapes,{depth:.75,bevelEnabled:true,bevelThickness:.03,bevelSize:.012,bevelSegments:1,curveSegments:1});geo.translate(0,0,-.375);
  const c2=document.createElement('canvas');c2.width=W;c2.height=H;const g2=c2.getContext('2d');g2.filter='blur('+Math.round(px*.1)+'px)';g2.drawImage(c,0,0);g2.globalCompositeOperation='source-in';g2.fillStyle='#000';g2.fillRect(0,0,W,H);const t2=new THREE.CanvasTexture(c2);
- return GC[key]={geo,wd:W/H*1.2,t2}}
+ return GC[key]={geo,wd:W/H*1.35,t2}}
 const LBMAT={};
-function lbRow(txt,sub){txt=txt.toUpperCase();const o=lbGeo(txt,sub),m=new THREE.MeshStandardMaterial({color:0xe9edf2,roughness:.38,metalness:.45,envMapIntensity:.7,emissive:0x0a0c10});const mesh=new THREE.Mesh(o.geo,m);mesh.castShadow=false;mesh.receiveShadow=false;
+function lbRow(txt,sub){txt=txt.toUpperCase();const o=lbGeo(txt,sub),m=new THREE.MeshStandardMaterial({color:0xe9edf2,roughness:.62,metalness:.1,envMapIntensity:.2,emissive:0x0a0c10});const mesh=new THREE.Mesh(o.geo,m);mesh.castShadow=false;mesh.receiveShadow=false;
  const grp=new THREE.Group();grp.add(mesh);const sg=new THREE.PlaneGeometry(o.wd,1);sg.translate(o.wd/2,0,0);const sh=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:o.t2,transparent:true,opacity:.42,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.scale.y=1.5;sh.renderOrder=.5;sh.visible=false;if(sub)grp.scale.setScalar(.66);grp.userData={f:mesh,sh,mat:m,wd:o.wd,sub:!!sub,x:0,tx:0,z:0,tz:0,y:0};return grp}
-function lbPaint(r,on,d,lock){const m=r.userData.mat,k=Math.max(.35,1-d*.11)*(lock?.5:1);if(on){m.color.setHex(0x8cc8ff);m.emissive.setHex(0x0f4fb8)}else{m.color.setRGB(.78*k,.8*k,.84*k);m.emissive.setRGB(.015*k,.02*k,.025*k)}}
+function lbPaint(r,on,d,lock){const m=r.userData.mat,k=Math.max(.35,1-d*.11)*(lock?.5:1);if(on){m.color.setHex(0x6fb8ff);m.emissive.setHex(0x1a5fd0)}else{m.color.setRGB(.34*k,.37*k,.38*k);m.emissive.setRGB(.01*k,.012*k,.012*k)}}
 function lbShadow(){return;if(LB.floor==null)return;LB.rows.concat(LB.subs).forEach(r=>{const u=r.userData,sc=r.scale.x||1;u.sh.visible=true;u.sh.position.set(0,(LB.floor-u.y)/sc+.012,-.55/sc)})}
 const LG={bar:null,bar2:null,lt:null};
 function lbGlow(sc){if(!LG.bar){const mk=()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1,.05,.1),new THREE.MeshBasicMaterial({color:0x6cc4ff}));m.renderOrder=3;return m};LG.bar=mk();LG.bar2=mk();LG.lt=new THREE.PointLight(0x4aa3ff,1.1,8)}
@@ -188,16 +188,16 @@ function lbBuild(sc){if(LB.root)sc.remove(LB.root,LB.mir);const mk=()=>{const g=
  const w=LB.want;if(!w){LB.root=LB.mir=null;return}
  const[R,S]=mk();LB.rows=w.main.map(t=>lbRow(t,0));LB.subs=w.sub.map(t=>lbRow(t,1));LB.rows.forEach(r=>S.add(r));LB.subs.forEach(r=>S.add(r));LB.root=R;LB.sc=S;sc.add(R);
  const M=R.clone(true);M.scale.y=-1;sc.add(M);LB.mir=M;LB.mirS=M.children[0];LB.mirS.children.forEach((mr,k)=>{const r=(LB.rows.concat(LB.subs))[k];if(!r)return;r.userData.mr=mr;});LB.gen=w.gen;if(pt0)pt0.dirty=1;lbLayout(true)}
-function lbLayout(snap){const w=LB.want;if(!w||!LB.root)return;let maxW=0;LB.rows.forEach((r,i)=>{const on=i===w.sel,d=Math.abs(i-w.sel);r.userData.y=-i*1.08;r.userData.tx=on?.6:0;r.userData.tz=on?.35:0;r.scale.setScalar(on?1.14:1);maxW=Math.max(maxW,r.userData.wd);lbPaint(r,on,d,0)});
+function lbLayout(snap){const w=LB.want;if(!w||!LB.root)return;let maxW=0;LB.rows.forEach((r,i)=>{const on=i===w.sel,d=Math.abs(i-w.sel);r.userData.y=-i*.98;r.userData.tx=on?.6:0;r.userData.tz=on?.35:0;r.scale.setScalar(on?1.14:1);maxW=Math.max(maxW,r.userData.wd);lbPaint(r,on,d,0)});
  const step=.8,n=LB.subs.length,top=-.05;
  LB.subs.forEach((r,j)=>{const on=j===w.ssel;r.userData.y=top-j*step;r.userData.tx=(LB.subX!=null?LB.subX:maxW+1.1)+(on?.4:0);r.userData.tz=on?.2:0;r.position.y=r.userData.y;if(snap){r.position.x=r.userData.tx}lbPaint(r,on,Math.abs(j-w.ssel)*.4,w.lock&&w.lock[j])});
  LB.rows.forEach(r=>{r.position.y=r.userData.y;if(snap){r.position.x=r.userData.tx;r.position.z=r.userData.tz}});
  lbGlow();lbShadow();syncMir()}
 function syncMir(){if(!LB.mirS)return;const a=LB.sc.children,b=LB.mirS.children;for(let i=0;i<a.length&&i<b.length;i++){b[i].position.copy(a[i].position);b[i].scale.copy(a[i].scale)}}
 function lbPlace(pt,cur,W,H){if(!LB.root||!cur)return;const A=cur.a,cp=new THREE.Vector3(...A[0]),lp=new THREE.Vector3(...A[1]),f=lp.clone().sub(cp);f.y=0;f.normalize();const d=4.4,hf=d*Math.tan(cur.fov*Math.PI/360),hw=hf*W/H,right=new THREE.Vector3(-f.z,0,f.x);
- const pos=cp.clone().add(f.clone().multiplyScalar(d)).add(right.multiplyScalar(-1.22*hw));const yaw=Math.atan2(cp.x-pos.x,cp.z-pos.z)+.3;
- const rowH=hf*2*.07,topY=cp.y+(.5-.105)*hf*2;
- [LB.root,LB.mir].forEach(g=>{g.position.set(pos.x,0,pos.z);g.rotation.y=yaw});[LB.sc,LB.mirS].forEach(g=>{g.scale.setScalar(rowH);g.position.y=topY});LB.sc.position.y=topY;LB.mirS.position.y=topY;LB.floor=-topY/rowH;LB.subX=1.12*hw/rowH/Math.cos(.3);lbLayout(true)}
+ const pos=cp.clone().add(f.clone().multiplyScalar(d)).add(right.multiplyScalar(-1.22*hw));const yaw=Math.atan2(cp.x-pos.x,cp.z-pos.z)+.38;
+ const rowH=hf*2*.082,topY=cp.y+(.5-.09)*hf*2;
+ [LB.root,LB.mir].forEach(g=>{g.position.set(pos.x,0,pos.z);g.rotation.y=yaw});[LB.sc,LB.mirS].forEach(g=>{g.scale.setScalar(rowH);g.position.y=topY});LB.sc.position.y=topY;LB.mirS.position.y=topY;LB.floor=-topY/rowH;LB.subX=1.12*hw/rowH/Math.cos(.38);lbLayout(true)}
 function lbTick(){if(!LB.root)return;lbGlowTick();let moved=0;const all=LB.rows.concat(LB.subs);all.forEach(r=>{const u=r.userData;const dx=u.tx-r.position.x,dz=u.tz-r.position.z;if(Math.abs(dx)>.002||Math.abs(dz)>.002){r.position.x+=dx*.25;r.position.z+=dz*.25;moved=1}});if(moved){syncMir();if(pt0)pt0.dirty=1}}
 function lbPick(x,y){if(!LB.root||!pt0)return null;LB.ray=LB.ray||new THREE.Raycaster();LB.ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight*2-1)),pt0.cam);const list=[];LB.rows.forEach((r,i)=>list.push([r.userData.f,'m',i]));LB.subs.forEach((r,i)=>list.push([r.userData.f,'s',i]));
  LB.root.updateMatrixWorld(true);const hit=LB.ray.intersectObjects(list.map(q=>q[0]),false)[0];if(!hit)return null;const q=list.find(z=>z[0]===hit.object);return{g:q[1],i:q[2]}}
