@@ -106,6 +106,12 @@ html body #px.v3 .pxdesc{position:absolute;left:24.6vw;right:3vw;bottom:9.4vh;fo
 html body #px.v3 .pxft{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:2vw;padding:1.2vh 3vw;background:linear-gradient(180deg,#3a3f48,#14171c);border:1px solid #ffffff40;border-bottom:0;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 100%,0 100%);font:600 clamp(11px,1.7vh,15px) var(--gt);letter-spacing:.08em;color:#fff}
 html body #px.v3 .pxft b{display:inline-block;margin-right:8px;padding:0 8px;border:1px solid #ffffffa0;border-radius:12px!important;font-weight:700}
 /* top bar: a dark strip with status pills */
+/* the song card keeps to the side without the menu words */
+html body.px3d.pxR #ptNowPlaying{right:auto!important;left:24px!important}
+html body.px3d.pxR #px.v4 .pxdesc{left:auto!important;right:5vw!important;text-align:right!important}
+html body.px3d.pxR #px.v4{background:radial-gradient(ellipse at 30% 55%,#0000 45%,#00000090 100%),linear-gradient(0deg,#000000a0,#0000 22%)!important}
+html body.px3d.pxLt #px.v4 .pxdesc{color:#fff!important;text-shadow:0 1px 5px #000,0 0 2px #000!important}
+html body.px3d.pxLt #px.v4{background:linear-gradient(0deg,#000000c0,#0000 24%)!important}
 html body.px3d #pxBar{background:linear-gradient(180deg,#000,#000000f0 82%,#0009)!important}
 html body #pxBar{left:0!important;right:0!important;top:0!important;height:6.4vh!important;padding:0 3vw 0 4vw!important;gap:12px!important;align-items:center!important;background:linear-gradient(180deg,#000000e8,#000000a0 70%,#0000)!important;border:0!important}
 html body #pxBar::after{display:none!important}
@@ -508,7 +514,7 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
   if(lvl){if(U){ii=(ii+n-1)%n;sfx('move');draw()}else if(D_){ii=(ii+1)%n;sfx('move');draw()}else if(B||L)back();else run();return}
   if(U)focus((ci+cats.length-1)%cats.length);else if(D_)focus((ci+1)%cats.length);else if(R||E)run()},true);
  const hitOK=e=>typeof scr!=='undefined'&&scr==='menu'&&M&&!document.getElementById('ps3Reg')&&!document.body.classList.contains('gxAsking')&&!(e.target.closest&&e.target.closest('#pxBar'));
- addEventListener('mousemove',e=>{if(!hitOK(e)||!window.__cin||!window.__cin.pick)return;const h=window.__cin.pick(e.clientX,e.clientY);document.body.style.cursor=h?'pointer':'';if(!h)return;if(lvl){if(h.i!==ii){ii=h.i;sfx('move');draw()}}else if(h.i!==ci)focus(h.i)});
+ let hx=-1,hy=-1;addEventListener('mousemove',e=>{if(!hitOK(e)||!window.__cin||!window.__cin.pick)return;if(e.clientX===hx&&e.clientY===hy)return;hx=e.clientX;hy=e.clientY;const h=window.__cin.pick(e.clientX,e.clientY);document.body.style.cursor=h?'pointer':'';if(!h)return;if(lvl){if(h.i!==ii){ii=h.i;sfx('move');draw()}}else if(h.i!==ci)focus(h.i)});
  addEventListener('click',e=>{if(!hitOK(e)||!window.__cin||!window.__cin.pick)return;const h=window.__cin.pick(e.clientX,e.clientY);if(!h){if(lvl)back();return}if(lvl){ii=h.i;run()}else{if(h.i!==ci)focus(h.i);run()}});
  setInterval(()=>{if(built){if(typeof scr!=='undefined'&&scr==='menu')nm();return}if(typeof scr!=='undefined'&&P.bootDone)build()},500);
 }
