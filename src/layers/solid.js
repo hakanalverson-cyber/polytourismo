@@ -33,6 +33,8 @@ function hit(Rc,c,v,nx,nz){if(P.hitFx)P.hitFx(Rc,c,v,c.x-nx*.9,c.y+.35,c.z-nz*.9
 function bStep(Rc,dt){const T=Rc.T;if(!T||Rc.state!=='race')return;cd-=dt;/* Road Atlanta gravel: a real trap, about 30% of the speed gone in the first second */if(T.d&&T.d.cartoon&&T.d.cartoon.replaces==='ra')for(const c of Rc.cars)if(!c.fin&&c.mt===MATS.sandtrap&&c.sp>6){const f=Math.exp(-.45*dt);c.vx*=f;c.vz*=f;c.sp*=f}const g=T._bg||grid(T);if(!g.size)return;
  /* every car, CPU included: nothing the player bumps into can be driven through by the CPU */
  for(const c of Rc.cars){if(c.fin||c.respT>0||c.exp>0)continue;
+  /* Dec 19: a car on the pit rail follows the traced pit road; a few track files carry stray wall lines across their pit roads (Silverstone) */
+  if(c._pit){c._px=c.x;c._pz=c.z;continue}
   /* swept test: walk the path since last frame in half-car steps so a fast car cannot step across a thin wall */
   {const ox=c._px,oz=c._pz;if(ox!=null&&!P.noSweep){const dd=Math.hypot(c.x-ox,c.z-oz);if(dd>.5&&dd<14){const n=Math.ceil(dd/.5);for(let k=1;k<n;k++){const sx=ox+(c.x-ox)*k/n,sz=oz+(c.z-oz)*k/n;if(touch(g,sx,sz)){c.x=sx;c.z=sz;break}}}}}
   const cx=Math.floor(c.x/8),cz=Math.floor(c.z/8),gy=T.terr?T.terr(c.x,c.z):c.y;if(c.y-gy>3.2){c._px=c.x;c._pz=c.z;continue}

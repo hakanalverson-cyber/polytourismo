@@ -86,7 +86,7 @@ src=rep(src,"out.push(shot(shoots.B,46,[6.2,1.9,6.8],[0,1,0],2.1,-.1,.1,0));","o
 src=rep(src,"out.push(shot(shoots.C,34,[2.8,1.25,-9],[0,.95,0],0,0,0,-.03));","out.push(shot(shoots.C,34,[3.8,1.05,-8.4],[0,.95,0],.4,0,0,.03));")
 src=rep(src,"const prevStepFn=step;","window.__explode=explode;const prevStepFn=step;")
 src=rep(src,"const hide=c.exp>0&&c.exp<1.66;","const hide=c.exp>0&&c.exp<(c.expMax||1.7)-.04;")
-src=rep(src,"if(d>50){explode(c,'cut');return}if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}","if(d>50){if(window.PTO&&PTO.shortcutPenalty===false){c.safeIdx=sf.i;c.safeUnw+=d}else{explode(c,'cut');return}}else if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}")
+src=rep(src,"if(d>50){explode(c,'cut');return}if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}","if(d>50){if(window.PTO&&PTO.shortcutPenalty===false){c.safeIdx=sf.i;c.safeUnw+=d}else{/* Dec 19 round 3: where the centreline runs over itself (Interlagos) the nearest point can be the other pass; the car is still on its own road, so no cut */let k2=-1;for(let q=-6;q<=14&&k2<0;q++){const j=(c.safeIdx+q+N)%N,dx=c.x-T.x[j],dz=c.z-T.z[j];if(dx*dx+dz*dz<(T.hw[j]+1.5)*(T.hw[j]+1.5))k2=j}if(k2>=0){c.safeUnw+=wrapD(k2-c.safeIdx,N);c.safeIdx=k2}else{explode(c,'cut');return}}}else if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}")
 src=rep(src,"explode(c,landsOnFarRoad(c)?'cut':'fall')","explode(c,landsOnFarRoad(c)&&!(window.PTO&&PTO.shortcutPenalty===false)?'cut':'fall')")
 
 # render-time ground contact: smooth the road-grade tilt and the body lift so slope changes never jitter
@@ -254,7 +254,7 @@ src=rep(src,"let bi=c.idx,bd=1e9;for(let k=-6;k<=30;k++){","let bi=c.idx,bd=1e9;
 src=rep(src,"c.wrong=hd<-3&&live?c.wrong+dt:0;","c.wrong=!T.free&&hd<-3&&live?c.wrong+dt:0;")
 src=rep(src,"if(live&&(c.y<T.y[c.idx]-12||Math.abs(c.roll)>.68","if(live&&((!T.free&&c.y<T.y[c.idx]-12)||Math.abs(c.roll)>.68")
 src=rep(src," if(!live)return;\n const sf=T.surf(c.x,c.z,c.y);"," if(!live||T.free)return;\n const sf=T.surf(c.x,c.z,c.y);")
-parts=[open(f'{SRC}/layers/{n}.js').read() for n in ['core','frmodels','frdress','frtown','frisland','frisdress','frworld','frwater','freeroam','cars10','audio','modes','tracks','hpack','tracks2','extra','race2','elim','tod','bridge','props','bld','stages','trees_q','propkit','scenery','ra_data','tracks3','imola_data','tracks4','ring_data','ring_forest','tracks5','tracks6','cartoon','logos','weather','ambience','menuaudio','tutorial','updatelog','hud2','shade','ui','promo','cinema','rally','trackmode','realspeed','barn','animals','franimals','frlife','frrock','clean','solid','damage','grip','airline','ride','snap','perf','econ','frhud','title','brandbg','uifx','fade','arcade','drivelab','bkworld','bkpeople','bikes','career','menufx','lightfx','mood','post','sim','sky','rallymaps','rallyui','skyx','tunnelfix','propsolid','mapfix','prep','engwk','rallyprops','snowfx','distbar','finale','camsys','ra','gtlook','gtmap','gthud']  if os.path.exists(f'{SRC}/layers/{n}.js')]
+parts=[open(f'{SRC}/layers/{n}.js').read() for n in ['core','frmodels','frdress','frtown','frisland','frisdress','frworld','frwater','freeroam','cars10','audio','modes','tracks','hpack','tracks2','extra','race2','elim','tod','bridge','props','bld','stages','trees_q','propkit','scenery','ra_data','tracks3','imola_data','tracks4','ring_data','ring_forest','tracks5','tracks6','trackfix','cartoon','logos','weather','ambience','menuaudio','tutorial','updatelog','hud2','shade','ui','promo','cinema','rally','trackmode','realspeed','barn','animals','franimals','frlife','frrock','clean','solid','damage','grip','airline','ride','snap','perf','econ','frhud','title','brandbg','uifx','fade','arcade','drivelab','bkworld','bkpeople','bikes','career','menufx','lightfx','mood','post','sim','sky','rallymaps','rallyui','skyx','tunnelfix','propsolid','mapfix','prep','engwk','rallyprops','snowfx','distbar','finale','camsys','ra','gtlook','looknorm','gtmap','gthud','pit','ps3','ui3']  if os.path.exists(f'{SRC}/layers/{n}.js')]
 # track files (bought cartoon models of Imola / Road Atlanta, made by tools/cartoon_track, kept out of the public repo in project files).
 # PACKS=1 builds them in (Artifact, full build); otherwise players load them with "+ Add track file" so the lite file stays small.
 # DRIVE=1: the Drive Lab test build (src/layers/drivelab.js): lite assets plus only the packs named in DRIVE_TRACKS (default the Nurburgring)
@@ -279,7 +279,8 @@ css=open(f'{SRC}/style.css').read()
 # one typeface everywhere: Inter (SIL OFL, assets/Inter-OFL.txt) built in, so every mode and every computer draws the same letters (the
 # stack used to fall back to whatever the machine had, and some screens named their own fonts)
 import base64 as _b64
-css='@font-face{font-family:"PT Inter";src:url(data:font/woff2;base64,'+_b64.b64encode(open(W+'/assets/inter-latin-wght.woff2','rb').read()).decode()+') format("woff2");font-weight:100 900;font-style:normal;font-display:block}\n'+css+'\n:root{--gt:"PT Inter","Inter","Segoe UI","Helvetica Neue",Arial,sans-serif!important;--mn:var(--gt)!important;--hd:var(--gt)!important}\n*:not(svg):not(svg *){font-family:var(--gt)!important}\n'
+_bc=''.join('@font-face{font-family:"PT Cond";src:url(data:font/woff2;base64,'+_b64.b64encode(open(W+'/assets/bc-'+w+'.woff2','rb').read()).decode()+') format("woff2");font-weight:'+w.split('-')[0]+';font-style:'+w.split('-')[1]+';font-display:block}\n' for w in ['500-normal','600-italic','700-italic','800-italic','900-italic'])
+css=_bc+'@font-face{font-family:"PT Inter";src:url(data:font/woff2;base64,'+_b64.b64encode(open(W+'/assets/inter-latin-wght.woff2','rb').read()).decode()+') format("woff2");font-weight:100 900;font-style:normal;font-display:block}\n'+css+'\n:root{--cd:"PT Cond","Arial Narrow",sans-serif;--gt:"PT Inter","Inter","Segoe UI","Helvetica Neue",Arial,sans-serif!important;--mn:var(--gt)!important;--hd:var(--gt)!important}\n*:not(svg):not(svg *){font-family:var(--gt)!important}\n'
 import base64
 b64=lambda f:base64.b64encode(open(W+'/assets/'+f,'rb').read()).decode()
 ANIM='<script>const ANIM_B64="'+b64('animals.bin')+'",ANIM_META='+open(W+'/assets/animals.json').read()+';</script>'
@@ -333,6 +334,13 @@ if os.environ.get('PACKS') or os.environ.get('BIKES'):
     BIKES+='<script>window.GAR3_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/garage_tex.glb','rb').read()).decode()+'";</script>';print('built in garage_tex.glb')
   if os.path.exists('/mnt/project-files/poly-gt/packs/props_lp.bin'):  # Hakan's phone.glb + laptop.glb, baked by tools/garage/props.py (career props)
     BIKES+='<script>window.GPROP_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/props_lp.bin','rb').read()).decode()+'";</script>';print('built in props_lp.bin')
+# pit crew (Low Poly Airport Ground Crew, Studio Ochi, supplied by Hakan: project files only, outfits toned down): pit.js. PACKS or CREW=1 builds
+if (os.environ.get('PACKS') or os.environ.get('CREW') or os.environ.get('LITE')) and os.path.exists('/mnt/project-files/poly-gt/packs/crew.glb'):
+  BIKES+='<script>window.CREW_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/crew.glb','rb').read()).decode()+'";</script>';print('built in crew.glb')
+# pit lane props (tyres, tool pack, tool shelf, traffic cones and barricades, supplied by Hakan: project files only; slimmed to base colour maps, tools/slim.py): pit.js
+if (os.environ.get('PACKS') or os.environ.get('CREW') or os.environ.get('LITE')) and os.path.exists('/mnt/project-files/poly-gt/packs/pit-props/traffic.glb'):
+  import json as _j
+  BIKES+='<script>window.PITPROPS_B64='+_j.dumps({k:base64.b64encode(open('/mnt/project-files/poly-gt/packs/pit-props/'+k+'.glb','rb').read()).decode() for k in('tire','tool','shelf','traffic')})+';</script>';print('built in pit props')
 # action stills on the bought model tracks (kept in project files, not in the public repo): PACKS builds only
 if os.environ.get('PACKS'):
   import glob as _gb
