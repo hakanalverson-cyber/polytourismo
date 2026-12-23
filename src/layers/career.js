@@ -300,6 +300,8 @@ function aim(){let c;if(UI.view==='pc'&&pcCam())c=pcCam();else if(UI.view==='car
  GS.tp.copy(c.p);GS.tl.copy(c.l)}
 function tick(dt){GS.t+=dt;const k=1-Math.exp(-dt*3.4);GS.cp.lerp(GS.tp,k);GS.cl.lerp(GS.tl,k);if(!GS.pics)portraits();
  const cam=GS.cam,s=UI.view==='pc'?0:UI.who?.01:.04;cam.position.set(GS.cp.x+Math.sin(GS.t*.23)*s,GS.cp.y+Math.sin(GS.t*.31)*s*.4,GS.cp.z);cam.lookAt(GS.cl);
+ /* round 65: the cars list and the career menu cover the left third, so the scene slides over to the middle of what is left */
+ {const w=innerWidth,h=innerHeight,to=(UI.menu||UI.view==='cars')?-.165:0;GS.vo=(GS.vo||0)+(to-(GS.vo||0))*.12;if(Math.abs(GS.vo)>.001)cam.setViewOffset(w,h,GS.vo*w,0,w,h);else if(cam.view)cam.clearViewOffset()}
  const W=R.domElement.width,H=R.domElement.height;if(H&&Math.abs(cam.aspect-W/H)>1e-3){cam.aspect=W/H;cam.updateProjectionMatrix()}
  /* talking: the room fades into the dark behind whoever you're with, and the small clutter goes away once it can't be seen */
  const fo=false;/* the room stays as it is when you talk to someone (Hakan) */GS.fk+=((fo?1:0)-GS.fk)*Math.min(1,dt*(fo?3.4:9));
@@ -1178,7 +1180,7 @@ function bubble(who,txt,dur){const b=$('gcBub');if(!b)return;BUB.who=who;BUB.t=d
  b.innerHTML=`<b>${pe.n}</b>${esc_(txt)}`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');const ps=GS[who];if(ps)ps.tk=Math.min(3.5,txt.length/26)}
 function bubTick(dt){const b=$('gcBub');if(!b||!BUB.who)return;const keep=UI.view==='cars'&&UI.who===BUB.who;if(!keep)BUB.t-=dt;
  if(BUB.t<=0||(UI.who&&UI.view!=='cars')||UI.menu){b.classList.remove('on');BUB.who=null;return}
- const p=headOf(BUB.who).add(V3(0,.42,0));p.project(GS.cam);b.style.left=((p.x*.5+.5)*innerWidth).toFixed(1)+'px';b.style.top=((-p.y*.5+.5)*innerHeight).toFixed(1)+'px'}
+ const p=headOf(BUB.who).add(V3(0,.42,0));p.project(GS.cam);{const hw=b.offsetWidth/2+16;b.style.left=Math.max(hw,Math.min(innerWidth-hw,(p.x*.5+.5)*innerWidth)).toFixed(1)+'px'}b.style.top=((-p.y*.5+.5)*innerHeight).toFixed(1)+'px'}
 /* buying in the Marketplace: the money goes, the car comes out with its wear and its paint, and Nina has something to say about it */
 const lPrice=l=>l.deal||l.price;
 /* picking a listing: buy it at the price (or the price you talked them down to), or text the seller first */

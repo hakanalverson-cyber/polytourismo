@@ -324,7 +324,7 @@ function camCar(s,dt){const n=s.cars.length;if(!n)return;const C=new THREE.Vecto
  /* Nov 13 (Hakan: the camera changes every once in a while, at different times): every 6 to 14 s the view cuts through a black blur to a new angle and height */
  if(s.zoom<0&&s.step===2&&!s.cvP){s.cvT=(s.cvT||0)+dt;if(s.cvT>(s.cvN||(s.cvN=7+Math.random()*6))){s.cvP=1;s.cvT=0;s.cvN=6+Math.random()*8;cv.classList.add('cut');setTimeout(()=>{if(S===s){const q=s.ang,pick=()=>(Math.random()*2-1)*3;let na=pick();if(Math.abs(Math.sin((na-q)/2))<.35)na=q+Math.PI*(Math.random()<.5?.7:-.7);s.ang=na;s.vh=[.55,.8,1,1.35,1.7][Math.floor(Math.random()*5)];s.vr=n===1?.8+Math.random()*.45:1}s.cvP=0;setTimeout(()=>cv&&cv.classList.remove('cut'),60)},300)}}
  s.vh=s.vh||1;s.vr=s.vr||1;s.vhS=(s.vhS==null?s.vh:s.vhS+(s.vh-s.vhS)*Math.min(1,dt*2));
- if(dragX==null)s.ang+=dt*(zk>.5?.07:.13);s.ang+=drag;drag=0;const ps=s.cars[0].rotation.y,r0=(FAST()?(n===1?4.7:(n===2?17.2:n===3?19.5:22.5)/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect)):7.4+2.6*(n-1)+(n>2?1.6:0)),r=r0*(s.vr||1)+(5.4-r0*(s.vr||1))*zk,h=(1.35+.45*(n-1))*(1-.3*zk)*(s.vhS||1),a=ps+.95+s.ang;
+ if(dragX==null)s.ang+=dt*(zk>.5?.07:.13);s.ang+=drag;drag=0;const ps=s.cars[0].rotation.y,r0=(FAST()?(n===1?4.7*Math.max(1,1.72/cam.aspect):(n===2?17.2:n===3?19.5:22.5)/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect)):7.4+2.6*(n-1)+(n>2?1.6:0)),r=r0*(s.vr||1)+(5.4-r0*(s.vr||1))*zk,h=(1.35+.45*(n-1))*(1-.3*zk)*(s.vhS||1),a=ps+.95+s.ang;
  /* Nov 10 (Hakan: the split screen of Gran Turismo 7): the cars stand on a line across the view, one column each, wherever the camera turns */
  if(FAST()&&n>1){if(s._ck!==s.carKey){s._ck=s.carKey;s.cc=C.clone();s.cy=s.cars.map(c=>c.position.y)}const dist=Math.hypot(r0,h),sp=2*Math.tan(cam.fov*Math.PI/360)*cam.aspect*dist/n,ca=Math.cos(a),sa=Math.sin(a);s.cars.forEach((c,i)=>{const o=(i-(n-1)/2)*sp;c.position.set(s.cc.x+ca*o,s.cy[i],s.cc.z-sa*o)});C.copy(s.cc)}
  if(zk>.001)C.lerp(s.cars[zi].position,zk);
@@ -456,7 +456,7 @@ function frame(now){raf=requestAnimationFrame(frame);const w=want();
  if(w.step!==3){const nf=(w.step===2&&s.cars.length>2)?26:(w.step===2&&s.cars.length===2)?36:46;if(cam.fov!==nf){cam.fov=nf;cam.updateProjectionMatrix()}w.sec.classList.toggle('carN3',w.step===2&&s.cars.length>2)}
  let far=null;if(w.step===3&&s.cars.length)camCine(s,dt,now,w);else if(w.step===2&&s.cars.length)camCar(s,dt);else far=camRace(s,now);
  /* the subject sits in the open part of the picture (above the cards, right of the name) */
- const W=1000,H=Math.round(1000/cam.aspect),cars=w.step===2||w.step===3;cam.setViewOffset(W,H,cars?(FAST()?(-W*.2*(s.zk||0)-(s.cars.length===1?W*.09:0)*(1-(s.zk||0))):-W*.12):-W*.04,H*(cars?(FAST()?((s.cars.length>1?.03:.045)*(1-(s.zk||0))+.03*(s.zk||0)):.13):.1),W,H);cam.updateProjectionMatrix();
+ const W=1000,H=Math.round(1000/cam.aspect),cars=w.step===2||w.step===3;cam.setViewOffset(W,H,cars?(FAST()?(-W*.2*(s.zk||0)-(s.cars.length===1?W*(.09+Math.max(0,1.78-cam.aspect)*.08):0)*(1-(s.zk||0))):-W*.12):-W*.16,H*(cars?(FAST()?((s.cars.length>1?.03:.045)*(1-(s.zk||0))+.03*(s.zk||0)):.13):.1),W,H);cam.updateProjectionMatrix();
  if(w.step===3){cam.clearViewOffset();cam.updateProjectionMatrix()}
  if(s.fog&&s.sc.fog){const f=far||s.fog.far;s.sc.fog.far=f;s.sc.fog.near=far?Math.min(far*.4,s.fog.near+far*.2):s.fog.near}
  if(s.dome)s.dome.position.copy(cam.position);const m=s.sc.userData.skyx;if(m&&m.uniforms)m.uniforms.t.value=(now-s.t0)/1000+40;
