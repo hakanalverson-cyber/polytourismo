@@ -94,7 +94,7 @@ const REST=[];
 window.PT8_BOOT=new Promise(res=>{const run=()=>setTimeout(async()=>{try{const BP=window.PT8_BP||(()=>{});
   const J=[],job=(pri,label,fn)=>J.push([pri,label,fn]);const isC=i=>typeof D!=='undefined'&&D[i]&&D[i].cartoon;
   /* the order the pictures are needed in once the menu is up: the main menu's own scenes first, then the circuit select, then Quickplay, the stages, the rest */
-  if(P.menuShot&&!window.PT8_NOSCENE){P.MENU_SCENES.forEach((x,k)=>job(1,'MENU',co=>SC.menu(k,co)));if(P.locShot)P.MENU_LOC.forEach((k,i)=>job(i<4?1:2,'MENU',co=>SC.loc(k,co)))}
+  if(P.menuShot&&!window.PT8_NOSCENE){P.MENU_SCENES.forEach((x,k)=>{/* a build without circuits has nothing to photograph */if(typeof D!=='undefined'&&D[P.menuTrack(k)])job(1,'MENU',co=>SC.menu(k,co))});if(P.locShot)P.MENU_LOC.forEach((k,i)=>job(i<4?1:2,'MENU',co=>SC.loc(k,co)))}
   /* Nov 15 (Hakan: "make sure all track previews are loaded"): the circuit pictures are marked must-have: one that is not kept yet is rendered
      here, behind the loading screen, instead of later behind the menu, so the circuit select never opens on map drawings */
   const MUST=new Set();for(const i of(P.TRK_TRACKS||[]))if(isC(i)&&P.trackShot){job(2,D[i].name,co=>SC.track(i,co));MUST.add(J[J.length-1])}

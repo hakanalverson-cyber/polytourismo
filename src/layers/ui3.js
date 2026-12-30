@@ -192,7 +192,8 @@ html body#pg #s8show.u3gar:not(.gv-grid):not(.u3mk) .stat{right:auto!important;l
 /* ---- settings: sections on the left, one line per setting ---- */
 html body#pg #ptOptions{background:var(--k)!important;padding:0!important;display:block!important}
 html body#pg.ptPause #ptOptions{background:#08090bf5!important}
-html body#pg #ptOptions[style*="none"]{display:none!important}
+/* closed until the game opens it: before the first show() it has no inline style at all */
+html body#pg #ptOptions:not([style*="grid"]){display:none!important}
 html body#pg #ptOptions section{all:unset!important;position:absolute!important;inset:0!important}
 html body#pg #ptOptions h2{all:unset!important;display:block!important;position:absolute!important;left:var(--px)!important;top:calc(var(--tb) + 4.4vh)!important;font:900 0/1 var(--gt)!important;color:#fff!important}
 html body#pg #ptOptions h2::after{content:"Settings";font:900 clamp(24px,min(5.6vh,3.4vw),60px)/1 var(--gt);letter-spacing:-.005em;text-transform:uppercase}

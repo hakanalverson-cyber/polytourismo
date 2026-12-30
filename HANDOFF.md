@@ -250,3 +250,4 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - ui3.js rules start `html body#pg`; the script repeats the id at run time so they beat the older `!important` rules. A state rule (.on) must be at least as specific as its base rule.
 - The lite file has no circuits built in. Circuit select says so and loads several .ptrack files at once. Test builds with circuits: `LITE=1 TRACKS=imola python3 build.py out.html`. Run one test browser at a time with circuits loaded (memory).
 - Not tested in the new style: controller, real hardware framerate. Rally and bikes are not reachable from the menu and were not checked.
+- Round 66: `#ptOptions` has no inline style until the first show(), so ui3.js must only show it when the style says grid (it covered the main menu on first load). To test a first load, never call show() from the test (`fresh.js`).
