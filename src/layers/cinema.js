@@ -247,14 +247,24 @@ const lin=(c,k)=>new THREE.Color(c).convertGammaToLinear(k||2.2),gl=(c,k)=>new T
 const put=(g,geo,m,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);g.add(o);return o};
 const cyl=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||8),cone=(r,h,n)=>new THREE.ConeGeometry(r,h,n||6),ico=(r,d)=>new THREE.IcosahedronGeometry(r,d||0);
 /* everything still that shares a look becomes one mesh: a place of a thousand boxes costs a dozen draw calls */
-function fuse(root){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),by=new Map(),gone=[];
- const walk=o=>{if(o.userData.live&&o!==root)return;if(o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)&&!o.material.map&&!o.material.transparent&&!o.material.isShaderMaterial){const m=o.material,k=[m.type,m.color.r,m.color.g,m.color.b,m.roughness,m.envMapIntensity,m.flatShading,m.fog,m.side,o.receiveShadow&&!m.isMeshBasicMaterial].join();if(!by.has(k))by.set(k,{m,rs:o.receiveShadow,l:[]});by.get(k).l.push(o);gone.push(o)}o.children.forEach(walk)};walk(root);
+function fuse(root,cast){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),by=new Map(),gone=[];
+ const walk=o=>{if(o.userData.live&&o!==root)return;if(o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)&&!o.material.map&&!o.material.transparent&&!o.material.isShaderMaterial){const m=o.material,k=[m.type,m.isMeshBasicMaterial?0:m.roughness,m.metalness||0,m.envMapIntensity,m.flatShading,m.fog,m.side,o.receiveShadow&&!m.isMeshBasicMaterial].join();if(!by.has(k))by.set(k,{m,rs:o.receiveShadow,l:[]});by.get(k).l.push(o);gone.push(o)}o.children.forEach(walk)};walk(root);
  const v=new THREE.Vector3(),nm=new THREE.Matrix3(),M=new THREE.Matrix4();
  by.forEach(({m,rs,l})=>{let n=0;const gs=l.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;n+=g.attributes.position.count;return g}),P3=new Float32Array(n*3),N3=new Float32Array(n*3);let at=0;
   l.forEach((o,i)=>{const p=gs[i].attributes.position,q=gs[i].attributes.normal;M.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(M);const flip=M.determinant()<0;
    for(let j=0;j<p.count;j++){const s=flip?j-j%3+[0,2,1][j%3]:j;v.fromBufferAttribute(p,s).applyMatrix4(M).toArray(P3,at*3);v.fromBufferAttribute(q,s).applyMatrix3(nm).normalize().toArray(N3,at*3);at++}});
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P3,3));g.setAttribute('normal',new THREE.BufferAttribute(N3,3));const o=new THREE.Mesh(g,m);o.receiveShadow=rs;root.add(o)});
- gone.forEach(o=>{o.parent.remove(o);if(o.geometry)o.geometry.dispose()})}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P3,3));g.setAttribute('normal',new THREE.BufferAttribute(N3,3));
+  /* baked shade: walls and props get darker towards the ground they stand on, and no two parts are exactly the same tone */
+  const C3=new Float32Array(n*3),lit=m.isMeshStandardMaterial;let a2=0;{gs.forEach((q,i)=>{const c=q.attributes.position.count,tn=.93+.14*((Math.abs(P3[a2*3]*7.13+P3[a2*3+2]*3.71+P3[a2*3+1]*1.37)%1)),kc=l[i].material.color;for(let j=0;j<c;j++,a2++){const y=Math.abs(P3[a2*3+1]),flat=N3[a2*3+1]>.9&&y<.12,k=!lit||flat?1:tn*(.52+.48*sm(y/1.9));C3[a2*3]=kc.r*k;C3[a2*3+1]=kc.g*k;C3[a2*3+2]=kc.b*k}});g.setAttribute('color',new THREE.BufferAttribute(C3,3));m=m.clone();m.color.setRGB(1,1,1);m.vertexColors=true}
+  const o=new THREE.Mesh(g,m);o.receiveShadow=rs;if(cast&&m.isMeshStandardMaterial)o.castShadow=true;root.add(o)});
+ gone.forEach(o=>{o.parent.remove(o);if(o.geometry)o.geometry.dispose()});fuseSigns(root,inv)}
+/* all the lettering of a place goes on one sheet and becomes one mesh: a street with 300 signs is one draw call */
+function fuseSigns(root,inv){const l=[],pics=new Map();const walk=o=>{if(o.userData.live&&o!==root)return;const m=o.material;if(o.isMesh&&!Array.isArray(m)&&m.isMeshBasicMaterial&&m.transparent&&m.map&&m.map.image&&m.map.image.width===512&&!o.userData.fx&&m.side===THREE.FrontSide&&m.blending===THREE.NormalBlending&&o.geometry.type==='PlaneGeometry'&&!o.children.length)l.push(o);o.children.forEach(walk)};walk(root);if(l.length<5)return;
+ const S=new THREE.Vector3();for(const o of l){const w=o.geometry.parameters.width*o.getWorldScale(S).x,i=o.material.map.image;let p=pics.get(i);if(!p)pics.set(i,p={i,w:0});p.w=Math.max(p.w,w)}
+ const L=[...pics.values()];for(const p of L){p.tw=p.w>2.4?512:p.w>1.1?256:160;p.th=Math.max(8,Math.min(1000,Math.round(p.i.height*p.tw/512)))}L.sort((a,b)=>b.th-a.th);const W=2048;let x=4,y=4,rh=0;for(const p of L){if(x+p.tw+4>W){x=4;y+=rh+8;rh=0}p.x=x;p.y=y;x+=p.tw+8;rh=Math.max(rh,p.th)}let H=256;while(H<y+rh+4)H*=2;if(H>4096)return;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');/* white with no cover between the words, or the edges go dark */for(const p of L)c.drawImage(p.i,p.x,p.y,p.tw,p.th);
+ const n=l.length,P3=new Float32Array(n*12),U=new Float32Array(n*8),C4=new Float32Array(n*16),ix=[],v=new THREE.Vector3(),M=new THREE.Matrix4();l.forEach((o,i)=>{const q=o.geometry.attributes.position,u=o.geometry.attributes.uv,p=pics.get(o.material.map.image),k=o.material.color;M.multiplyMatrices(inv,o.matrixWorld);const flip=M.determinant()<0;for(let j=0;j<4;j++){v.fromBufferAttribute(q,j).applyMatrix4(M).toArray(P3,(i*4+j)*3);U[(i*4+j)*2]=(p.x+u.getX(j)*p.tw)/W;U[(i*4+j)*2+1]=1-(p.y+(1-u.getY(j))*p.th)/H;C4.set([k.r,k.g,k.b,o.material.opacity],(i*4+j)*4)}const a=i*4;ix.push(...(flip?[a,a+1,a+2,a+2,a+1,a+3]:[a,a+2,a+1,a+2,a+3,a+1]))});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P3,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setAttribute('color',new THREE.BufferAttribute(C4,4));g.setIndex(ix);const t=new THREE.CanvasTexture(cv);t.anisotropy=8;const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,vertexColors:true,alphaTest:.04}));m.frustumCulled=false;m.renderOrder=1;root.add(m);l.forEach(o=>{o.parent.remove(o);o.geometry.dispose()})}
 /* a painted sky all the way round, mirrored below the horizon so that glossy ground reflects it. stops: [height 0..1, colour] */
 function sky(g,stops,o){const cv=document.createElement('canvas');cv.width=4;cv.height=512;const x=cv.getContext('2d'),gr=x.createLinearGradient(0,0,0,512);stops.forEach(([h,c])=>{gr.addColorStop(.5-h*.5,c);gr.addColorStop(.5+h*.5,c)});x.fillStyle=gr;x.fillRect(0,0,4,512);
  const m=new THREE.Mesh(new THREE.SphereGeometry(150,24,32),new THREE.MeshBasicMaterial({map:Object.assign(new THREE.CanvasTexture(cv),{encoding:THREE.sRGBEncoding}),side:THREE.BackSide,fog:false,depthWrite:false}));m.renderOrder=-10;g.add(m);
@@ -418,6 +428,7 @@ Object.assign(ENV,{
 });
 /* rain on the neon street and the docks, embers in the red room */
 for(const [k,w] of[['neon','rain'],['docks','rain'],['redroom','embers']]){const b=ENV[k].build;ENV[k].build=g=>{b(g);return weather(g,w)}}
+P.cineKit={ENV,box,put,fl,gl,em,bm,lin,cyl,cone,ico,rnd,line,pine,palm,towers,sign,art,fuse,car(n,sc){const c=carById(n);return c&&build(sc,c.id)}};
 const envTex={};let PM=null;
 function envMap(name){if(envTex[name])return envTex[name];PM=PM||new THREE.PMREMGenerator(R);const e=ENV[name],sc=new THREE.Scene();sc.background=new THREE.Color(e.hp>=.8?0x8a96a0:0x050608);
  for(const q of e.soft){const m=new THREE.Mesh(new THREE.PlaneGeometry(q[0],q[1]),new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(q[7][0],q[7][1],q[7][2]),side:THREE.DoubleSide}));m.position.set(q[2],q[3],q[4]);m.rotation.set(q[5],q[6],0);sc.add(m)}
@@ -431,8 +442,8 @@ function build(sc,id){if(cache[id])return cache[id];const car=P.BYID[id],idx=P.m
  outer.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m&&m.isMeshStandardMaterial)m.envMapIntensity=.55})}});
  return cache[id]={g:outer,L:Math.max(sz.x,sz.z)*k}}
 function photo(){const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.25,300),hemi=new THREE.HemisphereLight(0xffffff,0x222222,1),key=new THREE.DirectionalLight(0xffffff,2),rim=new THREE.DirectionalLight(0xffffff,1),p1=new THREE.PointLight(0xffffff,0,26),p2=new THREE.PointLight(0xffffff,0,26),env=new THREE.Group(),fade=new THREE.Mesh(new THREE.PlaneGeometry(4,4),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:1,depthTest:false,depthWrite:false,fog:false}));
- key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0005;key.shadow.radius=4;{const sh=key.shadow.camera;sh.left=-16;sh.right=16;sh.top=16;sh.bottom=-16;sh.near=1;sh.far=60}sc.add(hemi,key,key.target,rim,p1,p2,env,cam);fade.renderOrder=999;fade.position.z=-.3;cam.add(fade);const sets={};let curEnv=null,curCars=[],curBl=.2;
- return{sc,cam,fade,dirty:1,get bl(){return curBl},get cars(){return curCars},set(s){this.dirty=1;const e=ENV[s.env];curBl=e.bl||.2;if(curEnv!==s.env){/* each set is built once and then only switched on and off, the menu visits them all day */if(sets[curEnv])sets[curEnv].visible=false;let q=sets[s.env];if(!q){q=sets[s.env]=new THREE.Group();q.userData.anim=e.build(q);fuse(q);env.add(q)}this.anim=q.userData.anim;q.visible=true;curEnv=s.env}
+ key.castShadow=true;key.shadow.mapSize.set(4096,4096);key.shadow.bias=-.0005;key.shadow.radius=4;{const sh=key.shadow.camera;sh.left=-16;sh.right=16;sh.top=16;sh.bottom=-16;sh.near=1;sh.far=60}sc.add(hemi,key,key.target,rim,p1,p2,env,cam);fade.renderOrder=999;fade.position.z=-.3;cam.add(fade);const sets={};let curEnv=null,curCars=[],curBl=.2;
+ return{sc,cam,fade,dirty:1,get bl(){return curBl},get cars(){return curCars},set(s){this.dirty=1;const e=ENV[s.env];curBl=e.bl||.2;if(curEnv!==s.env){/* each set is built once and then only switched on and off, the menu visits them all day */if(sets[curEnv])sets[curEnv].visible=false;let q=sets[s.env];if(!q){q=sets[s.env]=new THREE.Group();const a=e.build(q);fuse(q);const b=P.cineDress?P.cineDress(s.env,q,sc):null;q.userData.anim=typeof a==='function'||b?t=>{if(typeof a==='function')a(t);if(b)b(t,cam)}:null;env.add(q)}this.anim=q.userData.anim;q.visible=true;curEnv=s.env}
   sc.background=new THREE.Color(e.bg);sc.environment=envMap(s.env);sc.fog=new THREE.Fog(e.fog[0],e.fog[1],e.fog[2]);hemi.color.setHex(e.hs);hemi.groundColor.setHex(e.hg);hemi.intensity=e.hp*.6;key.color.setHex(e.kc);key.intensity=e.kp*.5;key.position.set(...e.kp3);rim.color.setHex(e.rc);rim.intensity=e.rp*(s.m?.16:.55);/* the menu shots keep the floor glare down, it sits right behind the lettering */rim.position.set(...e.rp3);
   [p1,p2].forEach((p,i)=>{const q=e.pts[i];p.intensity=q?q[1]*(s.m?.16:.4):0;if(q){p.color.setHex(q[0]);p.position.set(...q[2])}});
   curCars.forEach(o=>sc.remove(o));curCars=[];let ok=true;const used=new Set(s.cars.map(q=>q[0]));s.cars.forEach((q,i)=>{let c=carById(q[0]),b=c&&build(sc,c.id);
@@ -444,10 +455,10 @@ const ST={on:false,last:0,sh:0},SCR=['menu','s8cards','s8quick','s8setup','s8car
 function off(){if(!ST.on)return;ST.on=false;P.menuShadowHold=false;R.shadowMap.autoUpdate=true;R.toneMapping=ST.tm;R.shadowMap.enabled=ST.se;R.shadowMap.type=ST.st;$('c').style.imageRendering='';R.setRenderTarget(null);try{rs()}catch(e){}}
 function draw(pt){if(!ST.on){ST.on=true;ST.sh=0;ST.last=0;ST.tm=R.toneMapping;ST.se=R.shadowMap.enabled;ST.st=R.shadowMap.type;R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;$('c').style.imageRendering='auto'}
  const d=P.studioDPR?P.studioDPR():1;if(R.domElement.width!==Math.max(2,innerWidth*d|0)||R.domElement.height!==Math.max(2,innerHeight*d|0))P.sizeNative();if(!POST){POST=P.makePost();POST.bl.value=.2;POST.th.value=2.1}
- const W=R.domElement.width,H=R.domElement.height;R.setScissorTest(false);R.setViewport(0,0,W,H);/* the stills drift slowly: 30 frames a second is plenty, and the shadows only change when the shot does */
- const now=performance.now();if(now-ST.last<31&&!pt.dirty)return;ST.last=now;P.menuShadowHold=true;R.shadowMap.autoUpdate=false;if(pt.dirty||!ST.sh){R.shadowMap.needsUpdate=true;ST.sh=1;pt.dirty=0}
+ const W=R.domElement.width,H=R.domElement.height;R.setScissorTest(false);R.setViewport(0,0,W,H);/* the shadows only change when the shot does */
+ const now=performance.now();if(now-ST.last<12&&!pt.dirty)return;ST.last=now;P.menuShadowHold=true;R.shadowMap.autoUpdate=false;if(pt.dirty||!ST.sh){R.shadowMap.needsUpdate=true;ST.sh=1;pt.dirty=0}
  POST.bl.value=pt.bl;POST.render(pt.sc,pt.cam);R.setRenderTarget(null)}
-const sh0=show;show=function(n){if(ST.on&&SCR.indexOf(n)<0)off();return sh0.apply(this,arguments)};setInterval(()=>{if(ST.on&&SCR.indexOf(scr)<0)off()},200);
+const sh0=show;show=function(n){if(ST.on&&SCR.indexOf(n)<0)off();if(n==='menu'&&scr!=='menu')LB.enter=1;return sh0.apply(this,arguments)};setInterval(()=>{if(ST.on&&SCR.indexOf(scr)<0)off()},200);
 
 /* ===== menu lettering that stands in the studio: extruded solids with pale faces and dark sides, mirrored in the glass floor, picked with a ray ===== */
 const LB={root:null,mir:null,rows:[],sc:null,want:null,gen:-1,ray:null,font:0,busy:-1e9};
@@ -456,7 +467,7 @@ let lbMX=-1,lbMY=-1;for(const n of['pointermove','pointerdown','keydown'])addEve
 /* the game's own embedded Inter at its heaviest: an upright, open face that stays legible when it is extruded. Nothing is built until it has loaded, or the outlines would be traced from a system font */
 const lbFont=px=>'900 '+px+'px "PT Inter","Inter",Arial,sans-serif';
 /* real letter solids: the text is drawn to a canvas, its outlines are traced (marching squares), simplified and extruded with a bevel */
-const GC={};
+const GC={},LMAX=18;
 function lbGeo(txt){if(GC[txt])return GC[txt];
  const px=140,c=document.createElement('canvas'),g=c.getContext('2d'),ls=()=>{try{g.letterSpacing=(px*.12)+'px';g.wordSpacing=(px*.16)+'px'}catch(e){}};g.font=lbFont(px);ls();const W=Math.ceil(g.measureText(txt).width+px*.6),H=Math.ceil(px*1.25);c.width=W;c.height=H;g.font=lbFont(px);ls();g.textBaseline='middle';g.fillStyle='#fff';g.strokeStyle='#fff';g.lineJoin='miter';g.miterLimit=3;g.lineWidth=px*.065;g.strokeText(txt,px*.2,H*.54);g.fillText(txt,px*.2,H*.54);
  const d=g.getImageData(0,0,W,H).data,v=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:(d[(y*W+x)*4+3]>127?1:0);
@@ -475,29 +486,46 @@ function lbGeo(txt){if(GC[txt])return GC[txt];
  const shapes=[];const map=new Map();info.forEach((o,i)=>{if(o.par.length%2===0){const sh=new THREE.Shape(o.q.map(p=>new THREE.Vector2(X(p),Y(p))));shapes.push(sh);map.set(i,sh)}});
  info.forEach((o,i)=>{if(o.par.length%2===1){let best=-1,ba=1e18;o.par.forEach(j=>{if(map.has(j)&&info[j].a<ba){ba=info[j].a;best=j}});if(best>=0)map.get(best).holes.push(new THREE.Path(o.q.map(p=>new THREE.Vector2(X(p),Y(p)))))}});
  const geo=new THREE.ExtrudeGeometry(shapes,{depth:.8,bevelEnabled:true,bevelThickness:.035,bevelSize:.014,bevelSegments:1,curveSegments:1});geo.translate(0,0,-.62);
- return GC[txt]={geo,wd:W/H*1.12}}
-/* faces and sides are separate materials, so a word always reads as a bright shape on a dark block. Drawn after the cut's black fade: the list never blinks out */
-function lbRow(txt){const o=lbGeo(txt.toUpperCase()),mk=()=>new THREE.MeshStandardMaterial({roughness:1,metalness:0,envMapIntensity:0,transparent:true,fog:false}),face=mk(),side=mk(),mesh=new THREE.Mesh(o.geo,[face,side]);mesh.renderOrder=1000;
- const grp=new THREE.Group();grp.add(mesh);grp.userData={f:mesh,face,side,wd:o.wd,tx:0,tz:0};return grp}
-/* bright sets get dark letters: the words must stand out from whatever is behind them. They mostly glow by themselves, so no set can wash them out or tint them */
-function lbPaint(r,on,lock){const u=r.userData,set=(m,c,k,e)=>{m.color.setHex(c).multiplyScalar(k);m.emissive.setHex(c).multiplyScalar(e)};
- if(on){set(u.face,LB.lt?0x0a4fd8:0x1f7cff,.12,.95);set(u.side,0x0a2f78,.5,.35)}
- else if(LB.lt){set(u.face,lock?0x4e5560:0x0c0f14,.1,.8);set(u.side,0x7d858f,.5,.4)}
- else{set(u.face,lock?0x5c636e:0xe6ebf2,.12,1.05);set(u.side,0x2a303a,.5,.25)}}
+ /* every solid knows which letter it belongs to and where that letter's middle is, so letters can move one by one inside a single mesh. groups come in pairs: faces, sides */
+ const n=geo.attributes.position.count,aL=new Float32Array(n*2),pa=geo.attributes.position,gr=geo.groups,lt=[];
+ for(let q=0;q<gr.length;q+=2){let a=1e9,b=-1e9;for(const h of[gr[q],gr[q+1]])for(let i=h.start;i<h.start+h.count;i++){const x=pa.getX(i);if(x<a)a=x;if(x>b)b=x}lt.push({q,x:(a+b)/2})}
+ lt.sort((a,b)=>a.x-b.x).forEach((l,k)=>{for(const h of[gr[l.q],gr[l.q+1]])for(let i=h.start;i<h.start+h.count;i++){aL[i*2]=l.x;aL[i*2+1]=Math.min(k,LMAX-1)}});geo.setAttribute('aL',new THREE.BufferAttribute(aL,2));
+ return GC[txt]={geo,wd:W/H*1.12,lx:lt.slice(0,LMAX).map(l=>l.x)}}
+/* the letters are drawn by their own small shader. S holds, for every letter: x how far it is lifted (springs), y how far its colour has turned, z its roll, w how far it has landed.
+   On the way from one side of the screen to the other a letter goes from its old place (M) to the new one, tumbling, and changes colour as it goes */
+const LVS=`attribute vec2 aL;uniform vec4 S[${LMAX}];uniform mat4 M;varying vec3 vN,vP;varying vec2 vS;varying float vD;
+void main(){vec4 s=S[int(aL.y+.5)];vec3 p=position,n=normal;float back=clamp((.2-p.z)/.86,0.,1.);/* the long blue block grows out behind a letter once it has turned over */p.z-=back*s.x*1.15*smoothstep(.75,1.,cos(s.z));p.z+=s.x*.34;
+ vec3 c=vec3(aL.x,0.,-.2);float a=s.z,ca=cos(a),sa=sin(a);p-=c;p*=1.+.06*s.x;p.yz=mat2(ca,sa,-sa,ca)*p.yz;n.yz=mat2(ca,sa,-sa,ca)*n.yz;
+ float f=1.-s.w,b=f*6.2832,cb=cos(b),sb=sin(b);p.xz=mat2(cb,-sb,sb,cb)*p.xz;n.xz=mat2(cb,-sb,sb,cb)*n.xz;p*=1.-.35*sin(3.1416*clamp(s.w,0.,1.))*step(.001,f);p+=c;
+ p=mix((M*vec4(p,1.)).xyz,p,s.w);vN=n;vP=vec3(position.xy,back);vS=vec2(s.y,s.w);vec4 m=modelViewMatrix*vec4(p,1.);vD=m.z;gl_Position=projectionMatrix*m;}`;
+const LFS=`uniform vec3 f0,f1,g0,g1,hf,hs;uniform float side,T,al;varying vec3 vN,vP;varying vec2 vS;varying float vD;
+void main(){float h=clamp(vS.x,0.,1.),w=clamp(vS.y,0.,1.);vec3 n=normalize(vN),c;
+ if(side<.5){c=mix(mix(f0,f1,w),hf,h);c*=.93+.14*(vP.y+.5);/* a band of light runs over the chosen word every few seconds */float q=vP.x-vP.y*.5-mod(T,3.4)*9.+3.;c+=h*vec3(.55,.75,.9)*(smoothstep(.55,0.,abs(q))*.8+smoothstep(.12,0.,abs(q+.95))*.35);c*=.55+.45*abs(n.z);}
+ else{vec3 s=mix(mix(g0,g1,w),hs,h);float l=.62+.3*n.y+.18*n.x;c=s*l*mix(1.25,mix(.55,.16,h),vP.z);/* the cut edge round the face catches the light */float e=smoothstep(.25,.6,n.z)*step(vP.z,.2);c=mix(c,mix(mix(f0,f1,w),hf*1.5+.12,h)*.8,e);}
+ gl_FragColor=vec4(c,al);}`;
+function lbRow(txt){const o=lbGeo(txt.toUpperCase()),n=o.lx.length,S=[];for(let i=0;i<LMAX;i++)S.push(new THREE.Vector4(0,0,0,1));const v3=()=>({value:new THREE.Color(1,1,1)}),
+  U={S:{value:S},M:{value:new THREE.Matrix4()},T:{value:0},al:{value:1},f0:v3(),f1:v3(),g0:v3(),g1:v3(),hf:v3(),hs:v3()},mk=q=>new THREE.ShaderMaterial({vertexShader:LVS,fragmentShader:LFS,uniforms:Object.assign({side:{value:q}},U),transparent:true,side:q?THREE.FrontSide:THREE.DoubleSide}),face=mk(0),side=mk(1),mesh=new THREE.Mesh(o.geo,[face,side]);mesh.renderOrder=1000;mesh.frustumCulled=false;
+ const grp=new THREE.Group();grp.add(mesh);grp.userData={f:mesh,face,side,U,S,n,lx:o.lx,v:new Float32Array(LMAX),wd:o.wd,tx:0,tz:0,on:null,at:-9,hx:o.wd/2,rel:new THREE.Matrix4(),fly:-9,dir:1};return grp}
+/* bright sets get dark letters: the words must stand out from whatever is behind them. They make their own light, so no set can wash them out or tint them */
+function lbPaint(r,on,lock){const u=r.userData,U=u.U,c=(q,x,k)=>q.value.setHex(x).multiplyScalar(k),lt=LB.lt;
+ if(lt){c(U.f1,lock?0x4e5560:0x0c0f14,1);c(U.g1,0x7d858f,.75)}else{c(U.f1,lock?0x5c636e:0xe6ebf2,1.12);c(U.g1,0x2a303a,.75)}
+ U.hf.value.setRGB(.012,lt?.17:.27,lt?.72:1.05);U.hs.value.setRGB(.01,.14,.62);
+ if(u.on!==on){u.on=on;u.at=LB.now;/* the wave starts where the pointer touched the word */u.hx=on?LB.px(r):u.hx;if(on)u.rollAt=LB.now}}
 /* a soft shade between the set and the letters, on the list's side only: windows, neon and cars behind the words lose their contrast */
 function lbScrim(){const g=new THREE.PlaneGeometry(1,1,16,8);
  const m=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(0)},k:{value:.7}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform vec3 c;uniform float k;void main(){float x=smoothstep(1.,.62,v.x),y=smoothstep(0.,.28,v.y);gl_FragColor=vec4(c,k*x*y);}',transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide});
  const o=new THREE.Mesh(g,m);o.renderOrder=998;o.frustumCulled=false;return o}
 function lbBuild(sc){const w=LB.want;if(!w)return;if(LB.font<2){if(!LB.font){LB.font=1;const ok=()=>{LB.font=2};try{document.fonts.load(lbFont(140),'QUICK PLAY').then(ok,ok)}catch(e){ok()}}return}
- if(LB.root){sc.remove(LB.root,LB.mir);LB.rows.forEach(r=>{r.userData.face.dispose();r.userData.side.dispose()})}
+ lbDrop();if(LB.root){sc.remove(LB.mir);/* the old words fly off while the new ones come in */LB.gh={root:LB.root,rows:LB.rows,t:LB.now,sc}}
  LB.root=new THREE.Group();LB.sc=new THREE.Group();LB.root.add(LB.sc);LB.rows=w.main.map(lbRow);LB.rows.forEach(r=>LB.sc.add(r));
- LB.mir=new THREE.Group();LB.mir.scale.y=-1;LB.mirR=LB.root.clone(true);LB.mir.add(LB.mirR);LB.mirS=LB.mirR.children[0];LB.mir.traverse(m=>{if(m.isMesh)m.renderOrder=-1});sc.add(LB.root,LB.mir);LB.gen=w.gen;if(!LB.scr)LB.scr=lbScrim();sc.add(LB.scr);lbLayout(true)}
-function lbLayout(snap){const w=LB.want;if(!w||!LB.root)return;LB.rows.forEach((r,i)=>{const on=i===w.sel,u=r.userData;const k=on?1.1:1;if(!u.f.geometry.boundingBox)u.f.geometry.computeBoundingBox();/* on the right the list hangs from its right edge */u.tx=LB.r?-u.f.geometry.boundingBox.max.x*k-(on?.45:0):(on?.45:0);u.tz=on?.3:0;r.position.y=-i;r.scale.setScalar(on?1.1:1);if(snap){r.position.x=u.tx;r.position.z=u.tz}lbPaint(r,on,w.lock&&w.lock[i])});syncMir()}
+ LB.mir=new THREE.Group();LB.mir.scale.y=-1;LB.mirR=LB.root.clone(true);LB.mir.add(LB.mirR);LB.mirS=LB.mirR.children[0];LB.mir.traverse(m=>{if(m.isMesh)m.renderOrder=-1});sc.add(LB.root,LB.mir);LB.gen=w.gen;LB.key=w.main.join('|');if(!LB.scr)LB.scr=lbScrim();sc.add(LB.scr);lbLayout(true);LB.enter=1}
+function lbDrop(){const g=LB.gh;if(!g)return;LB.gh=null;g.sc.remove(g.root);g.rows.forEach(r=>{r.userData.face.dispose();r.userData.side.dispose()})}
+function lbLayout(snap){const w=LB.want;if(!w||!LB.root)return;LB.rows.forEach((r,i)=>{const on=i===w.sel,u=r.userData;const k=on?1.1:1;if(!u.f.geometry.boundingBox)u.f.geometry.computeBoundingBox();/* on the right the list hangs from its right edge */u.tx=LB.r?-u.f.geometry.boundingBox.max.x*k-(on?.45:0):(on?.45:0);u.tz=on?.3:0;r.position.y=-i;r.scale.setScalar(k);if(snap){r.position.x=u.tx;r.position.z=u.tz}lbPaint(r,on,w.lock&&w.lock[i])});syncMir()}
 function syncMir(){if(!LB.mirS)return;const a=LB.sc.children,b=LB.mirS.children;for(let i=0;i<a.length&&i<b.length;i++){b[i].position.copy(a[i].position);b[i].scale.copy(a[i].scale)}}
 /* the block hangs in front of the lens, on whichever side the shot leaves free, turned in towards the cars. It keeps its size and place on screen in every shot, however the camera flies, so it can always be read and hit; a slow swing keeps the depth visible */
 const lbA=new THREE.Vector3(),lbF=new THREE.Vector3(),lbU=new THREE.Vector3(),lbX=new THREE.Vector3(),lbQ=new THREE.Quaternion(),lbY=new THREE.Vector3(0,1,0);
 const isLt=c=>c.lt!==undefined?!!c.lt:!!ENV[c.env].lt;
-function lbPlace(cur,e,c,W,H){if(!LB.root||!cur)return;const right=cur.s==='r',lt=isLt(cur);if(LB.r!==right||LB.lt!==lt){LB.r=right;LB.lt=lt;lbLayout(true)}
+function lbPlace(cur,e,c,W,H){if(!LB.root||!cur)return;const right=cur.s==='r',lt=isLt(cur);if(LB.r!==right||LB.lt!==lt){for(const r of LB.rows){const U=r.userData.U;U.f0.value.copy(U.f1.value);U.g0.value.copy(U.g1.value)}LB.r=right;LB.lt=lt;lbLayout(true)}
  const t=Math.tan(cur.f_*Math.PI/360),tw=t*W/H,top=.135,step=.078,n=LB.rows.length;lbF.set(0,0,-1).applyQuaternion(c.quaternion);lbU.set(0,1,0).applyQuaternion(c.quaternion);lbX.set(1,0,0).applyQuaternion(c.quaternion);
  /* close enough to the lens that the last row never sinks into the floor */
  const fall=lbF.y-lbU.y*t*((top+step*n)*2-1),d=Math.max(.9,Math.min(2.4,fall<0?(c.position.y-.08)/-fall*.8:2.4)),sg=right?1:-1;
@@ -505,26 +533,43 @@ function lbPlace(cur,e,c,W,H){if(!LB.root||!cur)return;const right=cur.s==='r',l
  for(const g of[LB.root,LB.mirR]){g.position.copy(lbA);g.quaternion.copy(lbQ)}for(const g of[LB.sc,LB.mirS]){g.scale.setScalar(t*d*2*step);g.position.y=0}LB.mir.visible=lbF.y>-.3&&!cur.r;
  /* the shade covers the list's half of the frame: from the screen edge (1.34 half widths out) to a little past the longest word */
  const z=LB.scr,sd=3,wd=1.15*tw*sd;z.quaternion.copy(c.quaternion);z.position.copy(c.position).addScaledVector(lbF,sd).addScaledVector(lbX,sg*(1.36*tw*sd-wd/2));z.scale.set(-sg*wd,2.1*t*sd,1);z.material.uniforms.c.value.setHex(lt?0xdfe4e9:ENV[cur.env].mono?0x050505:0x04060a);z.material.uniforms.k.value=lt?.55:cur.env==='neon'||cur.env==='opart'||cur.env==='checker'?.9:.74}
-function lbTick(){if(!LB.root)return;let moved=0;LB.rows.forEach(r=>{const u=r.userData,dx=u.tx-r.position.x,dz=u.tz-r.position.z;if(Math.abs(dx)>.002||Math.abs(dz)>.002){r.position.x+=dx*.25;r.position.z+=dz*.25;moved=1}});if(moved)syncMir()}
+/* one step of the lettering: springs for the chosen word, the flight between two scenes, the entrance after a menu change */
+const lbM=new THREE.Matrix4(),lbN=new THREE.Matrix4(),ez=x=>{x=cl(x,0,1);const y=1-x;return x>=1?1:x<.5?4*x*x*x:1-4*y*y*y};
+function lbTick(dt,c){if(!LB.root)return;const sg=LB.r?-1:1,now=LB.now;let moved=0;LB.root.updateMatrixWorld(true);lbN.copy(c.matrixWorld);
+ LB.rows.forEach((r,k)=>{const u=r.userData,U=u.U,dx=u.tx-r.position.x,dz=u.tz-r.position.z;U.T.value=now-u.at;if(Math.abs(dx)>.002||Math.abs(dz)>.002){const q=1-Math.exp(-dt*14);r.position.x+=dx*q;r.position.z+=dz*q;moved=1}
+  /* a new scene: remember where every word was on the screen, let it fly from there */
+  if(LB.enter){u.fly=now;u.ent=1;U.f0.value.copy(U.f1.value);U.g0.value.copy(U.g1.value)}else if(LB.cut){u.fly=now;u.from=u.rel.clone();u.dir=LB.r?1:-1;u.ent=0}
+  const age=now-u.fly,on=u.on;if(age<2.2){if(u.ent)U.M.value.makeTranslation(-sg*8.5,0,1);else U.M.value.copy(lbM.copy(u.f.matrixWorld).invert()).multiply(lbN).multiply(u.from)}
+  for(let i=0;i<u.n;i++){const q=u.S[i],x=u.lx[i],w=Math.abs(x-u.hx)*.035,t=now-u.at-w,o=u.dir>0?(u.n-1-i):i;
+   /* springy lift; letters near the pointer come a little further out */
+   let tg=on&&t>0?1:!on&&t<0?q.x:0;if(on&&LB.hov===k)tg+=.42*Math.exp(-Math.pow((x-LB.hovX)*.95,2));for(let h=0;h<2;h++){const d2=dt/2;u.v[i]+=((tg-q.x)*210-u.v[i]*15)*d2;q.x+=u.v[i]*d2}
+   const ht=on&&t>.06?1:!on&&t<0?q.y:0;q.y+=(ht-q.y)*(1-Math.exp(-dt*(on?16:9)));
+   /* the chosen word turns over once, letter after letter */
+   q.z=on||now-u.rollAt<1.2?-6.2832*ez((now-(u.rollAt||-9)-w)/.52):0;
+   q.w=ez((age-(u.ent?.12:0)-k*.045-o*.028)/(u.ent?.46:.74))}});
+ LB.cut=LB.enter=0;const g=LB.gh;if(g){const a=(now-g.t)/.3;g.root.position.copy(LB.root.position);g.root.quaternion.copy(LB.root.quaternion);if(a>=1.3)lbDrop();else g.rows.forEach((r,k)=>{const u=r.userData;u.U.M.value.makeTranslation(sg*1.5,0,-9);u.U.al.value=cl(1.25-a*1.1,0,1);for(let i=0;i<u.n;i++)u.S[i].w=1-ez(a-k*.03-(u.n-i)*.012)})}
+ if(moved)syncMir();const ci=lbM.copy(c.matrixWorld).invert();LB.root.updateMatrixWorld(true);for(const r of LB.rows)r.userData.rel.multiplyMatrices(ci,r.userData.f.matrixWorld)}
+/* where the pointer is along a word, in the word's own units */
+LB.px=r=>LB.hov!=null&&LB.rows[LB.hov]===r?LB.hovX:LB.r?r.userData.wd:0;
 function lbPick(x,y){if(!LB.root||!pt0)return null;LB.ray=LB.ray||new THREE.Raycaster();LB.ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight*2-1)),pt0.cam);LB.root.updateMatrixWorld(true);
  /* the whole word is the target, gaps between the letters included */
- let best=null,bd=1e9;const v=new THREE.Vector3(),bx=new THREE.Box3();LB.rows.forEach((r,i)=>{const m=r.userData.f,g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const inv=new THREE.Matrix4().copy(m.matrixWorld).invert(),ry=LB.ray.ray.clone().applyMatrix4(inv);bx.copy(g.boundingBox);bx.min.y=Math.min(bx.min.y,-.5);bx.max.y=Math.max(bx.max.y,.5);bx.min.x-=.35;bx.max.x+=.35;/* the rows touch: no dead strip between two buttons */if(ry.intersectBox(bx,v)){const dd=v.applyMatrix4(m.matrixWorld).distanceTo(LB.ray.ray.origin);if(dd<bd){bd=dd;best={g:'m',i}}}});return best}
+ let best=null,bd=1e9;const v=new THREE.Vector3(),bx=new THREE.Box3();LB.rows.forEach((r,i)=>{const m=r.userData.f,g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const inv=new THREE.Matrix4().copy(m.matrixWorld).invert(),ry=LB.ray.ray.clone().applyMatrix4(inv);bx.copy(g.boundingBox);bx.min.y=Math.min(bx.min.y,-.5);bx.max.y=Math.max(bx.max.y,.5);bx.min.x-=.35;bx.max.x+=.35;/* the rows touch: no dead strip between two buttons */if(ry.intersectBox(bx,v)){const dd=v.applyMatrix4(m.matrixWorld).distanceTo(LB.ray.ray.origin);if(dd<bd){bd=dd;best={g:'m',i,x:v.applyMatrix4(inv).x}}}});LB.hov=best?best.i:null;if(best)LB.hovX=best.x;return best}
 let pt0=null;
 /* a shuffled run of stills, forever */
 function menuScene2(){const pt=photo();pt0=pt;let t0=performance.now()/1000,order=[],cur=null,shotT=0,last=-1;
- const DUR=7.4,FADE=.8;
+ const DUR=7.4,FADE=.62;LB.now=0;let mx=0,my=0,cx=0,cy=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
  function next(n){n=n|0;if(!order.length){/* 0.02: the menus show only the studio sets (black void, white, pale), the backdrop the glossy black bars were made for */order=SH.map((_,i)=>i).filter(i=>SH[i].m);if(!order.length)order=SH.map((_,i)=>i);const ev=i=>SH[i]?SH[i].env:'';/* shuffled until no set follows itself */for(let n=0;n<400;n++){for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}if(order.every((q,i)=>ev(q)!==ev(i?order[i-1]:last)))break}}
-  const k=order.shift(),s=SH[k];last=k;if(!pt.set(s)){if(n<SH.length)return next(n+1);cur=null;return}cur=s;shotT=0}
+  const k=order.shift(),s=SH[k];last=k;if(!pt.set(s)){if(n<SH.length)return next(n+1);cur=null;return}cur=s;shotT=0;LB.cut=1}
  const self={sc:pt.sc,cam:pt.cam,draw(){draw(pt)},
-  tick(time){const now=performance.now()/1000,dt=Math.min(.1,now-t0);t0=now;const W=innerWidth,H=innerHeight;
+  tick(time){const now=performance.now()/1000,dt=Math.min(.05,now-t0);t0=now;LB.now+=dt;const W=innerWidth,H=innerHeight;
    if(!cur){next();if(!cur)return}shotT+=dt;/* never cut away while someone is using the buttons */if(shotT>DUR-FADE&&now*1000-LB.busy<2500)shotT=Math.min(shotT,DUR-FADE);const u=cl(shotT/DUR,0,1),e=sm(u),A=cur.a,B=cur.b,c=pt.cam;
    c.position.set(A[0][0]+(B[0][0]-A[0][0])*e,A[0][1]+(B[0][1]-A[0][1])*e,A[0][2]+(B[0][2]-A[0][2])*e);
    c.lookAt(A[1][0]+(B[1][0]-A[1][0])*e,A[1][1]+(B[1][1]-A[1][1])*e,A[1][2]+(B[1][2]-A[1][2])*e);
-   if(cur.r)c.rotateZ(cur.r*Math.PI/180);cur.f_=cur.fov+((cur.f2||cur.fov)-cur.fov)*e;c.fov=cur.f_;c.aspect=W/H;c.updateProjectionMatrix();const rs_=cur.s==='r';if(typeof pt.anim==='function')pt.anim(now);if(cur.spin&&pt.cars[0]){const y=(cur.cars[0][3]||0)*Math.PI/180+shotT*.24;pt.cars[0].rotation.y=pt.cars[1].rotation.y=y;ST.sh=0/* its shadow turns with it */}c.setViewOffset(W,H,(rs_?1:-1)*W*.17,0,W,H);c.updateMatrixWorld();if(rs_!==LB.bR||isLt(cur)!==LB.bL){LB.bR=rs_;LB.bL=isLt(cur);document.body.classList.toggle('pxR',rs_);document.body.classList.toggle('pxLt',LB.bL)}
-   if(LB.want&&LB.gen!==LB.want.gen)lbBuild(pt.sc);lbPlace(cur,e,c,W,H);lbTick();
+   /* the camera leans a little with the pointer */cx+=(mx-cx)*(1-Math.exp(-dt*3.5));cy+=(my-cy)*(1-Math.exp(-dt*3.5));c.translateX(cx*.34);c.translateY(-cy*.16);c.rotateY(cx*.022);c.rotateX(cy*.012);if(cur.r)c.rotateZ(cur.r*Math.PI/180);cur.f_=cur.fov+((cur.f2||cur.fov)-cur.fov)*e;c.fov=cur.f_;c.aspect=W/H;c.updateProjectionMatrix();const rs_=cur.s==='r';if(typeof pt.anim==='function')pt.anim(now);if(cur.spin&&pt.cars[0]){const y=(cur.cars[0][3]||0)*Math.PI/180+shotT*.24;pt.cars[0].rotation.y=pt.cars[1].rotation.y=y;ST.sh=0/* its shadow turns with it */}c.setViewOffset(W,H,(rs_?1:-1)*W*.17,0,W,H);c.updateMatrixWorld();if(rs_!==LB.bR||isLt(cur)!==LB.bL){LB.bR=rs_;LB.bL=isLt(cur);document.body.classList.toggle('pxR',rs_);document.body.classList.toggle('pxLt',LB.bL)}
+   if(LB.want&&LB.gen!==LB.want.gen)lbBuild(pt.sc);lbPlace(cur,e,c,W,H);lbTick(dt,c);
    pt.fade.material.opacity=shotT<FADE?1-sm(shotT/FADE):shotT>DUR-FADE?sm((shotT-(DUR-FADE))/FADE):0;pt.fade.scale.setScalar(Math.max(1,W/H)*2);
    if(shotT>=DUR)next()}};
- window.__cin={self,pt,SH,setLabels(w){const nw=!LB.want||w.gen!==LB.want.gen;LB.want=w;if(!nw)lbLayout(false)},pick:lbPick,hasLabels:()=>!!LB.root,get cur(){return cur},go(i){const s=SH[i];pt.set(s);cur=s;shotT=1.2;order=[]},seek(t){shotT=t}};
+ window.__cin={self,pt,SH,setLabels(w){/* the words are only built again when they say something else */const k=w.main.join('|');LB.want=w;if(LB.root&&LB.key===k){LB.gen=w.gen;const q=w.sel+'/'+(w.lock||[]).join();if(LB.sk!==q){LB.sk=q;lbLayout(false)}}else{LB.gen=-1;LB.sk=null}},pick:lbPick,hasLabels:()=>!!LB.root,LB,get cur(){return cur},go(i,cut){const s=SH[i];pt.set(s);cur=s;shotT=cut?0:1.2;LB.cut=cut?1:LB.cut;order=[]},seek(t){shotT=t}};
  return self}
 
 /* Brand Central: a one second fade up from black on the way in, a quick black dip on the way out */

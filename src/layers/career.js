@@ -291,7 +291,7 @@ const onCar=()=>UI.view==='cars'||UI.view==='tune';
    so the camera tries directions around the one facing the room until the spot is clear of walls and furniture and the car isn't in the way */
 function camOk(p,h){if(!NAV.cam)return true;const i=nIdx(p.x,p.z);if(i<0||NAV.cam[i])return false;const d=Math.hypot(h.x-p.x,h.z-p.z),n=Math.ceil(d/.05),o=GS.obb;
  for(let s=0;s<=n;s++){const t=s/n;if(d*(1-t)<.3)break;const x=p.x+(h.x-p.x)*t,z=p.z+(h.z-p.z)*t,j=nIdx(x,z);if(j<0||NAV.cam[j])return false;if(o&&inObb(o,x,z,.12))return false}return true}
-function camFor(who){if(!who)return SPOT.over;const h=headOf(who),base=yawTo(h,SPOT.over.p);
+function camFor(who){if(!who)return SPOT.over;/* the lite build has no people in it: show the car while they talk, not the empty spot where they would stand */if(!GS[who]){const c=SPOT.car;return{p:V3(c.x+3.7,1.5,c.z+4.3),l:V3(c.x+.3,.2,c.z)}}const h=headOf(who),base=yawTo(h,SPOT.over.p);
  for(const D of [2.3,1.95,1.6])for(const da of [0,.3,-.3,.6,-.6,.9,-.9,1.25,-1.25,1.6,-1.6,2.1,-2.1,2.6,-2.6,3.14]){const a=base+da,dir=V3(Math.sin(a),0,Math.cos(a)),side=V3(dir.z,0,-dir.x);
   const p=h.clone().addScaledVector(dir,D).addScaledVector(side,.12);p.y=h.y-.22;if(!camOk(p,h))continue;const l=h.clone().addScaledVector(side,.78*D/2.3);l.y=h.y-.5;return{p,l}}
  const dir=V3(SPOT.over.p.x-h.x,0,SPOT.over.p.z-h.z).normalize(),side=V3(dir.z,0,-dir.x),p=h.clone().addScaledVector(dir,2.3).addScaledVector(side,.12);p.y=h.y-.22;const l=h.clone().addScaledVector(side,.78);l.y=h.y-.5;return{p,l}}

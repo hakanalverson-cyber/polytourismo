@@ -8,6 +8,8 @@ const PRE={
  MEDIUM:{dof:true,ao:false,maxDensity:1.25,resolution:1,shadows:true,shadowRate:2,shadowRes:1024,effects:2},
  HIGH:{dof:true,ao:true,maxDensity:1.5,resolution:1,shadows:true,shadowRate:2,shadowRes:1536,effects:2},
  ULTRA:{dof:true,ao:true,maxDensity:2,resolution:1,shadows:true,shadowRate:1,shadowRes:2048,effects:2}};
+/* Dec 30 (Hakan: "make sure the graphics are always on ultra"): every start is on ULTRA, whatever an older save says, and nothing lowers it on its own */
+{const o=O();Object.assign(o,PRE.ULTRA);o.perfPreset='ULTRA';o.adaptRes=false}
 let lastPP=O().perfPreset;P.dynRes=1;
 /* Nov 2: adaptive resolution also covers the bike mode and the menus (both were left at full size) */
 const MENUS_DYN=['menu','s8cards','s8quick','s8pick','s8setup','s8career','s8res'],DYN=['game','bike'].concat(MENUS_DYN);

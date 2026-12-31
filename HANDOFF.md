@@ -251,3 +251,8 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - The lite file has no circuits built in. Circuit select says so and loads several .ptrack files at once. Test builds with circuits: `LITE=1 TRACKS=imola python3 build.py out.html`. Run one test browser at a time with circuits loaded (memory).
 - Not tested in the new style: controller, real hardware framerate. Rally and bikes are not reachable from the menu and were not checked.
 - Round 66: `#ptOptions` has no inline style until the first show(), so ui3.js must only show it when the style says grid (it covered the main menu on first load). To test a first load, never call show() from the test (`fresh.js`).
+- Round 67 (menu effects and sets): the words use own shaders (cinema.js LVS/LFS) with per-letter uniforms S[] = lift, colour, roll, landed. `lbTick` drives hover (letters turn over from where the pointer touched), `LB.cut` flies each letter from its old screen place to the new one, `LB.enter` brings them in from off screen.
+- src/layers/menusets.js dresses the sets: `DRESS[env]({d,L,F,at,root,spin,tick,car})`, d = welded props, L = glows, F = light pools on the ground, spin/tick = moving things. Keep props at z -6 or further back and quiet behind the words. Black and white rooms stay black and white.
+- `fuse()` puts colours in the vertices and `fuseSigns()` puts all lettering of a set on one sheet, so a set is a few dozen draws. Meshes that move need `userData.live`, overlays `userData.fx`.
+- perf.js applies ULTRA with adaptRes off at every start (Hakan: always on ultra). Frame rate on real hardware not measured.
+- Career in the lite build has no people or garage room (not embedded), so `camFor` frames the car while Vince or Nina talk.
