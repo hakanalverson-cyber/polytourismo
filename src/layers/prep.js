@@ -263,7 +263,7 @@ function mkShot(s,force,flip){const T=s.T,N=T.N,sp=T.sp||2;if(flip)return Object
 const _vp=new THREE.Vector3(),_vl=new THREE.Vector3();
 /* the model as a height map of its tallest point per cell (trees, stands, fences, walls, bridges and the ground itself), built once per circuit */
 function vGrid(s){if(s._vg!==undefined)return s._vg;let g=null;s.sc.traverse(o=>{if(o.name==='cartoonTrack')g=o});if(!g)return s._vg=null;
- let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const ms=g.children.filter(m=>m.geometry&&m.geometry.attributes.position);
+ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const ms=[];g.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.geometry&&m.geometry.attributes.position)ms.push(m)});/* nothing to measure: say so, an empty box would ask for an array the size of a country */if(!ms.length)return s._vg=null;
  for(const m of ms){m.updateMatrixWorld();const gm=m.geometry;if(!gm.boundingBox)gm.computeBoundingBox();const b=gm.boundingBox.clone().applyMatrix4(m.matrixWorld);x0=Math.min(x0,b.min.x);x1=Math.max(x1,b.max.x);z0=Math.min(z0,b.min.z);z1=Math.max(z1,b.max.z)}
  const cs=Math.max(2,Math.max(x1-x0,z1-z0)/1500),W=Math.ceil((x1-x0)/cs)+2,H=Math.ceil((z1-z0)/cs)+2,top=new Float32Array(W*H).fill(-1e9);
  const put=(x,y,z)=>{const k=((z-z0)/cs|0)*W+((x-x0)/cs|0);if(y>top[k])top[k]=y},A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3();

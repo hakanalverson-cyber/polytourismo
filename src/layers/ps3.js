@@ -497,8 +497,10 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
   its.forEach((it,j)=>{const e=document.createElement('div');e.className='pxbar'+(it.lock?' lock':'')+(j===ii?' on':'');e.innerHTML='<span>'+it.l+'</span>'+(it.lock?'<em>SOON</em>':'');
    e.onmouseenter=()=>{if(ii!==j){ii=j;sfx('move');draw()}};e.onclick=()=>{ii=j;run()};box.appendChild(e)});
   M.querySelector('.pxdesc').textContent=DESC[c.k]||''};
- const enter=()=>{lvl=1;ii=0;sfx('select');window.__lbDirty=1;draw()};const back=()=>{lvl=0;ii=0;sfx('back');window.__lbDirty=1;draw()};
- const run=()=>{const its=cats[ci].items();if(!lvl&&its.length>1){enter();return}if(lvl&&ii>=its.length){back();return}const it=its[ii];if(!it)return;if(it.lock){sfx('back');return}sfx('select');it.go()};
+ const enter=q=>{lvl=1;ii=0;if(!q)sfx('select');window.__lbDirty=1;draw()};const back=()=>{lvl=0;ii=0;sfx('back');window.__lbDirty=1;draw()};
+ /* the chosen word turns over once more before the menu goes on: the hover effect, played for the click */
+ let busy_=0;const run=()=>{if(busy_)return;let w=0;try{const c=window.__cin;if(c&&c.press&&c.hasLabels())w=c.press(lvl?ii:ci)}catch(e){}if(!w){run_();return}sfx('select');busy_=1;setTimeout(()=>{busy_=0;if(typeof scr!=='undefined'&&scr==='menu')run_(1)},w)};
+ const run_=q=>{const its=cats[ci].items();if(!lvl&&its.length>1){enter(q);return}if(lvl&&ii>=its.length){back();return}const it=its[ii];if(!it)return;if(it.lock){sfx('back');return}if(!q)sfx('select');it.go()};
 
  const mx=k=>Math.max(...P.CARS.map(c=>+c[k]||0),1);
  const BP='<svg viewBox="0 0 360 132"><path class="ln" d="M12 92 L34 88 L66 62 Q104 42 156 40 Q206 40 240 58 L304 68 Q338 74 350 88 L350 96 L12 96Z"/><path class="ln" d="M84 64 Q118 50 158 49 L158 66 L74 68Z M170 49 Q206 49 232 62 L226 68 L170 68Z"/><circle class="ln" cx="82" cy="96" r="17"/><circle class="ln" cx="82" cy="96" r="8"/><circle class="ln" cx="282" cy="96" r="17"/><circle class="ln" cx="282" cy="96" r="8"/><path class="dm" d="M12 118 H350 M12 113 V123 M350 113 V123 M82 108 V123 M282 108 V123"/><path class="dm" d="M362 40 V96 M357 40 H367 M357 96 H367"/><path class="dm" d="M12 30 H350" stroke-dasharray="2 3"/><text x="181" y="127" text-anchor="middle">OVERALL LENGTH</text><text x="47" y="116" text-anchor="middle">F</text><text x="316" y="116" text-anchor="middle">R</text><text x="12" y="24">SIDE ELEVATION  1:20</text></svg>';
@@ -508,12 +510,12 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
  let gen=0;const sync=()=>{try{const ci_=window.__cin;if(!ci_||!ci_.setLabels||!M)return;const c=cats[ci],its=c.items();ci_.setLabels(lvl?{gen:ci_.__g=(ci_.__g||0)+(window.__lbDirty?1:0),main:its.map(q=>q.l).concat(['Back']),sel:ii,sub:[],ssel:0,lock:its.map(q=>!!q.lock).concat([false])}:{gen:ci_.__g=(ci_.__g||0)+(window.__lbDirty?1:0),main:cats.map(q=>q.n),sel:ci,sub:[],ssel:0,lock:[]});window.__lbDirty=0;document.body.classList.toggle('px3d',!!ci_.hasLabels())}catch(e){}};
  const mark=()=>{window.__lbDirty=1;sync()};
  const nm=()=>{if(!M)return;sync();try{const cur=window.__cin&&window.__cin.cur,n=cur&&cur.cars&&cur.cars[0]&&cur.cars[0][0];if(n&&n!==shown){shown=n;const b=M.querySelector('.pxcur b');b.classList.remove('sw');void b.offsetWidth;b.textContent=n;b.classList.add('sw')}}catch(e){}};
- addEventListener('keydown',e=>{if(!M||typeof scr==='undefined'||scr!=='menu'||document.getElementById('ps3Reg')||document.body.classList.contains('gxAsking'))return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;
+ addEventListener('keydown',e=>{if(!M||busy_||typeof scr==='undefined'||scr!=='menu'||document.getElementById('ps3Reg')||document.body.classList.contains('gxAsking'))return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;
   const L=k==='ArrowLeft'||k==='KeyA',R=k==='ArrowRight'||k==='KeyD',U=k==='ArrowUp'||k==='KeyW',D_=k==='ArrowDown'||k==='KeyS',E=k==='Enter'||k==='NumpadEnter'||k==='Space',B=k==='Escape'||k==='Backspace';if(!(L||R||U||D_||E||(B&&lvl)))return;
   e.stopImmediatePropagation();e.preventDefault();const n=cats[ci].items().length+(lvl?1:0);
   if(lvl){if(U){ii=(ii+n-1)%n;sfx('move');draw()}else if(D_){ii=(ii+1)%n;sfx('move');draw()}else if(B||L)back();else run();return}
   if(U)focus((ci+cats.length-1)%cats.length);else if(D_)focus((ci+1)%cats.length);else if(R||E)run()},true);
- const hitOK=e=>typeof scr!=='undefined'&&scr==='menu'&&M&&!document.getElementById('ps3Reg')&&!document.body.classList.contains('gxAsking')&&!(e.target.closest&&e.target.closest('#pxBar'));
+ const hitOK=e=>!busy_&&typeof scr!=='undefined'&&scr==='menu'&&M&&!document.getElementById('ps3Reg')&&!document.body.classList.contains('gxAsking')&&!(e.target.closest&&e.target.closest('#pxBar'));
  let hx=-1,hy=-1;addEventListener('mousemove',e=>{if(!hitOK(e)||!window.__cin||!window.__cin.pick)return;if(e.clientX===hx&&e.clientY===hy)return;hx=e.clientX;hy=e.clientY;const h=window.__cin.pick(e.clientX,e.clientY);document.body.style.cursor=h?'pointer':'';if(!h)return;if(lvl){if(h.i!==ii){ii=h.i;sfx('move');draw()}}else if(h.i!==ci)focus(h.i)});
  addEventListener('click',e=>{if(!hitOK(e)||!window.__cin||!window.__cin.pick)return;const h=window.__cin.pick(e.clientX,e.clientY);if(!h){if(lvl)back();return}if(lvl){ii=h.i;run()}else{if(h.i!==ci)focus(h.i);run()}});
  setInterval(()=>{if(built){if(typeof scr!=='undefined'&&scr==='menu')nm();return}if(typeof scr!=='undefined'&&P.bootDone)build()},500);

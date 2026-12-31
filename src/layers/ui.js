@@ -752,21 +752,25 @@ function makePost(){
  const quadGeo=new THREE.PlaneGeometry(2,2),camQ=new THREE.OrthographicCamera(-1,1,1,-1,0,1),scQ=new THREE.Scene(),quad=new THREE.Mesh(quadGeo);quad.frustumCulled=false;scQ.add(quad);
  const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
  const mk=(fs,u)=>new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false,toneMapped:false});
- const bright=mk('uniform sampler2D t;uniform float th;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));float k=smoothstep(th,th+.55,l);gl_FragColor=vec4(c*k,1.);}',{t:{value:null},th:{value:1.7}});
+ const bright=mk('uniform sampler2D t;uniform float th;varying vec2 vUv;vec3 ok(vec3 c){return vec3(c.r>0.?min(c.r,60.):0.,c.g>0.?min(c.g,60.):0.,c.b>0.?min(c.b,60.):0.);}void main(){vec3 c=ok(texture2D(t,vUv).rgb);float l=max(c.r,max(c.g,c.b));float k=smoothstep(th,th+.55,l);gl_FragColor=vec4(c*k,1.);}',{t:{value:null},th:{value:1.7}});
  const blur=mk('uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 s=texture2D(t,vUv).rgb*.227027;vec2 o1=d*1.3846,o2=d*3.2308;s+=(texture2D(t,vUv+o1).rgb+texture2D(t,vUv-o1).rgb)*.3162+(texture2D(t,vUv+o2).rgb+texture2D(t,vUv-o2).rgb)*.0703;gl_FragColor=vec4(s,1.);}',{t:{value:null},d:{value:new THREE.Vector2()}});
- const comp=mk('uniform sampler2D tS,b0,b1,b2;uniform float bl,ex;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=texture2D(tS,vUv).rgb+(texture2D(b0,vUv).rgb*.5+texture2D(b1,vUv).rgb*.6+texture2D(b2,vUv).rgb*.7)*bl;c*=ex;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float v=smoothstep(1.05,.25,length((vUv-.5)*vec2(1.25,1.))*1.15);c*=mix(.72,1.,v);c=pow(max(c,0.),vec3(1./2.2));c+=(h(vUv*1531.)-.5)/255.;gl_FragColor=vec4(c,1.);}',{tS:{value:null},b0:{value:null},b1:{value:null},b2:{value:null},bl:{value:.4},ex:{value:.78}});
+ const comp=mk('uniform sampler2D tS,b0,b1,b2;uniform float bl,ex;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}vec3 ok(vec3 c){return vec3(c.r>0.?min(c.r,60.):0.,c.g>0.?min(c.g,60.):0.,c.b>0.?min(c.b,60.):0.);}void main(){vec3 c=ok(texture2D(tS,vUv).rgb)+ok(texture2D(b0,vUv).rgb*.5+texture2D(b1,vUv).rgb*.6+texture2D(b2,vUv).rgb*.7)*bl;c*=ex;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float v=smoothstep(1.05,.25,length((vUv-.5)*vec2(1.25,1.))*1.15);c*=mix(.72,1.,v);c=pow(max(c,0.),vec3(1./2.2));c+=(h(vUv*1531.)-.5)/255.;gl_FragColor=vec4(c,1.);}',{tS:{value:null},b0:{value:null},b1:{value:null},b2:{value:null},bl:{value:.4},ex:{value:.78}});
+ const over=mk('uniform sampler2D t;uniform float k;varying vec2 vUv;void main(){float a=1.-smoothstep(k*1.5-.5,k*1.5,vUv.x*.72+(1.-vUv.y)*.28);gl_FragColor=vec4(texture2D(t,vUv).rgb,1.-a);}',{t:{value:null},k:{value:0}});over.transparent=true;
  const hdr=R.capabilities.isWebGL2&&!!R.extensions.get('EXT_color_buffer_float');
- const o={W:0,H:0,rt:{},resize(w,h){if(o.W===w&&o.H===h)return;o.W=w;o.H=h;for(const k in o.rt)o.rt[k].dispose();
+ const o={W:0,H:0,rt:{},resize(w,h){if(o.W===w&&o.H===h)return;o.W=w;o.H=h;o.held=0;for(const k in o.rt)o.rt[k].dispose();
    const opt=(s)=>({minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:false,stencilBuffer:false});
    o.rt={S:new THREE.WebGLRenderTarget(w,h,Object.assign(opt(),{depthBuffer:true,samples:4}))};
    for(let l=0;l<3;l++){const s=Math.max(2,w>>(l+1)),q=Math.max(2,h>>(l+1));o.rt['H'+l]=new THREE.WebGLRenderTarget(s,q,opt());o.rt['V'+l]=new THREE.WebGLRenderTarget(s,q,opt())}
    o.rt.B=new THREE.WebGLRenderTarget(Math.max(2,w>>1),Math.max(2,h>>1),opt())},
   pass(m,rt){quad.material=m;R.setRenderTarget(rt);R.render(scQ,camQ)},
-  render(scene,cam){const w=R.domElement.width,h=R.domElement.height;o.resize(w,h);const rt=o.rt;
+  /* hold(): the picture as it stands now, kept. over(k): the kept picture on top of the new one, wiped away softly from 0 to 1 */
+  hold(scene,cam){o.render(scene,cam,1);o.held=1},drop(){o.held=0},
+  over(k){if(!o.held||!o.rt.X)return;over.uniforms.t.value=o.rt.X.texture;over.uniforms.k.value=k;const a=R.autoClear;R.autoClear=false;o.pass(over,null);R.autoClear=a},
+  render(scene,cam,keep){const w=R.domElement.width,h=R.domElement.height;o.resize(w,h);const rt=o.rt;
    R.setRenderTarget(rt.S);R.clear();P.skyTrack&&P.skyTrack(scene,cam);R.render(scene,cam);
    bright.uniforms.t.value=rt.S.texture;o.pass(bright,rt.B);let src=rt.B.texture,sw=rt.B.width,sh=rt.B.height;
    for(let l=0;l<3;l++){blur.uniforms.t.value=src;blur.uniforms.d.value.set(1/(l?rt['V'+(l-1)].width:sw),0);o.pass(blur,rt['H'+l]);blur.uniforms.t.value=rt['H'+l].texture;blur.uniforms.d.value.set(0,1/rt['H'+l].height);o.pass(blur,rt['V'+l]);src=rt['V'+l].texture}
-   comp.uniforms.tS.value=rt.S.texture;comp.uniforms.b0.value=rt.V0.texture;comp.uniforms.b1.value=rt.V1.texture;comp.uniforms.b2.value=rt.V2.texture;o.pass(comp,null)}};
+   comp.uniforms.tS.value=rt.S.texture;comp.uniforms.b0.value=rt.V0.texture;comp.uniforms.b1.value=rt.V1.texture;comp.uniforms.b2.value=rt.V2.texture;if(keep&&!rt.X)rt.X=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:false,stencilBuffer:false});o.pass(comp,keep?rt.X:null)}};
  o.bl=comp.uniforms.bl;o.th=bright.uniforms.th;return o}
 function ensureStudio(){if(S)return S;
  const sc=new THREE.Scene();sc.background=new THREE.Color(0x0b0d11);
@@ -838,7 +842,8 @@ const REV_DIR=1,SIDE=1;P.revSet=t=>{if(S&&S.rev)S.rev.t=t};P.revStart=()=>startR
 function studioOn(){if(STU.on)return;STU.on=true;document.body.classList.add('studio');$('c').style.imageRendering='auto';STU.tm=R.toneMapping;R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;sizeStudio()}
 /* menus and garage render at the screen's pixel density, capped at 1.25 (and at the performance setting's cap): at 2x on high-density
    screens they drew four times the pixels through MSAA, bloom and soft shadows, which made the menus crawl */
-P.studioDPR=()=>Math.min(Math.max(devicePixelRatio||1,1.25),2,(window.PTO&&window.PTO.maxDensity)||2);
+/* sharp, but never more than about 3.3 million pixels a frame: a big high-density screen would otherwise draw four times that. STUK is turned down by the menu if frames still run long */
+P.STUK=1;P.studioDPR=()=>{const d=Math.min(Math.max(devicePixelRatio||1,1.25),2,(window.PTO&&window.PTO.maxDensity)||2);return Math.max(.6,Math.min(d,Math.sqrt(3.3e6/(innerWidth*innerHeight||1)))*P.STUK)};
 function sizeStudio(){const d=P.studioDPR();R.setPixelRatio(1);R.setSize(Math.max(2,innerWidth*d|0),Math.max(2,innerHeight*d|0),false)}
 P.makePost=makePost;P.sizeNative=sizeStudio;function studioOff(){if(!STU.on)return;STU.on=false;{const nm=$('shRev');if(nm)nm.style.opacity=0;const sh=$('s8show');if(sh){sh.style.opacity='';sh.style.pointerEvents=''}}S.rev=null;document.body.classList.remove('studio');$('c').style.imageRendering='';R.toneMapping=STU.tm;R.setRenderTarget(null);rs()}
 const rs0=rs;rs=()=>{if(STU.on)sizeStudio();else rs0()};
