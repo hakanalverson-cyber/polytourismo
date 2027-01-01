@@ -3,6 +3,12 @@
 'use strict';
 const P=window.PT8;
 P.LOG=[
+ {v:'0.04',d:'Jan 1, 2027',t:'New menus and your own backgrounds',items:[
+ 'The main menu has 14 new places and 38 camera shots, from a city avenue at night to a mountain pass in the mist, with real skies, lit windows, wet roads and people.',
+ 'Background editor: press B on the main menu to move buildings, trees, cars and people, change the sky, light, road and water, and set the camera for each look. Save it to your menu, or copy it out as a code and send it to a friend.',
+ 'Brand Central shows all 37 makers on one wall, or every car at once with filters for price and class. Garage and Brand Central now stand in a proper showroom.',
+ 'Career, circuit select, race setup, settings, pause, results and the driver licence share one clean look.',
+ 'Pit lanes work on every circuit, in single player and in split screen.']},
  {v:'0.03',d:'Nov 2, 2026',t:'Highway Cut-Up on bikes',items:[
  'Rally overhaul: the four rally stages are now real point-to-point stages cut from the Cartoon Rally Track models (Finland gravel 6.5 km, France tarmac and snow 7.8 km, Portugal gravel 4.7 km, Sweden snow 3.5 km). They take over the four old stage slots, so records and saves carry over; driving, dirt trails, damage, checkpoints and pace notes work as before. Start and finish gates, a minimap that only shows the stage, and invisible walls so side roads and fields are closed off.',
  'Rally look: every stage has its own sky, haze, light and surfaces (misty pines on Finland, clear alpine air on France, warm dusty afternoon on Portugal, soft grey light and falling snow on Sweden), far mountains and clouds that travel with you, richer greens, readable tarmac, dirt roads no longer blown out, no more black banks. Pace notes and the stage select use the same panel style as the rest of the game.',
@@ -416,7 +422,7 @@ document.head.appendChild(css);
 const ov=document.createElement('div');ov.id='ptLog';document.body.appendChild(ov);
 let sel=0;const lbl=e=>e.v?'v'+e.v:'P'+String(e.pre).padStart(2,'0');
 function det(){const e=P.LOG[sel],d=ov.querySelector('.lgD');if(!e||!d)return;ov.querySelectorAll('.lgR').forEach((r,k)=>r.classList.toggle('on',k===sel));
- d.innerHTML=`<div class="vv"><b>${e.v?'VERSION '+e.v:'PREVIEW BUILD '+e.pre}</b><small>${e.d}</small></div><h3>${e.t}</h3><ul>${e.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;d.scrollTop=0;
+ d.innerHTML=`<div class="vv"><b>${e.v?'Version '+e.v:'Preview build '+e.pre}</b><small>${e.d}</small></div><h3>${e.t}</h3><ul>${e.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;d.scrollTop=0;
  const r=ov.querySelectorAll('.lgR')[sel];if(r&&r.scrollIntoView)r.scrollIntoView({block:'nearest'})}
 const open=()=>{sel=0;let row='',lastPre=false;P.LOG.forEach((e,k)=>{if(!e.v&&!lastPre){row+='<div class="lgS">Preview builds</div>';lastPre=true}else if(k===0)row+='<div class="lgS">Releases</div>';
   row+=`<button class="lgR${e.v?'':' p'}" data-k="${k}"><b>${lbl(e)}</b><span>${e.t}</span></button>`});

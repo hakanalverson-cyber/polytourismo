@@ -263,3 +263,12 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 ## Round 70 / 71
 - Round 70: pack menu scenes get scenery all round, per-scene camera templates (94 shots), menu clicks act at once.
 - Round 71: Garage and Brand Central are one new screen (`x9*` functions above `renderShow` in ui.js): selected car in a menu set (`show9` in cinema.js; livery preview still uses the studio), spec sheet left (radar + gear chart), category/maker tabs and car strip at the bottom. The old grid DOM is still built but hidden. Licence screen restyled at the end of ps3.js's CSS, with the menu scene behind it.
+
+## Round 72 (Jan 1): scene system, background editor, showroom, one clean look
+- **Menu places** are data now: `assets/menu_scenes.json` (written by `tools/menu/scenes.py`) lists parts, cars, people, floor, mood and looks (camera shots) for 14 places. The parts library is `packs/menuparts.bin` (`tools/menu/parts.py`, 212 pieces from Hakan's Ultimate Asset Pack; project files only, never in the repo). `src/layers/menuscn.js` (`P.MS`) builds a place from that data. This replaces the baked dioramas: worlds.py, dress.py, pack.py and city.py are gone, menuworlds/menucity/menuscenes.bin are no longer read.
+- Formats: part `[key,x,z,turn,size,y]`, car `[name,x,z,turn]`, person `[who,x,z,turn]`, look `{p,l,fov,side,p2,l2,cars}`. `side` is where the words stand.
+- **Background editor** `src/layers/menuedit.js`: B on the main menu. It draws through cinema.js (`__cin.edit(fn)` holds the stage, env key `edit9`). Saves to localStorage `ptgt-scenes`; codes start with `PGT1:` and every field of a loaded code is checked in `sane()`.
+- `menusets.js` holds only the people now. It used to stop at the top because `P.cineKit` was gone, so no people were drawn: if people vanish, look there first.
+- cinema.js `capShine` limits lamp shine on cars in the menu sets (`CAP`, off in races). In `envScene` nothing may be transparent: the blend writes into the exponent of the light map and the room turns black.
+- **Garage / Brand Central** (`x9*` in ui.js) stand in the showroom scene `hall`; Brand Central opens on a wall of makers, then All cars with filters.
+- **Look:** blocky 3D words on the main menu only. Everything else: one top bar, dark glass, thin large titles, silver for the chosen answer, blue for the one main button (end of ui3.js). Pause and results take the arrow keys.

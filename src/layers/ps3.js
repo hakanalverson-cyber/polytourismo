@@ -407,28 +407,26 @@ body.ps3m #menu #tutOffer{left:36vw!important;right:auto!important;bottom:9vh!im
 /* the licence desk: the menu's own set and cars stay on screen behind it */
 {const R='html body#pg#pg#pg#pg#pg#pg #ps3Reg',c2=document.createElement('style');c2.textContent=`
 body.gxAsking #menu{visibility:hidden}
-${R}{background:linear-gradient(0deg,#050608f2 0,#050608cc 34vh,#05060800 62vh),linear-gradient(90deg,#050608e0 0,#05060899 30vw,#05060800 58vw),linear-gradient(180deg,#050608 0,#050608d0 7vh,#05060800 14vh)!important;align-items:flex-end!important;justify-content:space-between!important;padding:0 3.4vw 9vh!important;gap:3vw}
+${R}{background:linear-gradient(0deg,#05070af0 0,#05070a90 34vh,#05070a40 62vh),linear-gradient(90deg,#05070ae0 0,#05070a80 40vw,#05070a60)!important;align-items:center!important;justify-content:space-between!important;padding:calc(var(--tb) + 1vh) var(--px) var(--ft)!important;gap:4vw}
 ${R} canvas.wv{display:none}
-${R} .hd{top:2.6vh;font:700 12px var(--gt);letter-spacing:.3em}${R} .hd b{font:800 20px var(--gt);letter-spacing:.34em}${R} .hd i{display:none}
-${R} .hd::after{background:#ffffff40}
-${R} .col{align-items:flex-start;gap:2.2vh}
-${R} .ttl{font:900 italic clamp(28px,7vh,66px)/.98 var(--gt)!important;text-transform:uppercase;max-width:11ch;letter-spacing:0;text-shadow:1px 1px 0 #7d8596,2px 2px 0 #6b7385,3px 3px 0 #555d70,4px 4px 0 #3f4658,5px 5px 0 #2c3242,9px 10px 18px #000a!important}
-${R} .sub{margin:0;text-align:left;max-width:36ch;font:500 clamp(11px,1.7vh,15px)/1.5 var(--gt)}
-${R} .lic{width:clamp(330px,34vw,560px)!important;aspect-ratio:1.72;padding:0 0 0!important;border-radius:14px!important;background:#f2f4f7!important;color:#0b0d11;transform:perspective(900px) rotateY(11deg) rotateX(3deg) rotate(-2.5deg);transform-origin:left center;box-shadow:1px 1px 0 #b9c0cc,3px 3px 0 #a9b1bf,5px 5px 0 #98a1b1,26px 30px 50px #000c!important}
-${R} .lic .t{padding:3.4% 5%;background:#0b0d11!important;color:#fff;align-items:center;border-bottom:5px solid var(--A)}
-${R} .lic .t b{font:900 italic clamp(15px,2.6vh,24px) var(--gt);color:#fff!important}${R} .lic .t span{color:#c9ced8!important;font:700 clamp(9px,1.4vh,12px) var(--gt)}
-${R} .lic .nm{margin:auto 5% 0!important;color:#0b0d11!important;font-size:clamp(28px,6.4vh,58px)!important;border-bottom:2px solid #0b0d1130;padding-bottom:4px}
-${R} .lic .nm::before{content:"DRIVER";display:block;font:700 10px var(--gt);font-style:normal;letter-spacing:.3em;color:#69717f}
+${R} .hd i{display:none}${R} .hd{background:linear-gradient(180deg,#05070a,#05070a00)!important;box-shadow:none!important}${R} .hd::after{background:#ffffff40}
+${R} .col{align-items:flex-start;gap:2.4vh}
+${R} .ttl{font:300 clamp(26px,5.2vh,54px)/1.08 var(--gt)!important;max-width:14ch;letter-spacing:-.02em!important;text-shadow:0 2px 14px #000a!important}
+${R} .sub{margin:0;text-align:left;max-width:42ch;color:#c3cbd7!important}
+${R} .lic{position:relative;width:clamp(320px,33vw,540px)!important;aspect-ratio:1.72;padding:0!important;border-radius:12px!important;color:#0d1116;background:radial-gradient(ellipse at 80% 0,#fff,#fff0 60%),linear-gradient(135deg,#f7f9fb,#d5dce4 52%,#eef1f5)!important;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff90,0 30px 70px #000a!important;overflow:hidden}
+${R} .lic .t{padding:5% 6% 0;background:none!important;align-items:center}
+${R} .lic .t b{font:600 clamp(13px,2.1vh,20px)/1 var(--gt)!important;letter-spacing:.3em!important;color:#0d1116!important}${R} .lic .t span{color:#5b6572!important;font:400 clamp(10px,1.5vh,13px)/1 var(--gt)!important}
+${R} .lic .nm{margin:auto 6% 0!important;color:#0d1116!important;font:400 clamp(26px,5.4vh,52px)/1.1 var(--gt)!important;letter-spacing:-.02em!important;border-bottom:1px solid #0d111630;padding-bottom:6px}
+${R} .lic .nm::before{content:"Driver";display:block;margin-bottom:6px;font:400 clamp(10px,1.5vh,13px)/1 var(--gt);letter-spacing:0;color:#5b6572}
 ${R} .lic .bar{display:none}
-${R} .lic .ft{margin:0!important;padding:3% 5% 4%;color:#3a414d;font:700 clamp(9px,1.4vh,12px) var(--gt)}
-${R} .lic::after{content:"";position:absolute;right:5%;top:31%;width:22%;aspect-ratio:2;background:repeating-conic-gradient(#0b0d11 0 25%,#0000 0 50%) 0 0/25% 50%;opacity:.16}
-${R} .kb{gap:7px;width:clamp(520px,47vw,760px)!important}
-${R} .k{height:clamp(36px,7vh,62px);border-radius:4px!important;background:#e9ecf1!important;color:#0b0d11!important;font:900 italic clamp(15px,2.7vh,24px) var(--gt);box-shadow:0 5px 0 #8a93a3,0 10px 14px #0008!important;transition:transform .08s,box-shadow .08s,background .08s}
-${R} .k.act{font-size:clamp(11px,1.8vh,15px)}
-${R} .k.on,${R} .k:hover{background:var(--A)!important;color:#fff!important;transform:translateY(-4px);box-shadow:0 9px 0 #1259a8,0 16px 18px #0009!important}
-${R} .k:active{transform:translateY(3px);box-shadow:0 2px 0 #1259a8!important}
+${R} .lic .ft{margin:0!important;padding:3% 6% 5%;color:#3a414d!important;font:400 clamp(10px,1.5vh,13px)/1 var(--gt)!important}
+${R} .lic::after{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#4fb0f2,#2386d6)}
+${R} .kb{gap:5px!important;width:clamp(500px,45vw,740px)!important}
+${R} .k{height:clamp(36px,6.6vh,60px);background:linear-gradient(180deg,#12161cd9,#0b0e13d9)!important;color:#eef1f5!important;font:400 clamp(15px,2.3vh,22px)/1 var(--gt)!important;box-shadow:inset 0 0 0 1px #ffffff1f!important;transition:background .1s,color .1s!important}
+${R} .k.act{font-size:clamp(12px,1.75vh,16px)!important;font-weight:500!important}
+${R} .k:hover{background:#2a323ddd!important}${R} .k.on{background:linear-gradient(180deg,#fbfcfd,#ced5de)!important;color:#0d1116!important;box-shadow:0 8px 20px #0007!important}
 ${R} .k.dim{opacity:.4}
-${R} .ft2{background:none!important;border:0!important;bottom:2.6vh;left:3.4vw!important;right:3.4vw!important;width:auto!important;box-sizing:border-box;justify-content:flex-end!important}
+${R} .ft2{border:0!important;left:0!important;right:0!important;padding:0 var(--px)!important;width:auto!important;box-sizing:border-box;justify-content:flex-start!important;gap:2vw!important}
 @media (max-width:900px){${R}{flex-direction:column!important;align-items:center!important;justify-content:flex-end!important}${R} .kb{width:94vw!important}${R} .lic{width:min(360px,80vw)!important;transform:none}${R} .sub{display:none}}
 `;document.head.appendChild(c2)}
 
@@ -447,17 +445,17 @@ const valid=v=>{const t=v.trim();return t.length>=3&&/[A-Za-z]/.test(t)};
 P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name||'').trim();let name=opt.rename?cur:'';let nav=0,r=0,c=0,phase='edit',cf=1,raf=0,err='';
  const o=document.createElement('div');o.id='ps3Reg';
  o.innerHTML='<canvas class="wv"></canvas><div class="hd"><b>POLY GT</b><span>'+(opt.rename?'Edit driver':'Driver registration')+'</span><i>Step 1 of 1</i></div>'+
-  '<div class="col"><div class="ttl">'+(opt.rename?'CHANGE YOUR NAME':'WHAT SHOULD WE CALL YOU?')+'</div><div class="sub">Your name goes on your driver licence and is the name the whole career, the results and the leaderboards use.</div>'+
-  '<div class="lic"><div class="t"><b>POLY GT</b><span>DRIVER LICENCE</span></div><div class="nm"></div><div class="bar"></div><div class="ft"><span class="no"></span><span>CLASS ROOKIE</span></div></div></div>'+
+  '<div class="col"><div class="ttl">'+(opt.rename?'Change your name':'What should we call you?')+'</div><div class="sub">Your name goes on your driver licence and is the name the whole career, the results and the leaderboards use.</div>'+
+  '<div class="lic"><div class="t"><b>POLY GT</b><span>Driver licence</span></div><div class="nm"></div><div class="bar"></div><div class="ft"><span class="no"></span><span>Class Rookie</span></div></div></div>'+
   '<div class="col"><div class="kb"></div><div class="err"></div></div>'+
   '<div class="ft2"><span><b>\u2190\u2191\u2193\u2192</b>Move</span><span><b>Enter</b>Select</span><span><b>Backspace</b>Delete</span><span>'+(opt.rename?'<b>Esc</b>Cancel':'You can also just type')+'</span></div>'+
-  '<div id="ps3Cf"><div class="bx"><h3>Is this your name?</h3><div class="n"></div><p>This name is printed on your licence and used for your whole career. Think of it as your driver name for good.</p><div class="bt"><div class="k" data-c="1">YES, THAT\u2019S ME</div><div class="k" data-c="0">CHANGE IT</div></div></div></div>';
+  '<div id="ps3Cf"><div class="bx"><h3>Is this your name?</h3><div class="n"></div><p>This name is printed on your licence and used for your whole career. Think of it as your driver name for good.</p><div class="bt"><div class="k" data-c="1">Yes, that\u2019s me</div><div class="k" data-c="0">Change it</div></div></div></div>';
  document.body.appendChild(o);live=o;
  const kb=o.querySelector('.kb'),nmE=o.querySelector('.nm'),noE=o.querySelector('.no'),errE=o.querySelector('.err'),cfE=o.querySelector('#ps3Cf');
  const cells=[];ROWS.forEach((s,ri)=>{cells[ri]=[];for(let i=0;i<s.length;i++){const d=document.createElement('div');d.className='k';d.textContent=s[i];d.dataset.k=s[i];kb.appendChild(d);cells[ri].push({e:d,col:i,span:1})}});
- {const row=[];[['SPACE','w4',4,' '],['DELETE','w3 act',3,'DEL'],['CONFIRM','w3 act',3,'OK']].forEach(([t,cl,sp,v],i)=>{const d=document.createElement('div');d.className='k '+cl;if(t==='SPACE')d.className='k w4 act';d.textContent=t;d.dataset.k=v;kb.appendChild(d);row.push({e:d,col:[0,4,7][i],span:sp})});cells.push(row)}
+ {const row=[];[['Space','w4',4,' '],['Delete','w3 act',3,'DEL'],['Confirm','w3 act',3,'OK']].forEach(([t,cl,sp,v],i)=>{const d=document.createElement('div');d.className='k '+cl;if(t==='Space')d.className='k w4 act';d.textContent=t;d.dataset.k=v;kb.appendChild(d);row.push({e:d,col:[0,4,7][i],span:sp})});cells.push(row)}
  const at=(ri,col)=>{const row=cells[ri];for(const q of row)if(col>=q.col&&col<q.col+q.span)return q;return row[row.length-1]};
- const paint=()=>{const t=name;nmE.innerHTML=(t.replace(/&/g,'&amp;').replace(/</g,'&lt;')||'<span style="opacity:.35">YOUR NAME</span>')+'<u></u>';noE.textContent='No. '+(t.trim()?lic(t.trim()):'--------');errE.textContent=err;
+ const paint=()=>{const t=name;nmE.innerHTML=(t.replace(/&/g,'&amp;').replace(/</g,'&lt;')||'<span style="opacity:.35">Your name</span>')+'<u></u>';noE.textContent='No. '+(t.trim()?lic(t.trim()):'--------');errE.textContent=err;
   const ok=cells[4][2].e;ok.classList.toggle('dim',!valid(name));for(const rw of cells)for(const q of rw)q.e.classList.remove('on');const q=at(r,c);if(phase==='edit')q.e.classList.add('on');
   cfE.classList.toggle('on',phase==='cf');cfE.querySelector('.n').textContent=name.trim();cfE.querySelectorAll('.k').forEach(k=>k.classList.toggle('on',+k.dataset.c===cf))};
  const sfx=n=>{try{P.sfx&&P.sfx(n)}catch(e){}};
