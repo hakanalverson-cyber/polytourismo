@@ -430,7 +430,7 @@ function photo(){const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1
    if(!b&&s.m)for(const n of Object.values(C)){if(used.has(n))continue;c=carById(n);b=c&&build(sc,c.id);if(b){used.add(n);break}}
    if(!b){if(i===0)ok=false;return}const o=b.g.clone(true);o.position.set(q[1],0,q[2]);o.rotation.y=(q[3]||0)*Math.PI/180;sc.add(o);curCars.push(o);if(e.noMir)return;const m=o.clone(true);m.scale.y=-1;m.traverse(q=>{if(q.isMesh){q.castShadow=false;q.receiveShadow=false}});sc.add(m);curCars.push(m)});return ok&&curCars.length>0}}}
 /* the studio's own render path (MSAA, bloom, tone map, vignette) at native resolution */
-const ST={on:false,last:0,sh:0,mix:1},SCR=['menu','s8cards','s8quick','s8setup','s8career','s8res'];let POST=null;
+const ST={on:false,last:0,sh:0,mix:1},SCR=['menu','s8show','s8cards','s8quick','s8setup','s8career','s8res'];let POST=null;
 function off(){if(!ST.on)return;ST.on=false;P.menuShadowHold=false;R.shadowMap.autoUpdate=true;R.toneMapping=ST.tm;R.shadowMap.enabled=ST.se;R.shadowMap.type=ST.st;$('c').style.imageRendering='';R.setRenderTarget(null);try{rs()}catch(e){}}
 function draw(pt){if(!ST.on){ST.on=true;ST.sh=0;ST.last=0;ST.tm=R.toneMapping;ST.se=R.shadowMap.enabled;ST.st=R.shadowMap.type;R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;$('c').style.imageRendering='auto'}
  const d=P.studioDPR?P.studioDPR():1;if(R.domElement.width!==Math.max(2,innerWidth*d|0)||R.domElement.height!==Math.max(2,innerHeight*d|0)){P.sizeNative();ST.last=0/* a new size empties the canvas: draw into it in the same frame */}if(!POST){POST=P.makePost();POST.bl.value=.2;POST.th.value=2.1}
@@ -557,14 +557,24 @@ function menuScene2(){const pt=photo();pt0=pt;let t0=performance.now()/1000,orde
  function cut(k){let s=SH[k];if(!s)return;if(cur&&POST&&ST.on){try{POST.hold(pt.sc,pt.cam);ST.mix=0}catch(e){ST.mix=1}}let ok=pt.set(s);for(let i=0;!ok&&i<20;i++){const q=next();if(q<0)break;s=SH[q];ok=pt.set(s)}if(ok)cur=s;LB.nx=null;nxt=-1;shotT=0;fresh=2}
  const self={sc:pt.sc,cam:pt.cam,draw(){draw(pt)},
   tick(time){const now=performance.now()/1000,dt=Math.min(.05,now-t0);t0=now;LB.now+=dt;const W=innerWidth,H=innerHeight;
+   if(K9){K9='';cur=null;nxt=-1;LB.nx=null;if(LB.root)LB.root.visible=true}
    if(!cur){cut(next());if(!cur)return}shotT+=dt;/* the frames in which a set is built and sent to the graphics card do not count for the wipe */if(fresh>0)fresh--;else if(ST.mix<1)ST.mix=Math.min(1,ST.mix+dt/.7);
    /* never change the scene while someone is using the buttons. Otherwise the words set off first, and the picture follows once they have landed */if(nxt<0&&shotT>DUR-LEAD){if(now*1000-LB.busy<2500||LB.gh||ST.mix<1)shotT=DUR-LEAD;else{nxt=next();if(nxt>=0)lbAim(SH[nxt],pt.cam,W,H);else shotT=0}}if(nxt>=0&&shotT>=DUR)cut(nxt);const u=cl(shotT/DUR,0,1),e=sm(u),A=cur.a,B=cur.b,c=pt.cam;
    c.position.set(A[0][0]+(B[0][0]-A[0][0])*e,A[0][1]+(B[0][1]-A[0][1])*e,A[0][2]+(B[0][2]-A[0][2])*e);
    c.lookAt(A[1][0]+(B[1][0]-A[1][0])*e,A[1][1]+(B[1][1]-A[1][1])*e,A[1][2]+(B[1][2]-A[1][2])*e);
    /* the camera leans a little with the pointer */cx+=(mx-cx)*(1-Math.exp(-dt*3.5));cy+=(my-cy)*(1-Math.exp(-dt*3.5));c.translateX(cx*.34);c.translateY(-cy*.16);c.rotateY(cx*.022);c.rotateX(cy*.012);if(cur.r)c.rotateZ(cur.r*Math.PI/180);cur.f_=cur.fov+((cur.f2||cur.fov)-cur.fov)*e;c.fov=cur.f_;c.aspect=W/H;c.updateProjectionMatrix();const rs_=cur.s==='r';if(typeof pt.anim==='function')pt.anim(now);if(cur.spin&&pt.cars[0]){const y=(cur.cars[0][3]||0)*Math.PI/180+shotT*.24;pt.cars[0].rotation.y=pt.cars[1].rotation.y=y;ST.sh=0/* its shadow turns with it */}c.setViewOffset(W,H,(rs_?1:-1)*W*.17,0,W,H);c.updateMatrixWorld();if(rs_!==LB.bR||isLt(cur)!==LB.bL){LB.bR=rs_;LB.bL=isLt(cur);document.body.classList.toggle('pxR',rs_);document.body.classList.toggle('pxLt',LB.bL)}
-   if(LB.want&&LB.gen!==LB.want.gen)lbBuild(pt.sc);lbPlace(cur,e,c,W,H);lbTick(dt,c);
+   if(LB.want&&LB.gen!==LB.want.gen)lbBuild(pt.sc);if(LB.root)LB.root.visible=!document.getElementById('ps3Reg');lbPlace(cur,e,c,W,H);lbTick(dt,c);
    pt.fade.visible=false}};
- window.__cin={self,pt,SH,setLabels(w){/* the words are only built again when they say something else */const k=w.main.join('|');LB.want=w;if(LB.root&&LB.key===k){LB.gen=w.gen;const q=w.sel+'/'+(w.lock||[]).join();if(LB.sk!==q){LB.sk=q;lbLayout(false)}}else{LB.gen=-1;LB.sk=null}},pick:lbPick,hasLabels:()=>!!LB.root,LB,get cur(){return cur},press:LB.press,go(i,c){LB.nx=null;nxt=-1;if(c)cut(i);else{pt.set(SH[i]);cur=SH[i];ST.mix=1}shotT=c?0:1.2;order=[]},fly(i){nxt=i;shotT=DUR-LEAD;lbAim(SH[i],pt.cam,innerWidth,innerHeight)},ST,seek(t){shotT=t}};
+ let K9='',B9=null,S9=-1;
+ /* Garage / Brand Central: a menu set (picked once per visit) with only the chosen car, seen from the side the menu shot was already checked from */
+ function show9(id,seed,drag){const car=P.BYID[id];if(!car)return false;
+  if(seed!==S9||!B9){const ok=SH.filter(s=>{const c=s.cars&&s.cars[0];if(!s.m||!c)return false;const x=s.a[0][0]-c[1],z=s.a[0][2]-c[2],h=Math.hypot(x,z),el=Math.atan2(s.a[0][1]-.7,h);return el>.14&&el<.5&&h<17});B9=ok[Math.floor(seed*ok.length)%ok.length]||SH[0];S9=seed;K9=''}
+  const c=B9.cars[0];if(K9!==id){if(!pt.set(Object.assign({},B9,{cars:[[car.name,c[1],c[2],c[3]]]})))return false;K9=id}
+  if(LB.root)LB.root.visible=false;const now=performance.now()/1000,W=innerWidth,H=innerHeight,cm=pt.cam;
+  const x=B9.a[0][0]-c[1],z=B9.a[0][2]-c[2],el=Math.max(.2,Math.min(.38,Math.atan2(B9.a[0][1]-.7,Math.hypot(x,z)))),an=Math.atan2(x,z)+Math.sin(now*.19)*.13+(drag||0),d=12.5;
+  cm.position.set(c[1]+Math.sin(an)*Math.cos(el)*d,.7+Math.sin(el)*d,c[2]+Math.cos(an)*Math.cos(el)*d);cm.lookAt(c[1],.7,c[2]);cm.fov=30;cm.aspect=W/H;cm.setViewOffset(W,H,-W*.13,H*.085,W,H);cm.updateProjectionMatrix();
+  if(typeof pt.anim==='function')pt.anim(now);pt.fade.visible=false;ST.mix=1;draw(pt);return true}
+ window.__cin={self,pt,SH,show9,off,setLabels(w){/* the words are only built again when they say something else */const k=w.main.join('|');LB.want=w;if(LB.root&&LB.key===k){LB.gen=w.gen;const q=w.sel+'/'+(w.lock||[]).join();if(LB.sk!==q){LB.sk=q;lbLayout(false)}}else{LB.gen=-1;LB.sk=null}},pick:lbPick,hasLabels:()=>!!LB.root,LB,get cur(){return cur},press:LB.press,go(i,c){LB.nx=null;nxt=-1;if(c)cut(i);else{pt.set(SH[i]);cur=SH[i];ST.mix=1}shotT=c?0:1.2;order=[]},fly(i){nxt=i;shotT=DUR-LEAD;lbAim(SH[i],pt.cam,innerWidth,innerHeight)},ST,seek(t){shotT=t}};
  return self}
 
 /* Brand Central: a one second fade up from black on the way in, a quick black dip on the way out */

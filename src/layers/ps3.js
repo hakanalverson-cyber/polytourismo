@@ -404,6 +404,34 @@ body.ps3m #menu #gxTop,body.ps3m #menu #gxBot,body.ps3m #menu #gxShade,body.ps3m
 body.ps3m #menu #tutOffer{left:36vw!important;right:auto!important;bottom:9vh!important;max-width:22vw;z-index:6;border-radius:14px!important;background:linear-gradient(180deg,#ffffff1a,#ffffff06 40%,#00000030),#14161aeb!important;box-shadow:inset 0 1px 0 #ffffff44,0 0 0 1px #ffffff22,0 14px 40px #000a!important}
 `;document.head.appendChild(css);
 
+/* the licence desk: the menu's own set and cars stay on screen behind it */
+{const R='html body#pg#pg#pg#pg#pg#pg #ps3Reg',c2=document.createElement('style');c2.textContent=`
+body.gxAsking #menu{visibility:hidden}
+${R}{background:linear-gradient(0deg,#050608f2 0,#050608cc 34vh,#05060800 62vh),linear-gradient(90deg,#050608e0 0,#05060899 30vw,#05060800 58vw),linear-gradient(180deg,#050608 0,#050608d0 7vh,#05060800 14vh)!important;align-items:flex-end!important;justify-content:space-between!important;padding:0 3.4vw 9vh!important;gap:3vw}
+${R} canvas.wv{display:none}
+${R} .hd{top:2.6vh;font:700 12px var(--gt);letter-spacing:.3em}${R} .hd b{font:800 20px var(--gt);letter-spacing:.34em}${R} .hd i{display:none}
+${R} .hd::after{background:#ffffff40}
+${R} .col{align-items:flex-start;gap:2.2vh}
+${R} .ttl{font:900 italic clamp(28px,7vh,66px)/.98 var(--gt)!important;text-transform:uppercase;max-width:11ch;letter-spacing:0;text-shadow:1px 1px 0 #7d8596,2px 2px 0 #6b7385,3px 3px 0 #555d70,4px 4px 0 #3f4658,5px 5px 0 #2c3242,9px 10px 18px #000a!important}
+${R} .sub{margin:0;text-align:left;max-width:36ch;font:500 clamp(11px,1.7vh,15px)/1.5 var(--gt)}
+${R} .lic{width:clamp(330px,34vw,560px)!important;aspect-ratio:1.72;padding:0 0 0!important;border-radius:14px!important;background:#f2f4f7!important;color:#0b0d11;transform:perspective(900px) rotateY(11deg) rotateX(3deg) rotate(-2.5deg);transform-origin:left center;box-shadow:1px 1px 0 #b9c0cc,3px 3px 0 #a9b1bf,5px 5px 0 #98a1b1,26px 30px 50px #000c!important}
+${R} .lic .t{padding:3.4% 5%;background:#0b0d11!important;color:#fff;align-items:center;border-bottom:5px solid var(--A)}
+${R} .lic .t b{font:900 italic clamp(15px,2.6vh,24px) var(--gt);color:#fff!important}${R} .lic .t span{color:#c9ced8!important;font:700 clamp(9px,1.4vh,12px) var(--gt)}
+${R} .lic .nm{margin:auto 5% 0!important;color:#0b0d11!important;font-size:clamp(28px,6.4vh,58px)!important;border-bottom:2px solid #0b0d1130;padding-bottom:4px}
+${R} .lic .nm::before{content:"DRIVER";display:block;font:700 10px var(--gt);font-style:normal;letter-spacing:.3em;color:#69717f}
+${R} .lic .bar{display:none}
+${R} .lic .ft{margin:0!important;padding:3% 5% 4%;color:#3a414d;font:700 clamp(9px,1.4vh,12px) var(--gt)}
+${R} .lic::after{content:"";position:absolute;right:5%;top:31%;width:22%;aspect-ratio:2;background:repeating-conic-gradient(#0b0d11 0 25%,#0000 0 50%) 0 0/25% 50%;opacity:.16}
+${R} .kb{gap:7px;width:clamp(520px,47vw,760px)!important}
+${R} .k{height:clamp(36px,7vh,62px);border-radius:4px!important;background:#e9ecf1!important;color:#0b0d11!important;font:900 italic clamp(15px,2.7vh,24px) var(--gt);box-shadow:0 5px 0 #8a93a3,0 10px 14px #0008!important;transition:transform .08s,box-shadow .08s,background .08s}
+${R} .k.act{font-size:clamp(11px,1.8vh,15px)}
+${R} .k.on,${R} .k:hover{background:var(--A)!important;color:#fff!important;transform:translateY(-4px);box-shadow:0 9px 0 #1259a8,0 16px 18px #0009!important}
+${R} .k:active{transform:translateY(3px);box-shadow:0 2px 0 #1259a8!important}
+${R} .k.dim{opacity:.4}
+${R} .ft2{background:none!important;border:0!important;bottom:2.6vh;left:3.4vw!important;right:3.4vw!important;width:auto!important;box-sizing:border-box;justify-content:flex-end!important}
+@media (max-width:900px){${R}{flex-direction:column!important;align-items:center!important;justify-content:flex-end!important}${R} .kb{width:94vw!important}${R} .lic{width:min(360px,80vw)!important;transform:none}${R} .sub{display:none}}
+`;document.head.appendChild(c2)}
+
 /* the PS3 wave: slow glowing ribbons, drawn at half size; stops itself when gone() says so */
 function wave(cv,gone,fps){const g=cv.getContext('2d');const sz=()=>{cv.width=Math.max(2,innerWidth>>1);cv.height=Math.max(2,innerHeight>>1)};sz();let raf=0,last=0;const t0=performance.now();
  const loop=now=>{if(gone()){return}raf=requestAnimationFrame(loop);if(fps&&now-last<1000/fps)return;last=now;if(cv.width!==Math.max(2,innerWidth>>1))sz();const t=(now-t0)/1000,W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
