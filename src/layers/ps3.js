@@ -109,7 +109,7 @@ html body #px.v3 .pxft b{display:inline-block;margin-right:8px;padding:0 8px;bor
 /* the song card keeps to the side without the menu words */
 html body.px3d.pxR #ptNowPlaying{right:auto!important;left:var(--px,4.4vw)!important}
 html body.px3d.pxR #px.v4 .pxdesc{left:auto!important;right:5vw!important;text-align:right!important}
-html body.px3d.pxR #px.v4{background:radial-gradient(ellipse at 30% 55%,#0000 45%,#00000090 100%),linear-gradient(0deg,#000000a0,#0000 22%)!important}
+html body.px3d #px.v4,html body.px3d.pxR #px.v4{background:radial-gradient(ellipse at 50% 52%,#0000 52%,#00000088 100%),linear-gradient(0deg,#000000a0,#0000 22%)!important}html body.px3d #px.v4 .pxdesc,html body.px3d #meOpen,html body.px3d #ptNowPlaying{filter:opacity(1);transition-property:opacity,transform,filter!important;transition-duration:.35s,.5s,.18s!important}html body.px3d.pxW #px.v4 .pxdesc,html body.px3d.pxW #meOpen,html body.px3d.pxW #ptNowPlaying{filter:opacity(0)}
 html body.px3d.pxLt #px.v4 .pxdesc{color:#fff!important;text-shadow:0 1px 5px #000,0 0 2px #000!important}
 html body.px3d.pxLt #px.v4{background:linear-gradient(0deg,#000000c0,#0000 24%)!important}
 html body.px3d #pxBar{background:linear-gradient(180deg,#000,#000000f0 82%,#0009)!important}
@@ -265,12 +265,12 @@ html body #px.v4 .pxbar.lock{opacity:.4}
 html body #px.v4 .pxcur{top:12vh;right:4.4vw}
 html body #px.v4 .pxcur small{color:#8ab4e6;letter-spacing:.34em;text-shadow:none}
 html body #px.v4 .pxcur b{padding:0;font:300 clamp(24px,5vh,48px)/1 var(--gt);letter-spacing:.04em;text-shadow:none!important;background:none;color:#fff;filter:drop-shadow(0 3px 10px #000a)}
-html body #px.v4 .pxdesc{bottom:9vh;left:5vw;color:#b4c0d0;text-shadow:0 1px 6px #000;font-weight:400}
+html body #px.v4 .pxdesc{bottom:9vh;left:5vw;width:24vw;color:#b4c0d0;text-shadow:0 1px 6px #000;font-weight:400}
 html body #px.v4 .pxft{left:5vw;color:#b4c0d0;text-shadow:0 1px 6px #000}
 html body #px.v4 .pxft b{border-color:#ffffff70}
 html body #px.v4 .pxdots,html body #px.v4 .pxsh,html body #px.v4 .pxspec,html body #px.v4 .pxcur{display:none!important}
 html body.px3d #px.v4 .pxcats,html body.px3d #px.v4 .pxbars{opacity:0;pointer-events:none}
-html body.px3d #px.v4{background:radial-gradient(ellipse at 70% 55%,#0000 45%,#00000090 100%),linear-gradient(0deg,#000000a0,#0000 22%)!important}
+html body.px3d #px.v4{background:radial-gradient(ellipse at 50% 52%,#0000 52%,#00000088 100%),linear-gradient(0deg,#000000a0,#0000 22%)!important}
 html body #px.v4 .pxspec{position:absolute;right:4.4vw;top:19.5vh;width:24vw;padding:1.2vh 1vw;background:linear-gradient(270deg,#000000a0,#0000);color:#cfe0f5;font:600 clamp(9px,1.35vh,12px) var(--gt);letter-spacing:.22em;text-transform:uppercase;text-shadow:0 1px 4px #000}
 html body #px.v4 .pxspec svg{display:block;width:100%;height:auto;overflow:visible}
 html body #px.v4 .pxspec .ln{fill:none;stroke:#bcd8ff;stroke-width:1;opacity:.85}

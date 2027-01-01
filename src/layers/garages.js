@@ -72,7 +72,7 @@ const LIST=[
   tube(g,-4.35,2.95,B+.22,1.5,.05,.05,0xbfe0ff,2.4)},
  parts:[['rack',-4.35,-4.1,0],['tool_cabinet',2.15,-4.05,0],['toolbox',2.3,-4.05,0,1,1.01],['tyre_stack',4.72,-4.02,0],['drum_orange',3.85,-4.1,20,.8],['tyre_wide',5.0,-2.95,8],['ladder',5.2,1.9,90],['gas_bottle',5.12,-2.1,0],['exhaust',-3.2,-4.2,90,.5,3.3],
   ['sofa',-4.72,-2.35,90],['crate_grey',-4.9,2.9,10,.7],['paint_bucket',-4.6,-.72,0],['floor_lamp',-5.05,-1.55,90,.95],
-  /* the street */['flats_brick_a',-6.5,-22,0],['corner_cafe',4.8,-21.5,0],['flats_brick_d',-19,-21,0],['flats_brick_b',17,-22,0],['lamp_old',-3.4,-11.2,0],['lamp_old',3.6,-11.2,0],['barrel',-.4,-7.1,0],['drinks_machine',2.6,-7.2,0],['tree_b',-7.6,-12.5,0]],
+  /* the street */['city_brick_a',-7.5,-23.5,0],['corner_cafe',4.8,-21.5,0],['city_cream',-24,-23.5,0],['city_brick_b',20.5,-23.5,0],['lamp_old',-3.4,-11.2,0],['lamp_old',3.6,-11.2,0],['barrel',-.4,-7.1,0],['drinks_machine',2.6,-7.2,0],['tree_b',-7.6,-12.5,0]],
  out:{b:'asphalt',r:[[0,-10.4,90,3.2,2.2,2,0]],wet:.9}},
 {id:'dock',n:'Dockside warehouse',sub:'High windows over the harbour, room for two cars',price:65000,cars:2,
  mood:'golden',sun:[-38,20],h:6.4,floor:{b:'concrete',wet:.5,polish:1},
@@ -93,7 +93,7 @@ const LIST=[
   sign(g,'PIER 9',3.0,.9,-7.76,3.9,1.2,{c:'#f2e6d2',k:.55,ry:Math.PI/2})},
  parts:[['rack_tall',-7.45,-3.3,90],['rack_tall',-7.45,-4.85,90],['motorbike_red',-5.9,-4.6,150],['arcade_race',6.9,-2.2,-90],['arcade_red',7.1,-3.7,-90],['pinball_yellow',6.7,-5.0,-90],['jukebox',5.15,-5.55,0],['tyre_stack',-3.05,-5.4,0],['tyre_stack',-2.1,-5.4,30],['drum_orange',-4.1,-5.4,0,.85],['tool_cabinet',.1,-5.35,0],['toolbox',.2,-5.35,0,1,1.01],['tyre_wide',1.3,-5.45,90,.9],
   ['sofa',6.9,2.0,-90],['planter_big',7.1,.3,0,.42],['bicycle',-7.5,3.5,0],['crate_big',-7.0,5.2,8,.8],['book_shelf',6.4,-5.5,0,.9,3.08],['armchair',5.9,-3.1,-60,1,3.08],['lamp_shade',7.3,-3.2,0,1,3.08],['plant_tall',5.3,-5.2,0,1,3.08],
-  /* the harbour */['yacht',-30,-96,70,.8,-2.6],['cargo_ship',52,-190,80,.8,-3],['sailboat',14,-62,30,.8,-2.6],['sailboat',-6,-84,-20,.8,-2.6],['harbour_crane',-64,-120,20,1,-2],['harbour_crane',-18,-170,10,1,-2],['lighthouse',26,-150,0,1,-3]],
+  /* the harbour */['yacht',-30,-96,70,.8,-5.18],['cargo_ship',52,-190,80,.8,-5.9],['sailboat',14,-62,30,.8,-3.7],['sailboat',-6,-84,-20,.8,-3.7],['harbour_crane',-64,-120,20,1,-2],['harbour_crane',-18,-170,10,1,-2],['lighthouse',26,-150,0,1,-3]],
  out:{b:'concrete',sea:[-9,'quay'],wet:.3}},
 {id:'sky',n:'Skyline penthouse',sub:'Glass walls above the city, room for four cars',price:220000,cars:4,
  mood:'dusk',h:5,floor:{b:'dark',wet:1,polish:1},
@@ -113,7 +113,7 @@ const LIST=[
   tube(g,W-.28,H-.45,1,.03,.03,15,0xffc98a,2.2);tube(g,9.3,H-.45,B+.32,4.2,.03,.03,0xffc98a,2.2);
   sign(g,'POLY GT',3.0,.62,9.35,3.0,B+.42,{c:'#ffffff',k:1.9,ls:34})},
  parts:[['sofa_big',-8.9,-4.4,45],['lamp_shade',-10.6,-5.6,0],['plant_bamboo',-10.7,-2.6,0],['plant_bamboo',5.9,-5.9,0],['plant_tall',-.6,-5.7,0],['trophy',-4.2,-4.9,0,1,1.05],['coffee_machine',-2.1,-4.95,0,.9,1.05],['formula_car',9.35,-4.9,90,.72,.5],['gaming_chair',-3.1,-5.75,0],['stairs_spiral',10.2,3.8,0,1.1],
-  /* the city, a long way down */['tower_c',-62,-60,40,1,-41],['tower_slim',-44,-88,40,1,-42],['tower_f',-30,-64,0,1,-43],['tower_b',-14,-96,90,1,-42],['tower_d',2,-70,20,1,-40],['tower_e',18,-104,0,1,-44],['offices_curved',30,-72,20,1,-31],['tower_tall',48,-92,40,1,-37],['flats_brick_d',64,-66,20,1,-36],['tower_round',-80,-30,0,1,-39],['tower_c',-60,-14,20,1,-30],['tower_slim',-84,4,20,1,-36],['tower_f',-70,24,40,1,-32],['tower_b',-4,-150,90,1,-32],['tower_d',36,-150,0,1,-32],['tower_e',-40,-140,90,1,-32],['offices_curved',74,-130,20,1,-30],['tower_tall',-100,-80,0,1,-33]],
+  /* the city, a long way down */['city_glass',-66,-62,40,1,-62],['city_deco',-42,-88,40,1,-60],['city_slab',-30,-60,0,1,-58],['city_tall',-12,-108,0,1,-60],['city_grid',2,-68,20,1,-46],['city_deco',22,-96,0,1,-58],['city_ribbon',32,-70,20,1,-34],['city_glass',52,-94,40,1,-60],['city_brick_b',66,-66,20,1,-30],['city_slab',-84,-28,0,1,-58],['city_grid',-62,-12,20,1,-50],['city_deco',-88,6,20,1,-60],['city_ribbon',-72,28,40,1,-42],['city_tall',-4,-160,0,1,-60],['city_glass',36,-150,0,1,-60],['city_slab',-40,-140,0,1,-50],['city_grid',76,-130,20,1,-40],['city_tall',-104,-84,0,1,-60]],
  out:null}];
 /* ---------- putting one together ---------- */
 const built={};let PM=null;
@@ -132,7 +132,7 @@ function build(id){if(built[id])return built[id];const D=LIST.find(q=>q.id===id)
  return built[D.id]={D,g,floor:fl,lines,tick:t=>ticks.forEach(k=>k(t))}}
 /* the lights of a garage, put on the four lamps the career scene keeps */
 function light(D,o){const l=D.light,M=MS.MOODS[D.mood];o.hemi.color.copy(C(l.hemi[0]));o.hemi.groundColor.copy(C(l.hemi[1]));o.hemi.intensity=l.hemi[2];o.key.color.copy(C(l.key[0]));o.key.intensity=l.key[1];o.key.position.set(...l.key[2]);o.key.target.position.set(...l.key[3]);o.rim.color.copy(C(l.rim[0]));o.rim.intensity=l.rim[1];o.rim.position.set(...l.rim[2]);for(const k of['p1','p2']){o[k].color.copy(C(l[k][0]));o[k].intensity=l[k][1];o[k].position.set(...l[k][2]);o[k].distance=l[k][3];o[k].decay=1}
- const c=o.key.shadow.camera,w=D.cars>2?13:D.cars>1?11:8;c.left=-w;c.right=w;c.top=w;c.bottom=-w;c.near=1;c.far=44;c.updateProjectionMatrix();o.key.shadow.bias=-.0005;o.key.shadow.normalBias=.02;o.key.shadow.radius=D.id==='dock'?2.5:5;
+ const c=o.key.shadow.camera,w=D.cars>2?13:D.cars>1?17:8;c.left=-w;c.right=w;c.top=w;c.bottom=-w;c.near=1;c.far=44;c.updateProjectionMatrix();o.key.shadow.bias=-.0005;o.key.shadow.normalBias=.02;o.key.shadow.radius=D.id==='dock'?2.5:5;
  const f=C(M.sky[0][1]).lerp(C(M.sky[1][1]),.35);o.sc.background=f.clone();o.sc.fog=new THREE.Fog(f.getHex(),...M.fog);o.sc.fog.color.copy(f);o.sc.environment=envOf(D)}
 /* ---------- the showroom of Brand Central and the Garage: dark stone with the maker's sign, walnut either side, the city at dusk behind the glass, one big light over the turntable ---------- */
 {const H=MS.HALL,Z=-9.6,T=6.6;H.mood='dusk';H.floor={b:'dark',wet:1,polish:1};H.sign=[3.4,3.45,Z+.62];

@@ -755,7 +755,7 @@ function makePost(){
  const bright=mk('uniform sampler2D t;uniform float th;varying vec2 vUv;vec3 ok(vec3 c){return vec3(c.r>0.?min(c.r,60.):0.,c.g>0.?min(c.g,60.):0.,c.b>0.?min(c.b,60.):0.);}void main(){vec3 c=ok(texture2D(t,vUv).rgb);float l=max(c.r,max(c.g,c.b));float k=smoothstep(th,th+.55,l);gl_FragColor=vec4(c*k,1.);}',{t:{value:null},th:{value:1.7}});
  const blur=mk('uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 s=texture2D(t,vUv).rgb*.227027;vec2 o1=d*1.3846,o2=d*3.2308;s+=(texture2D(t,vUv+o1).rgb+texture2D(t,vUv-o1).rgb)*.3162+(texture2D(t,vUv+o2).rgb+texture2D(t,vUv-o2).rgb)*.0703;gl_FragColor=vec4(s,1.);}',{t:{value:null},d:{value:new THREE.Vector2()}});
  const comp=mk('uniform sampler2D tS,b0,b1,b2;uniform float bl,ex;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}vec3 ok(vec3 c){return vec3(c.r>0.?min(c.r,60.):0.,c.g>0.?min(c.g,60.):0.,c.b>0.?min(c.b,60.):0.);}void main(){vec3 c=ok(texture2D(tS,vUv).rgb)+ok(texture2D(b0,vUv).rgb*.5+texture2D(b1,vUv).rgb*.6+texture2D(b2,vUv).rgb*.7)*bl;c*=ex;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float v=smoothstep(1.05,.25,length((vUv-.5)*vec2(1.25,1.))*1.15);c*=mix(.72,1.,v);c=pow(max(c,0.),vec3(1./2.2));c+=(h(vUv*1531.)-.5)/255.;gl_FragColor=vec4(c,1.);}',{tS:{value:null},b0:{value:null},b1:{value:null},b2:{value:null},bl:{value:.4},ex:{value:.78}});
- const over=mk('uniform sampler2D t;uniform float k;varying vec2 vUv;void main(){float a=1.-smoothstep(k*1.5-.5,k*1.5,vUv.x*.72+(1.-vUv.y)*.28);gl_FragColor=vec4(texture2D(t,vUv).rgb,1.-a);}',{t:{value:null},k:{value:0}});over.transparent=true;
+ const over=mk('uniform sampler2D t;uniform float k,d;varying vec2 vUv;void main(){float x=d>0.?vUv.x:1.-vUv.x,a=1.-smoothstep(k*1.24-.24,k*1.24,x*.86+(1.-vUv.y)*.14);gl_FragColor=vec4(texture2D(t,vUv).rgb,1.-a);}',{t:{value:null},k:{value:0},d:{value:1}});over.transparent=true;
  const hdr=R.capabilities.isWebGL2&&!!R.extensions.get('EXT_color_buffer_float');
  const o={W:0,H:0,rt:{},resize(w,h){if(o.W===w&&o.H===h)return;o.W=w;o.H=h;o.held=0;for(const k in o.rt)o.rt[k].dispose();
    const opt=(s)=>({minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:false,stencilBuffer:false});
@@ -765,7 +765,7 @@ function makePost(){
   pass(m,rt){quad.material=m;R.setRenderTarget(rt);R.render(scQ,camQ)},
   /* hold(): the picture as it stands now, kept. over(k): the kept picture on top of the new one, wiped away softly from 0 to 1 */
   hold(scene,cam){o.render(scene,cam,1);o.held=1},drop(){o.held=0},
-  over(k){if(!o.held||!o.rt.X)return;over.uniforms.t.value=o.rt.X.texture;over.uniforms.k.value=k;const a=R.autoClear;R.autoClear=false;o.pass(over,null);R.autoClear=a},
+  over(k,d){if(!o.held||!o.rt.X)return;over.uniforms.d.value=d||1;over.uniforms.t.value=o.rt.X.texture;over.uniforms.k.value=k;const a=R.autoClear;R.autoClear=false;o.pass(over,null);R.autoClear=a},
   render(scene,cam,keep){const w=R.domElement.width,h=R.domElement.height;o.resize(w,h);const rt=o.rt;
    R.setRenderTarget(rt.S);R.clear();P.skyTrack&&P.skyTrack(scene,cam);R.render(scene,cam);
    bright.uniforms.t.value=rt.S.texture;o.pass(bright,rt.B);let src=rt.B.texture,sw=rt.B.width,sh=rt.B.height;

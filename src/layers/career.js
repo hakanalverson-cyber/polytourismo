@@ -211,7 +211,7 @@ function person(k){const c=castOf()[k];if(!c)return null;const w=new THREE.Group
 async function buildScene_(){GS.busy=true;const pr=f=>{try{GS.onProg&&GS.onProg(f)}catch(e){}};
  try{const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(46,16/9,.05,900);GS.sc=sc;GS.cam=cam;
   const key=new THREE.DirectionalLight(0xffffff,1);key.castShadow=true;key.shadow.mapSize.set(2048,2048);const L=GS.L={sc,key,hemi:new THREE.HemisphereLight(0xffffff,0x222222,1),rim:new THREE.DirectionalLight(0xffffff,1),p1:new THREE.PointLight(0xffffff,1,20),p2:new THREE.PointLight(0xffffff,1,20)};sc.add(L.hemi,key,key.target,L.rim,L.p1,L.p2);
-  try{if(window.GPROP_B64){const pm=garMesh(window.GPROP_B64);if(pm.laptop){pm.laptop.scale.setScalar(1.35);pm.laptop.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});sc.add(pm.laptop);GS.laptop=pm.laptop}}}catch(e){console.warn('career props',e)}
+  try{if(window.GPROP_B64){const pm=garMesh(window.GPROP_B64);if(pm.laptop){pm.laptop.scale.setScalar(1.35);pm.laptop.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});sc.add(pm.laptop);GS.laptop=pm.laptop;lapScreen(pm.laptop)}}}catch(e){console.warn('career props',e)}
   pr(.2);await new Promise(r=>setTimeout(r,16));
   try{GS.red=person('red');GS.vin=person('vin')}catch(e){console.warn('career people',e)}
   pr(.4);await new Promise(r=>setTimeout(r,16));enterRoom(GG().id);pr(.9);GS.ok=true;setCar(true);setBays()}
@@ -236,7 +236,22 @@ function carObj(id,alt,p,ry){const idx=P.modelOf(id,alt),src=typeof CAR_MODELS!=
  carLook(model,id,paintOf(id),wearOf(id));return o}
 function setCar(force){if(!GS.ok)return;const c=curCar(),L=paintOf(c.id),key=c.id+':'+c.alt+':'+JSON.stringify(L||0)+':'+Math.round(wearOf(c.id)*20)+':'+GG().id;if(!force&&GS.carKey===key&&GS.car)return;
  if(GS.car){GS.sc.remove(GS.car);GS.car=null}GS.carKey=key;const o=carObj(c.id,c.alt,SPOT.car,SPOT.carRy);if(!o){GS.carKey='';return}
- GS.sc.add(o);GS.car=o;o.updateMatrixWorld(true);GS.carBox=new THREE.Box3().setFromObject(o);navGrow();setBays()}
+ GS.sc.add(o);GS.car=o;o.updateMatrixWorld(true);GS.carBox=new THREE.Box3().setFromObject(o);lapPlace();navGrow();setBays()}
+/* the laptop stands on the hood of the car you drive, turned to the room's camera: always close, always in the same place to look for.
+   Rays from above find the flattest spot between the nose and the windscreen; a car without one (a wedge) gets it on the roof */
+const LR=new THREE.Raycaster();
+function lapPlace(){const L=GS.laptop,o=GS.car;if(!L)return;L.rotation.set(0,0,0);L.position.copy(LAPTOP.p);if(GS.room)L.rotation.y=GS.room.D.lap.ry;if(!o||!GS.carBox)return;
+ const f=V3(Math.sin(SPOT.carRy),0,Math.cos(SPOT.carRy)),s=V3(f.z,0,-f.x),M=[];o.traverse(m=>{if(m.isMesh&&!m.userData.noOL)M.push(m)});
+ const Y=(a,b)=>{LR.set(V3(SPOT.car.x+f.x*a+s.x*b,4,SPOT.car.z+f.z*a+s.z*b),V3(0,-1,0));const h=LR.intersectObjects(M,false)[0];return h?h.point.y:null};
+ let best=null;const look=(a0,a1,hood)=>{for(let a=a0;a>=a1;a-=.06)for(const b of[0,.18,-.18]){const q=[[a+.17,b],[a-.17,b],[a,b+.2],[a,b-.2],[a,b]].map(p=>Y(p[0],p[1]));if(q.some(y=>y==null))continue;const ga=(q[0]-q[1])/.34,gb=(q[2]-q[3])/.4,bump=Math.abs(q[4]-(q[0]+q[1])/2)+Math.abs(q[4]-(q[2]+q[3])/2),sc=Math.abs(ga)*1.6+Math.abs(gb)+bump*9+Math.abs(b)*.15+(hood?0:.25);if(Math.abs(ga)<.27&&Math.abs(gb)<.2&&bump<.05&&(!best||sc<best.sc))best={sc,a,b,y:Math.max(q[4],(q[0]+q[1])/2,(q[2]+q[3])/2),ga,gb}}};
+ look(2.1,.75,1);if(!best)look(.5,-.5,0);if(!best)return;
+ L.position.set(SPOT.car.x+f.x*best.a+s.x*best.b,best.y+.004,SPOT.car.z+f.z*best.a+s.z*best.b);
+ const n=V3(0,1,0).addScaledVector(f,-best.ga).addScaledVector(s,-best.gb).normalize(),c=SPOT.over.p;
+ L.quaternion.setFromUnitVectors(V3(0,1,0),n).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),Math.atan2(c.x-L.position.x,c.z-L.position.z)));L.updateMatrixWorld(true)}
+/* what its screen shows from across the room: the Marketplace, small */
+function lapScreen(L){const c=document.createElement('canvas');c.width=512;c.height=296;const g=c.getContext('2d');g.fillStyle='#eef1f5';g.fillRect(0,0,512,296);g.fillStyle='#fff';g.fillRect(0,0,512,44);g.fillStyle='#1877f2';g.font='700 26px Inter,Arial,sans-serif';g.fillText('Marketplace',18,31);g.fillRect(430,12,64,20);
+ ['#d9482b','#2f6fe0','#f0b429','#3a9a5c','#8b5cd6','#222a35'].forEach((k,i)=>{const x=18+(i%3)*162,y=60+(i/3|0)*116;g.fillStyle='#20262f';g.fillRect(x,y,150,66);g.fillStyle=k;g.beginPath();g.moveTo(x+22,y+46);g.lineTo(x+30,y+34);g.lineTo(x+52,y+30);g.lineTo(x+66,y+20);g.lineTo(x+94,y+20);g.lineTo(x+110,y+31);g.lineTo(x+130,y+36);g.lineTo(x+130,y+46);g.fill();g.fillStyle='#0c0f14';for(const w of[46,112]){g.beginPath();g.arc(x+w,y+47,8,0,7);g.fill()}g.fillStyle='#39424f';g.fillRect(x,y+74,86,9);g.fillStyle='#a7b0bd';g.fillRect(x,y+89,120,6)});
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(.3094,.179),new THREE.MeshBasicMaterial({map:t}));m.material.color.setScalar(1.25);m.position.set(0,.1127,-.1046);m.userData.noOL=1;L.add(m)}
 /* portraits for the text box: each head rendered once, front on */
 function portraits(){if(GS.pics)return;GS.pics=1;const rt=new THREE.WebGLRenderTarget(192,192);rt.texture.encoding=THREE.sRGBEncoding;const pc=new THREE.PerspectiveCamera(26,1,.05,20),fog=GS.sc.fog;GS.sc.fog=null;const hid=[GS.car,...(GS.bays||[]).map(b=>b&&b.o),...Object.values(GS.gar||{}),GS.red&&GS.red.g,GS.vin&&GS.vin.g].filter(Boolean),vis0=hid.map(o=>o.visible);
  for(const k of ['red','vin']){const pe=GS[k];if(!pe||!pe.g)continue;try{hid.forEach(o=>o.visible=o===pe.g);const g=pe.g,r0=g.rotation.y,ry=yawTo(g.position,SPOT.over.p);g.rotation.y=ry;g.updateMatrixWorld(true);
@@ -308,7 +323,7 @@ function rotW(b,axis,ang){if(!b||!ang)return;b.parent.updateWorldMatrix(true,fal
 /* talking gestures stay small and low: a nod, a shrug, a hand to the hip. Nothing that lifts the hands into the air without a reason */
 /* Nov 15 (Hakan: more animations for Nina and Vincent): a proper wave when you walk in, a hand to the chin while they think, a laugh, a shake of the head,
    a thumbs up, a clap, a hand over the face (Nina, at an ugly car), counting on the fingers (Vince, at a price) */
-const GEST={red:{idle:['look'],talk:['nod','shrug','nod','hip','think','nod','thumb']},vin:{idle:['watch','look'],talk:['nod','shrug','nod','palm','think','count']}};
+const GEST={red:{idle:['look'],talk:['nod','shrug','nod','hip','nod']},vin:{idle:['watch','look'],talk:['nod','shrug','nod','nod']}};
 const GLEN={wave:2.2,think:2.8,laugh:1.8,no:1.5,thumb:1.7,clap:2.0,facepalm:2.4,count:2.4,tap:2.4,wipe:2.2,stretch:2.6,look:2.8,watch:2.6,jacket:2.0,shift:3.0,nod:1.1,shrug:1.4,point:1.8,hip:2.0,palm:1.6,hey:1.5};
 function gesture(pe,k){if(!pe)return;pe.gs={k,t:0,d:GLEN[k]||1.5}}
 P.gcGesture=(who,k)=>gesture(GS[who],k);
@@ -516,9 +531,9 @@ function posePP(pe,k,B,t,dt,rt,fw,up,A,me,busy){if(!pe.pp){pe.pp={};for(const q 
  if(tg_&&tg_._pat&&pe.aw>.05)rotW(B.forearmR,rt,-Math.max(0,Math.sin(t*4.2))*.3*pe.aw);
  pe.lkH=tg_&&tg_._hand&&B.handR?B.handR.getWorldPosition(V3()):null}
 /* the hover label: a rounded pill with the name ("Change car" on the car) */
-function bayTags(){const w=$('gcBays');if(!w||!GS.room)return;const D=GS.room.D,free=GS.ok&&!UI.who&&!onCar()&&UI.view!=='pc'&&!UI.menu;w.classList.toggle('on',free&&D.cars>1);if(D.cars<2)return;if(w.dataset.g!==D.id){w.dataset.g=D.id;w.innerHTML=D.bays.map((_,i)=>i?`<button data-b="${i}"><i>+</i>Add a car</button>`:'').join('');w.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();act('bay'+b.dataset.b)})}
- w.querySelectorAll('button').forEach(b=>{const i=+b.dataset.b,e=!(GS.bays&&GS.bays[i]);b.hidden=!e;if(!e)return;b.classList.toggle('on',GS.hov==='bay'+i);const q=D.bays[i].p,p=V3(q[0],.35,q[1]).project(GS.cam);b.style.left=((p.x*.5+.5)*innerWidth).toFixed(1)+'px';b.style.top=((-p.y*.5+.5)*innerHeight).toFixed(1)+'px'})}
-function tags(){bayTags();const t=$('gcTag');if(!t)return;const k=!UI.who&&!onCar()&&UI.view!=='pc'&&GS.ok&&!UI.menu&&GS.hov!==BUB.who?GS.hov:null;t.classList.toggle('on',!!k);if(!k)return;
+function bayTags(){const w=$('gcBays');if(!w||!GS.room)return;const D=GS.room.D,free=GS.ok&&!UI.who&&!onCar()&&UI.view!=='pc'&&!UI.menu;w.classList.toggle('on',free);if(w.dataset.g!==D.id){w.dataset.g=D.id;w.innerHTML='<button class="pc" data-b="pc">Marketplace</button>'+D.bays.map((_,i)=>i?`<button data-b="${i}"><i>+</i>Add a car</button>`:'').join('');w.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.b==='pc'?'pc':'bay'+b.dataset.b)})}
+ w.querySelectorAll('button').forEach(b=>{if(b.dataset.b==='pc'){b.hidden=!GS.laptop;if(b.hidden)return;b.classList.toggle('on',GS.hov==='pc');const p=GS.laptop.position.clone().add(V3(0,.44,0)).project(GS.cam);b.style.left=((p.x*.5+.5)*innerWidth).toFixed(1)+'px';b.style.top=((-p.y*.5+.5)*innerHeight).toFixed(1)+'px';return}const i=+b.dataset.b,e=!(GS.bays&&GS.bays[i]);b.hidden=!e;if(!e)return;b.classList.toggle('on',GS.hov==='bay'+i);const q=D.bays[i].p,p=V3(q[0],.35,q[1]).project(GS.cam);b.style.left=((p.x*.5+.5)*innerWidth).toFixed(1)+'px';b.style.top=((-p.y*.5+.5)*innerHeight).toFixed(1)+'px'})}
+function tags(){bayTags();const t=$('gcTag');if(!t)return;const k=!UI.who&&!onCar()&&UI.view!=='pc'&&GS.ok&&!UI.menu&&GS.hov!==BUB.who&&GS.hov!=='pc'?GS.hov:null;t.classList.toggle('on',!!k);if(!k)return;
  const bi=bayIdx(k),bo=bi&&GS.bays&&GS.bays[bi];if(bi&&!bo){t.classList.remove('on');return}
  const p=bi?bo.o.position.clone().setY(1.75):k==='car'?V3(SPOT.car.x,(GS.carBox?GS.carBox.max.y:1.3)+.3,SPOT.car.z):k==='pc'?GS.laptop.position.clone().add(V3(0,.5,0)):headOf(k).add(V3(0,.36,0));p.project(GS.cam);
  const kk=k+(bo?bo.id:'');if(t.dataset.k!==kk){t.dataset.k=kk;t.innerHTML=bo?`<b>${esc_(BYID[bo.id].name)}</b><small>On show. Click to drive or swap it</small>`:k==='car'?'<b>Your car</b><small>Change it</small>':k==='pc'?'<b>Marketplace</b><small>Buy and sell used cars</small>':k==='red'?`<b>${RED.n}</b><small>${RED.role}</small>`:`<b>${VIN.n}</b><small>${VIN.role}</small>`}
@@ -738,16 +753,16 @@ const UI={who:null,view:'talk',f:0,tag:1,line:'',res:null,ch:null,menu:null};
 const tagKeys=()=>{const L=[];const at=(k,p)=>{const q=p.clone().project(GS.cam);if(Math.abs(q.x)<1.1)L.push([q.x,k])};if(GS.car)at('car',SPOT.car);for(const k of['red','vin'])if(GS[k])at(k,GS[k].g.position);if(GS.laptop)at('pc',GS.laptop.position);if(GS.room)GS.room.D.bays.forEach((b,i)=>{if(i)at('bay'+i,V3(b.p[0],.5,b.p[1]))});return L.sort((a,b)=>a[0]-b[0]).map(q=>q[1])};
 function hdr(){const g=G(),T=TIERS[tierOf(g.rep)];return `<div class="hdr"><h2>CAREER <em>${T.n}</em></h2><small>${g.wins} cleared &middot; ${fmtCr(g.earned)} earned</small><div class="sp"></div><div class="crbox"><small>CREDITS</small><b class="crv">${fmtCr(P.SV().cr)}</b></div></div>`}
 const carInfo=()=>{const c=curCar(),w=wearOf(c.id);let th='';try{th=P.carThumb?P.carThumb(c.id):''}catch(e){}
- return `<div class="th" style="${th?'background-image:url('+th+')':''}"></div><div class="tx"><small>Your car</small><h3>${esc_(c.car.name)}</h3><p><span class="cls ${c.car.cls}">${c.car.cls}</span><span>${P.pp?P.pp(c.car)+' PP':''}</span><span>${c.car.drive||''}</span></p><div class="cn${w>.2?' bad':''}"><i><u style="width:${pctOK(c.id)}%"></u></i>${w>.02?pctOK(c.id)+'% condition':'Perfect condition'}</div></div>`};
+ return `<span class="th" style="${th?'background-image:url('+th+')':''}"></span><span class="tx"><b>${esc_(c.car.name)}</b><small><em class="cls">${c.car.cls}</em>${P.pp?P.pp(c.car)+' PP':''}${c.car.drive?' &middot; '+c.car.drive:''}${w>.02?` &middot; <em class="cn${w>.2?' bad':''}">${pctOK(c.id)}% condition</em>`:''}</small></span>`};
 const rankInfo=()=>{const g=G(),ti=tierOf(g.rep),T=TIERS[ti],nx=TIERS[ti+1],k=nx?Math.max(0,Math.min(1,(g.rep-T.rep)/(nx.rep-T.rep))):1,cap=n=>n[0]+n.slice(1).toLowerCase();
- return `<div class="t"><h3>${cap(T.n)}</h3><small>${nx?(nx.rep-g.rep)+(nx.rep-g.rep===1?' win':' wins')+' to '+cap(nx.n):'Top of the sport'}</small></div><div class="sg">${TIERS.map((_,i)=>`<i><u style="width:${i<ti?100:i===ti?Math.max(6,k*100):0}%"></u></i>`).join('')}</div><p><span><small>Races cleared</small>${g.wins}</span><span><small>Career earnings</small>${fmtCr(g.earned)}</span></p>`};
-const garInfo=()=>{const D=gDef(),n=1+bayList().filter((x,i)=>i&&x).length;return `<small>Garage</small><b>${D.n}</b><span>${n} of ${D.cars} ${D.cars===1?'car':'cars'} on show</span>`};
+ return `<span class="tx"><b>${cap(T.n)}</b><small>${nx?(nx.rep-g.rep)+(nx.rep-g.rep===1?' win':' wins')+' to '+cap(nx.n):'Top of the sport'}</small></span><i class="pg"><u style="width:${k*100}%"></u></i>`};
+const garInfo=()=>{const D=gDef(),n=1+bayList().filter((x,i)=>i&&x).length;return `<span class="tx"><b>${D.n}</b><small>${n} of ${D.cars} ${D.cars===1?'car':'cars'} on show</small></span>`};
 function render(){P.gcRun=null;sec.classList.add('gcOn');buildScene().then(()=>{setCar()});setCar();const g=G();fillOffers();mktFill();const ti=tierOf(g.rep),T=TIERS[ti],nx=TIERS[ti+1];
- sec.innerHTML=hdr()+`<div class="gcVig"></div><div class="hud hudR">${rankInfo()}</div>
- <div class="gcBays" id="gcBays"></div><div class="gcTag" id="gcTag"></div><div class="gcBub" id="gcBub"></div><div class="hudB"><button class="hud hudC" id="gcCarI">${carInfo()}</button><button class="hud hudG" id="gcGarI">${garInfo()}</button></div>
+ sec.innerHTML=hdr()+`<div class="gcVig"></div>
+ <div class="gcBays" id="gcBays"></div><div class="gcTag" id="gcTag"></div><div class="gcBub" id="gcBub"></div><div class="hudB"><button class="hud hudC" id="gcCarI">${carInfo()}</button><button class="hud hudG" id="gcGarI">${garInfo()}</button><button class="hud hudR" id="gcRankI">${rankInfo()}</button></div>
  <div class="gcDlg" id="gcDlg"></div><div class="gcBox" id="gcBox"><div class="pic"></div><div class="bx"><div class="nm"><b></b><small></small></div><p class="tx"></p></div><i class="nx">&#9656;</i></div>
  <div class="foot8 gcFoot"><div class="gcPad" id="gcHint"></div></div><div class="gcMenu" id="gcMenu"></div>`;
- const ci=$('gcCarI'),gi=$('gcGarI');if(ci)ci.onclick=e=>{e.stopPropagation();ci.blur();if(!UI.who&&!onCar()&&!UI.menu)act('car')};if(gi)gi.onclick=e=>{e.stopPropagation();gi.blur();if(!UI.who&&!onCar()&&!UI.menu)garOpen()};
+ const ci=$('gcCarI'),gi=$('gcGarI'),ri=$('gcRankI');if(ri)ri.onclick=e=>{e.stopPropagation();ri.blur();if(!UI.who&&!onCar()&&!UI.menu)MENU.find(m=>m.t==='Career progress').a()};if(ci)ci.onclick=e=>{e.stopPropagation();ci.blur();if(!UI.who&&!onCar()&&!UI.menu)act('car')};if(gi)gi.onclick=e=>{e.stopPropagation();gi.blur();if(!UI.who&&!onCar()&&!UI.menu)garOpen()};
  if(UI.who)talk(UI.who,true,UI.line);else{aim();hint()}}
 function hint(){const h=$('gcHint');if(!h)return;sec.classList.toggle('talk',!!UI.who||onCar());sec.classList.toggle('cars',UI.view==='cars');
  const k=(a,b)=>`<span><u>${a}</u>${b}</span>`;
@@ -767,7 +782,7 @@ function choices(){if(UI.ch)return UI.ch;const c=curCar();if(UI.who==='red'){con
  return[{ic:'race',t:'What races have you got?',a:()=>{UI.view='offers';UI.f=0;const o=G().offers[0];if(o)setLine(pitch(o))}},
   {ic:'shop',t:'Marketplace',pz:'COMPUTER',a:()=>{UI.ch=null;say(rnd([`It's all on the computer. Go have a look.`,`Laptop's on the cart. Knock yourself out.`]));setTimeout(()=>{if(UI.who==='vin'){leave();openPC('buy')}},900);return;const l=G().mkt[0];setLine(rnd([`Marketplace. Older stuff, cheap. Some of it even runs.`,`Got a few used ones. No refunds.`,`These need a bit of love. Nina likes that sort of thing.`])+(l?' ':''))}},
   {ic:'car',t:'Brand Central',pz:'NEW',a:()=>{UI.line='';P.ui.openShow('brand',{player:0,cap:null,ret:'s8career'})}},
-  {ic:'chart',t:'How am I doing?',a:()=>{const g=G(),ti=tierOf(g.rep),nx=TIERS[ti+1];say(`${TIERS[ti].n}. ${g.wins} cleared, ${fmtCr(g.earned)} earned.`+(nx?` ${nx.rep-g.rep} more and the ${nx.n} people call.`:` Nobody's above you.`)+' '+moneyLine())}},
+  {ic:'chart',t:'How am I doing?',a:()=>{const g=G(),ti=tierOf(g.rep),nx=TIERS[ti+1];say(`${TIERS[ti].n[0]+TIERS[ti].n.slice(1).toLowerCase()}. ${g.wins} cleared, ${fmtCr(g.earned)} earned.`+(nx?` ${nx.rep-g.rep} more and the ${nx.n[0]+nx.n.slice(1).toLowerCase()} people call.`:` Nobody's above you.`)+' '+moneyLine())}},
   {ic:'bye',t:'See you later',a:()=>leave()}]}
 /* a short black fade around anything that changes the car (bringing one out, buying, selling the one you have, paint, repairs, tuning):
    the screen goes black, the change happens out of sight, the new car gets a couple of frames to draw, and the room fades back up */
@@ -802,7 +817,7 @@ function driveCar(x){const was=curCar().id;if(x.id===was){bringOut_(x);return}fa
 function bringOut_(x){
  /* back to the overview; Nina says it over her head. A car that looks like shit (bad paint, or worn out) gets an insult instead */
  const ugly=!!paintOf(x.id)||pctOK(x.id)<55;UI.who=null;UI.view='talk';UI.ch=null;UI.f=0;UI.line='';aim();const d=$('gcDlg');if(d)d.classList.remove('on');hint();P.sfx&&P.sfx('select');
- bubble('red',withName(ugly?rnd(ROAST):rnd(GOT).replace('%s',x.car.name),.4),ugly?3.4:3);gesture(GS.red,ugly?rnd(['facepalm','laugh','point']):rnd(['thumb','hey','clap']))}
+ bubble('red',withName(ugly?rnd(ROAST):rnd(GOT).replace('%s',x.car.name),.4),ugly?3.4:3);gesture(GS.red,ugly?rnd(['facepalm','laugh','point']):rnd(['nod','hip']))}
 const ROAST=[`What the FUCK is that?`,`Jesus Christ, that's ugly.`,`Oh hell no. Get that piece of shit out of here.`,`That is fucking disgusting.`,`Are you fucking kidding me?`,`What the hell did you drag in here?`,`God, that's hideous.`,`Ew. No. What the fuck.`,`That thing is a goddamn eyesore.`];
 /* ---------------- selling through Vince ----------------
    Marketplace > Sell one of yours: pick a car (not your last one), set the asking price, write a title and a description. The chance meter is
@@ -1191,7 +1206,7 @@ function mktPick(i){const l=G().mkt[i];if(!l)return;const c=BYID[l.id],pr=lPrice
 function buy(i){const g=G(),l=g.mkt[i],sv=P.SV();if(!l)return;const c=BYID[l.id],pr=lPrice(l);if(sv.cr<pr){say(`You're short. Come back with ${fmtCr(pr-sv.cr)} more.`);return}
  fadeDo(()=>{sv.cr-=pr;sv.owned[l.id]=(sv.owned[l.id]||0)|1;g.wear[l.id]=Math.max(0,Math.min(1,1-l.cond));setPaint(l.id,l.L||null);P.setSel(0,l.id,0);g.mkt.splice(i,1);P.save();$$crv();setCar();refreshCar();buy_(l);announce({ok:1,tag:'BOUGHT',h:`You bought the ${c.name}`,p:l.deal?`Talked down to ${fmtCr(pr)}. It's in your garage.`:`It's in your garage. Nina's already looking at it.`,cr:-pr})},420)}
 function buy_(l){
- say(rnd([`Pleasure.`,`It's yours. Don't call me about it.`,`Done. Keys are on the bench.`]));gesture(GS.vin,'palm');UI.view='talk';UI.f=0;drawDlg();
+ say(rnd([`Pleasure.`,`It's yours. Don't call me about it.`,`Done. Keys are on the bench.`]));gesture(GS.vin,'nod');UI.view='talk';UI.f=0;drawDlg();
  const id=l.id,bad=!!l.L;setTimeout(()=>{if(scr!=='s8career'||curCar().id!==id)return;popIn(id,bad)},1500)}
 function popIn(id,bad){const c=BYID[id],oil=Math.max(150,Math.round(fixCost(id)*.45/50)*50),paint=1200;
  const line=bad?rnd([`Dear god... that is the shittiest paintjob I've ever seen!`,`Who painted this, a toddler with a grudge? Damn.`,`Oh hell no. That paint has to go.`]):rnd([`Ooh, a project! I'll change the oil for cheap!`,`That thing's been sitting for years. I'll change the oil for cheap, at least.`,`Well, shit. It runs, I guess. I'll do the oil and the basics for cheap.`]);
@@ -1201,7 +1216,7 @@ function popIn(id,bad){const c=BYID[id],oil=Math.max(150,Math.round(fixCost(id)*
  L.push({ic:'bye',t:'Later',a:()=>{UI.ch=null;say(rnd([`Suit yourself. It'll sound like a damn coffee grinder till then.`,`Your funeral.`]))}});
  UI.who='red';UI.view='talk';UI.f=0;UI.ch=L.length>1?L:null;aim();UI.line=line;UI.ty=null;if(GS.red){GS.red.tk=2.5;gesture(GS.red,'shrug')}drawDlg();hint()}
 function talk(who,keep,line){UI.who=who;if(!keep){UI.view='talk';UI.f=0;UI.ch=null}
- aim();if(!keep&&GS[who]){const pe_=GS[who];/* the first hello of a visit is a wave */gesture(pe_,pe_.waved?(who==='red'?'hey':'nod'):'wave');pe_.waved=1}UI.line=String(line||UI.line||(who==='red'?redLine():vinLine())).replace(/Cr\.\./g,'Cr.');UI.ty=null;if(GS[who])GS[who].tk=2.5;if(who==='vin'){const g=G();if(!g.met){g.met=1;P.save()}}P.sfx&&!keep&&P.sfx('select');drawDlg();hint()}
+ aim();if(!keep&&GS[who]){const pe_=GS[who];gesture(pe_,'nod');pe_.waved=1}UI.line=String(line||UI.line||(who==='red'?redLine():vinLine())).replace(/Cr\.\./g,'Cr.');UI.ty=null;if(GS[who])GS[who].tk=2.5;if(who==='vin'){const g=G();if(!g.met){g.met=1;P.save()}}P.sfx&&!keep&&P.sfx('select');drawDlg();hint()}
 function leave(){UI.who=null;UI.line='';UI.view='talk';UI.ch=null;aim();const d=$('gcDlg');if(d)d.classList.remove('on');const b=$('gcBox');if(b)b.classList.remove('on');P.sfx&&P.sfx('back');hint()}
 function act(k){if(k==='pc'){openPC('buy');return}if(bayIdx(k)){openBay(bayIdx(k));return}if(k==='car'){P.sfx&&P.sfx('select');openCars()}else if(k)talk(k)}
 function say(t){setLine(t)}
@@ -1257,7 +1272,7 @@ function pickC_(){const pe=GS[UI.who];if(pe&&!pe.gs&&UI.view!=='tune')gesture(pe
  if(UI.view==='cars'){bringOut(UI.f);return}
  if(UI.view==='tune'){if(UI.f>=P.TUNE.length){tuneDone();aim();drawDlg();hint()}return}
  const c=choices()[UI.f];if(c){const v0=UI.view;c.a();if(UI.who&&scr==='s8career'){if(UI.view!==v0)aim();drawDlg();hint()}}}
-function refreshCar(){const e=$('gcCarI'),q=$('gcGarI');if(e)e.innerHTML=carInfo();if(q)q.innerHTML=garInfo();$$crv()}
+function refreshCar(){const e=$('gcCarI'),q=$('gcGarI'),r=$('gcRankI');if(r)r.innerHTML=rankInfo();if(e)e.innerHTML=carInfo();if(q)q.innerHTML=garInfo();$$crv()}
 function $$crv(){sec.querySelectorAll('.crv').forEach(e=>e.textContent=fmtCr(P.SV().cr))}
 P.gcRender=()=>{render();return true};
 /* hovering and clicking in the room */
@@ -1318,8 +1333,8 @@ function back(){try{P.cleanupRace()}catch(e){}const r=UI.res;UI.res=null;P.gcRun
 function retry(){const id=P.gcRun&&P.gcRun.o.id;try{P.cleanupRace()}catch(e){}UI.res=null;P.gcRun=null;const g=G(),i=g.offers.findIndex(o=>o.id===id);if(i<0){render();show('s8career');return}start(i)}
 
 /* ---------------- the career menu (Esc in the garage): career is its own game, so leaving is a choice, not a key press ---------------- */
-const MENU=[{ic:'back',t:'Back to the garage',a:()=>menuClose()},{ic:'car',t:'Garages',a:()=>garOpen(1)},{ic:'chart',t:'Career progress',a:()=>{menuClose();talk('vin');const g=G(),ti=tierOf(g.rep),nx=TIERS[ti+1];say(`${TIERS[ti].n}. ${g.wins} cleared, ${fmtCr(g.earned)} earned.`+(nx?` ${nx.rep-g.rep} more and the ${nx.n} people call.`:` Nobody's above you.`))}},
- {ic:'bye',t:'Leave career',sub:'Back to the main menu. Everything is saved.',a:()=>{UI.menu=null;menuDraw();P.sfx&&P.sfx('back');show('menu')}}];
+const MENU=[{ic:'back',t:'Back to the garage',a:()=>menuClose()},{ic:'car',t:'Garages',a:()=>garOpen(1)},{ic:'chart',t:'Career progress',a:()=>{menuClose();talk('vin');const g=G(),ti=tierOf(g.rep),nx=TIERS[ti+1];say(`${TIERS[ti].n[0]+TIERS[ti].n.slice(1).toLowerCase()}. ${g.wins} cleared, ${fmtCr(g.earned)} earned.`+(nx?` ${nx.rep-g.rep} more and the ${nx.n[0]+nx.n.slice(1).toLowerCase()} people call.`:` Nobody's above you.`))}},
+ {ic:'bye',t:'Leave career',sub:'Back to the main menu. Everything is saved.',a:()=>{UI.menu=null;menuDraw();P.sfx&&P.sfx('back');P.careerLeave()}}];
 function menuOpen(){UI.menu={f:0};GS.hov=null;P.sfx&&P.sfx('select');menuDraw();hint()}
 function menuClose(){if(UI.menu&&UI.menu.gar&&UI.menu.from){UI.menu={f:1};P.sfx&&P.sfx('back');menuDraw();hint();return}UI.menu=null;P.sfx&&P.sfx('back');menuDraw();hint()}
 /* the garages you can move to: three pictures, the price, how many cars each one shows */
@@ -1343,10 +1358,10 @@ const TIPS_LD=[['Nina','Brake in a straight line, then turn. The car can only do
 let LD=null;
 /* the loading screen is the game's own start-up screen (build.py's #ptBoot, whose style stays in the page), with CAREER for POLY GT and the
    same slideshow of car stills */
-function ldShow(){if(!LD){LD=document.createElement('div');LD.id='gcBoot';document.body.appendChild(LD);
+function ldShow(title){if(!LD){LD=document.createElement('div');LD.id='gcBoot';document.body.appendChild(LD);
   const bs=document.getElementById('ptBootSt'),st=document.createElement('style');st.textContent=(bs?bs.textContent.replace(/#ptBoot/g,'#gcBoot'):'')+'#gcBoot{display:none;z-index:99980}#gcBoot.on{display:flex}#gcBoot.out{opacity:0}';document.head.appendChild(st)}
  const g=G(),T=TIERS[tierOf(g.rep)];clearTimeout(LD._t);
- LD.className='';LD.innerHTML=`<div class="bs"></div><div class="bv"></div><div class="lg">Career</div><div class="st"></div><div class="bp"><div class="bl"><span></span><b>0%</b></div><div class="bt"><u></u></div></div>`;
+ LD.className='';LD.innerHTML=`<div class="bs"></div><div class="bv"></div><div class="lg">${title||'Career'}</div><div class="st"></div><div class="bp"><div class="bl"><span></span><b>0%</b></div><div class="bt"><u></u></div></div>`;
  void LD.offsetWidth;LD.classList.add('on');sec.classList.add('ld');ldSlide(true)}
 function ldSlide(first){if(!LD||!LD.classList.contains('on')||LD.classList.contains('out'))return;const L=(window.GC_BOOTBG&&window.GC_BOOTBG.length?window.GC_BOOTBG:window.PT8_BOOTBG)||[],s=LD.querySelector('.bs');{const t=TIPS_LD[LD._t_=((LD._t_==null?Math.random()*TIPS_LD.length|0:LD._t_)+1)%TIPS_LD.length],e=LD.querySelector('.st');if(e)e.innerHTML='<b>'+t[0]+'</b>'+esc_(t[1])}if(!L.length||!s)return;
  LD._i=first?Math.random()*L.length|0:((LD._i|0)+1)%L.length;let x=L[LD._i];const m=x.charAt(1)===','?x.charAt(0):'';if(m)x=x.slice(2);
@@ -1364,6 +1379,11 @@ async function loadCareer(){const t0=performance.now();ldShow();ldProg(.04);GS.o
   refreshCar();if(GS.ok){try{R.compile(GS.sc,GS.cam)}catch(e){}if(!GS.pics)portraits()}ldProg(.96);await tick0()}catch(e){console.warn('career load',e)}
  ldProg(1);const left=2400-(performance.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left));ldHide()}
 
+/* back to the main menu: the same screen, up until the menu has its scene built and has drawn it a few times */
+P.careerLeave=()=>{if(LD&&LD.classList.contains('on')&&!LD.classList.contains('out'))return;const go=async()=>{const t0=performance.now();ldShow('Main menu');document.body.classList.add('gcOut');ldProg(.06);if(P.blackOut)setTimeout(()=>P.blackOut(450),60);await new Promise(r=>setTimeout(r,500));ldProg(.3);await tick0();
+ try{show('menu')}catch(e){console.warn('leave career',e)}for(let i=0;i<16;i++){await new Promise(r=>requestAnimationFrame(r));ldProg(.35+.6*(i+1)/16)}
+ const left=1900-(performance.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left));ldProg(1);await new Promise(r=>setTimeout(r,180));ldHide();setTimeout(()=>document.body.classList.remove('gcOut'),420)};if(P.blackIn)P.blackIn(260).then(go);else go()};
+addEventListener('keydown',e=>{if(document.body.classList.contains('gcOut')){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* ---------------- entering, keys, back ---------------- */
 P.careerEnter=()=>{P.sfx&&P.sfx('select');for(const k_ of['red','vin'])if(GS[k_])GS[k_].waved=0;P.ui.ST.ret='menu';const g=G();UI.who=g.met?null:'vin';UI.view='talk';UI.f=0;UI.ch=null;UI.menu=null;UI.line='';UI.tag='car';
  /* Nov 15: the menu fades to black, the career loading screen comes up out of the black */

@@ -5,6 +5,8 @@ import sys,json,struct,math,random,numpy as np
 D=open(sys.argv[1],'rb').read();n=struct.unpack_from('<I',D)[0];META=json.loads(D[4:4+n]);o=4+n;SZ={};BOX={}
 for key,name,group,nv,nt,sc in META:
     v=np.frombuffer(D,'<i2',nv*3,o).reshape(-1,3)*sc;o+=nv*6;o+=-(nv*6)%4;o+=nv*4;w=4 if nv>65535 else 2;o+=nt*3*w;o+=-(nt*3*w)%4;SZ[key]=v.max(0)-v.min(0)
+import re,os
+for q in json.loads(re.search(r'const T=(\[.*?\n\]);',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../src/layers/menucity.js')).read(),re.S).group(1)):SZ[q[0]]=np.array([q[2],50.,q[3]]);META.append([q[0],q[1],'City',0,1500,1])   # our own buildings
 C=dict(cnt='LAMBORGHINI COUNTACH',f40='FERRARI F40',r34='NISSAN SKYLINE GT-R R34',sup='TOYOTA SUPRA A80 (JTCC)',gt2='PORSCHE 911 GT2 RS',f1='MCLAREN F1 GTR',dia='LAMBORGHINI DIABLO',vey='BUGATTI VEYRON',p918='PORSCHE 918 SPYDER',c3='CHEVROLET CORVETTE C3',hur='LAMBORGHINI HURACAN',chg='DODGE CHARGER R/T',ave='LAMBORGHINI AVENTADOR SV',mur='LAMBORGHINI MURCIELAGO',zon='PAGANI ZONDA R',r8='AUDI R8',s15='NISSAN SILVIA S15',nsx='HONDA NSX (NA1)',evo='MITSUBISHI LANCER EVO X',gt350='SHELBY GT350 (1965)',dmc='DELOREAN DMC-12',amg='MERCEDES-AMG GT',vip='DODGE VIPER (GEN 5)',m3='BMW M3 (E90)',mar='FERRARI 575M MARANELLO',bird='PLYMOUTH SUPERBIRD',ven='LAMBORGHINI VENENO',t930='PORSCHE 911 TURBO (930)',rwb='PORSCHE 911 CARRERA RWB')
 r2=lambda v:[round(float(x),2) for x in v]
 class S:
@@ -57,11 +59,11 @@ TREES=['tree_b','tree_c','tree_d','tree_a']
 
 # 1. the avenue at night, wet
 s=scene('avenue','Downtown avenue','night',dict(b='asphalt',r=[[0,0,0,8,5,4,0]],wet=.85))
-s.side(['theatre','flats_brick_a','tower_c','offices_curved','tower_b','bank','tower_tall','tower_slim','tower_f','tower_d'],13.5,24,-250);s.side(['corner_cafe','shop_brick','flats_brick_d','tower_d','offices_blue','tower_f','flats_brick_b','tower_e','tower_slim','tower_b'],13.5,24,-250,False)
-s.put('tower_round',0,-330,0,1.6);s.put('tower_tall',-38,-320,0,1.3);s.put('tower_slim',36,-310,0,1.5)
+s.side(['city_brick_b','city_ribbon','city_brick_a','city_deco','city_grid','city_glass','city_cream','city_slab'],13.5,30,-250,True,1.2);s.side(['city_cream','city_brick_c','city_grid','city_brick_a','city_glass','city_ribbon','city_deco','city_brick_b'],13.5,30,-250,False,1.2)
+s.put('city_tall',0,-300,0,1.25);s.put('city_tall',-46,-310,0,1);s.put('city_deco',44,-300,0,1.3)
 for z in range(8,-200,-24): s.put('lamp_double' if 0 else 'lamp_b',-9,z,0);s.put('lamp_b',9,z-12,180)
-for z in range(-4,-90,-24): s.put('tree_b',-11.4,z,0);s.put('tree_c',11.4,z-12,0)
-s.put('bus_stop',-11,-9,90);s.put('bus',5.6,-46,180);s.put('school_bus',-5.8,-70,0)
+for z in range(-4,-130,-24): s.put('tree_b',-11.4,z,0,.8);s.put('tree_b',11.4,z-12,0,.8)
+s.put('bus',5.6,-62,180)
 s.cars(('ave',-.2,0,-14),('r34',-4.2,-6.5,-6),('f40',3.6,-8,-4),('sup',-.6,-16,0))
 s.shot((3.6,.95,8.6),(-.7,1.15,-3),(2.5,1.05,8.8),None,34,'l');s.shot((-6.4,.6,5.6),(1.2,1.3,-5),(-5.6,.7,6.2),None,36,'r',[('zon',1.4,-1.4,24),('gt2',5.2,-8,10),('nsx',-3.6,-12,6)])
 s.shot((.4,3.4,13),(0,2.4,-9),(.4,2.5,12),None,40,'l',[('f1',0,0,0),('p918',3.9,-3.4,0),('vey',-3.9,-3.4,0),('ven',0,-8.5,0)])
@@ -77,7 +79,7 @@ s.shot((3.9,.9,7.4),(-.5,1.5,-3),(3.1,1,7.9),None,36,'l');s.shot((-4.4,.55,5.8),
 
 # 3. harbour at sunset
 s=scene('harbour','Harbour','sunset',dict(b='concrete',sea=[-15,'quay'],wet=.45))
-s.put('yacht',14,-34,62,1,-1.6);s.put('cargo_ship',-70,-75,80,1.3,-2);s.put('tugboat',-31,-22,-70,1,-1.3);s.put('sailboat',-12,-36,40,1.2,-3);s.put('sailboat',50,-70,10,1.3,-3.2);s.put('lighthouse',64,-120,0,1.6,-1);s.put('cliff_sand',70,-130,0,.9,-6);s.put('oil_rig',-10,-230,20,1.4,-4)
+s.put('yacht',14,-34,62,1,-6.1);s.put('cargo_ship',-70,-75,80,1.3,-8.65);s.put('tugboat',-31,-22,-70,1,-3.65);s.put('sailboat',-12,-36,40,1.2,-4.8);s.put('sailboat',50,-70,10,1.3,-5.08);s.put('lighthouse',64,-120,0,1.6,-1);s.put('cliff_sand',70,-130,0,.9,-6);s.put('oil_rig',-10,-230,20,1.4,-4)
 for x in (-40,-20,20,42): s.put('lamp_a',x,-13.5,0)
 s.put('container_blue',-22,-4,80);s.put('containers',34,-4,90,.9);s.put('dock_crane',-30,-8.5,0,1.5);s.put('dock_crane',52,-9,0,1.5)
 s.scatter(['barrel','crate','barrel'],9,(-16,-11,-11,-4),(.9,1.2));s.scatter(['barrel','crate'],6,(12,17,-12,-6))
@@ -87,7 +89,7 @@ s.shot((1.8,1.2,10.6),(-.2,1.7,-3),(.8,1.3,10.8),None,34,'l');s.shot((-7.5,.6,6.
 # 4. coast road, golden hour
 s=scene('coast','Coast road','golden',dict(b='sand',r=[[0,1.5,90,5,0,2,0]],sea=[-20,'beach']))
 for x in range(-60,61,11): s.put(s.r.choice(['palm_tall','palm_a','palm_bent']),x+s.r.uniform(-2,2),-6.4+s.r.uniform(-.8,.4),s.r.uniform(0,360),s.r.uniform(.95,1.3) )
-s.put('volcano_low',110,-260,0,2.2,-5);s.put('cliff_green',-130,-220,70,1.7,-6);s.put('hill_big',20,-330,0,2,-8);s.put('sailboat',-16,-70,60,1.2,-2.4);s.put('sailboat',34,-95,-20,1.2,-2.4);s.put('speedboat',14,-36,70,1,-.6)
+s.put('volcano_low',110,-260,0,2.2,-5);s.put('cliff_green',-130,-220,70,1.7,-6);s.put('hill_big',20,-330,0,2,-8);s.put('sailboat',-16,-70,60,1.2,-3.33);s.put('sailboat',34,-95,-20,1.2,-3.33);s.put('speedboat',14,-36,70,1,-0.88)
 s.scatter(['rock_a','rock_b','rock_c'],9,(-40,40,-16,-8),(.5,1.2));s.scatter(['bush_a','palm_b'],14,(-45,45,-12,-5.8),(.5,.9));s.put('camper',15,-10.5,-60)
 s.cars(('amg',0,1,-62),('hur',5.2,-1.6,-70))
 s.shot((-5.4,.8,9.6),(-.2,1.6,-1.5),(-4.2,.9,9.8),None,34,'l');s.shot((-5.6,.6,7.4),(.4,1.9,-3),(-4.8,.7,7.8),None,36,'r',[('c3',0,.4,52),('vip',5.6,-1.4,60)]);s.shot((0,.5,8.4),(.2,1.4,-4),(1.4,.55,8.4),None,40,'l',[('t930',.4,.4,-18),('dia',-4.8,-.2,-18)])
@@ -155,7 +157,7 @@ s.cars(('vey',0,0,-40),('ven',-5,-3.8,-40),('ave',4.2,-6.4,-40))
 s.shot((1.6,1.1,12),(0,2.2,-4),(.7,1.2,12.1),None,34,'l');s.shot((-7,.55,7),(.6,2.3,-4),(-6.2,.6,7.5),None,36,'r',[('f1',0,-.2,32),('p918',5,-4,36)])
 
 # 12. under the pyramids
-s=scene('pyramids','Pyramids','sunset',dict(b='sand'),sun=[34,6])
+s=scene('pyramids','Pyramids','sunset',dict(b='sand'),sun=[9,6])
 s.put('pyramid',-34,-170,45,1.5,-2);s.put('pyramid',70,-230,45,1.7,-2);s.put('pyramid_step',150,-210,20,1,-2);s.put('sphinx',34,-64,-70,.75,-1);s.put('obelisk',-12,-24,0,.8);s.put('obelisk',14,-24,0,.8)
 s.scatter(['palm_tall','palm_a','palm_bent'],22,(-60,60,-60,-9),(1,1.4),.5,lambda x,z:abs(x)>16);s.scatter(['rock_b','rock_c','rock_e'],24,(-45,45,-50,-7),(.3,1),.3)
 s.cars(('dia',0,0,-36),('mur',-5,-3.8,-36),('cnt',4.2,-6.4,-36))
@@ -163,7 +165,7 @@ s.shot((1.8,.9,10.6),(0,2.1,-4),(.9,1,10.8),None,34,'l');s.shot((-6.6,.5,6.8),(.
 
 # 13. the launch site
 s=scene('launch','Launch site','dusk',dict(b='concrete',wet=.6),sun=[10,-2])
-s.put('shuttle',9,-44,0,1.5);s.put('mast_red',-5,-46,0,1.5);s.put('mast_red',24,-48,0,1.5);s.put('water_tower',-36,-60,0,1.5);s.put('dark_offices',48,-70,-20,1.2);s.put('silo',-22,-34,0,1.3);s.put('silo',-14,-35,0,1.3);s.put('radar_tower',-50,-50)
+s.put('shuttle',9,-44,0,1.5);s.put('mast_red',-5,-46,0,1.5);s.put('mast_red',24,-48,0,1.5);s.put('water_tower',-36,-60,0,1.5);s.put('city_ribbon',50,-74,-20,1);s.put('silo',-22,-34,0,1.3);s.put('silo',-14,-35,0,1.3);s.put('radar_tower',-50,-50)
 for x in (-24,-10,24,38): s.put('lamp_double',x,-24)
 s.row(['barrier_b'],-17,-40,40,1.4)
 s.cars(('p918',0,0,-34),('vey',4.2,-6.2,-34),('dmc',-4.8,-3.8,-34))
@@ -223,25 +225,25 @@ for s in ALL:  # nobody twice in one place
     w=random.Random(s.d['id']+'p').sample(range(21),21);s.d['ppl']=[[w[i],*q[1:]] for i,q in enumerate(PPL.get(s.d['id'],[]))]
 # ---------- the camera: every place gets looks of different kinds, and the game never shows the same kind twice in a row ----------
 # kind: height, distance, how far the car's nose points away from the camera, lens, how high to aim, (push in, slide, rise) during the shot
-V={'low':(.5,7.4,34,36,1.15,(.8,.5,.1)),'high':(3.5,11.5,30,32,.5,(1.0,.6,-.7)),'front':(.62,9.2,5,30,1.2,(1.3,.0,.05)),'side':(.95,10.2,84,31,1.1,(.2,1.5,0)),'rear':(1.05,8.2,150,35,1.15,(.7,-.7,.15)),'rearlow':(.45,7.0,172,38,1.3,(.5,.4,.1)),
-   'tele':(1.35,24,24,13.5,.95,(3.0,.3,.1)),'close':(.82,5.3,52,36,.85,(.3,.6,.0)),'top':(7.6,11.5,42,34,.1,(1.0,.9,-.5)),'wide':(1.5,14.5,18,44,2.2,(1.6,.0,.2)),'ground':(.28,6.2,58,42,1.25,(.4,.5,.05))}
+V={'low':(.75,9.6,34,36,1.15,(.8,.5,.1)),'high':(3.5,11.5,30,32,.5,(1.0,.6,-.7)),'front':(.8,10.4,8,31,1.2,(1.3,.0,.05)),'side':(.95,10.2,84,31,1.1,(.2,1.5,0)),'rear':(1.15,10,150,33,1.15,(.7,-.7,.15)),'rearlow':(.9,9.4,165,34,1.3,(.5,.4,.1)),
+   'tele':(1.35,24,24,13.5,.95,(3.0,.3,.1)),'quarter':(1.3,10.6,38,32,1.,(.9,.5,.1)),'top':(7.6,11.5,42,34,.1,(1.0,.9,-.5)),'wide':(1.5,14.5,18,44,2.2,(1.6,.0,.2)),'hip':(.95,10,62,32,1.05,(.6,.9,.05))}
 # which looks a place gets: (kind, camera swing in degrees, where the nose goes: 1 left / -1 right, cars behind [x,z,turn from the first car])
 B2=[(-3.6,-6.2,8),(3.7,-9.2,-6)];BL=[(-3.4,-6.4,6)];BR=[(3.6,-6.6,-6)];ROW=[(3.3,-3.4,0),(-3.3,-3.4,0),(0,-8.2,0)];PAIR=[(2.9,-4.6,0)]
 LOOK={
  'avenue':[('low',8,1,B2),('top',-14,-1,BR),('rear',10,-1,BL),('wide',0,1,ROW)],
- 'chinatown':[('close',-12,-1,BL),('front',6,1,BR),('high',10,1,B2),('rearlow',-5,1,BL)],
+ 'chinatown':[('quarter',-12,-1,BL),('front',6,1,BR),('high',10,1,B2),('rearlow',-5,1,BL)],
  'harbour':[('side',4,1,[(.6,-5.2,0)]),('low',-14,-1,B2),('tele',6,1,PAIR),('top',12,1,BL)],
- 'coast':[('ground',10,1,[(4.6,-3.4,10)]),('side',-4,-1,[(-1.2,-5.0,0)]),('high',-10,-1,[(4.4,-4.2,8)]),('front',-8,1,[(4.4,-4.8,0)])],
- 'raceday':[('front',-4,-1,ROW),('rear',-10,1,BR),('close',14,1,BL),('tele',-5,-1,B2)],
- 'oldtown':[('wide',6,-1,[(4.2,-4.2,18),(-4.6,-5.2,-14)]),('ground',-12,-1,BR),('side',0,1,[(1.0,-5.0,0)])],
- 'desert':[('tele',-4,1,BR),('ground',12,1,BL),('rear',-12,1,BR),('front',3,-1,[])],
- 'winter':[('high',-8,-1,BL),('low',12,1,BR),('rearlow',5,-1,BL),('close',-10,-1,[])],
+ 'coast':[('hip',10,1,[(4.6,-3.4,10)]),('side',-4,-1,[(-1.2,-5.0,0)]),('high',-10,-1,[(4.4,-4.2,8)]),('front',-8,1,[(4.4,-4.8,0)])],
+ 'raceday':[('front',-4,-1,ROW),('rear',-10,1,BR),('quarter',14,1,BL),('tele',-5,-1,B2)],
+ 'oldtown':[('wide',6,-1,[(4.2,-4.2,18),(-4.6,-5.2,-14)]),('hip',-12,-1,BR),('side',0,1,[(1.0,-5.0,0)])],
+ 'desert':[('tele',-4,1,BR),('hip',12,1,BL),('rear',-12,1,BR),('front',3,-1,[])],
+ 'winter':[('high',-8,-1,BL),('low',12,1,BR),('rearlow',5,-1,BL),('quarter',-10,-1,[])],
  'castle':[('side',-3,-1,[(.8,-5.0,0)]),('top',10,1,[(4.4,-4.6,10)]),('low',-10,-1,BR)],
- 'fair':[('wide',-4,1,B2),('close',12,1,BL),('rear',8,-1,BR),('front',0,-1,PAIR)],
- 'airfield':[('front',5,1,ROW),('tele',8,-1,B2),('side',3,1,[(-.6,-5.2,0)]),('ground',-14,-1,BR)],
+ 'fair':[('wide',-4,1,B2),('quarter',12,1,BL),('rear',8,-1,BR),('front',0,-1,PAIR)],
+ 'airfield':[('front',5,1,ROW),('tele',8,-1,B2),('side',3,1,[(-.6,-5.2,0)]),('hip',-14,-1,BR)],
  'pyramids':[('low',10,1,[(4.4,-4.4,8)]),('wide',-6,-1,ROW),('high',12,1,BL)],
- 'launch':[('ground',8,1,BR),('high',-12,-1,[(4.4,-4.6,8)]),('rear',-6,1,BL)],
- 'pass':[('rearlow',-6,1,BL),('tele',5,1,BR),('close',10,1,BL),('low',-12,-1,BR)]}
+ 'launch':[('hip',8,1,BR),('high',-12,-1,[(4.4,-4.6,8)]),('rear',-6,1,BL)],
+ 'pass':[('rearlow',-6,1,BL),('tele',5,1,BR),('quarter',10,1,BL),('low',-12,-1,BR)]}
 N=dict(
  euro=['FERRARI 288 GTO','FERRARI F40','FERRARI 458 ITALIA','FERRARI F430','FERRARI ENZO','FERRARI 599 GTB','LAMBORGHINI HURACAN','LAMBORGHINI AVENTADOR SV','LAMBORGHINI MURCIELAGO','LAMBORGHINI SESTO ELEMENTO','BUGATTI VEYRON','BUGATTI DIVO','PAGANI ZONDA C12','PAGANI ZONDA R','KOENIGSEGG JESKO','PORSCHE 918 SPYDER','MASERATI GRANTURISMO','ASTON MARTIN DBS','ASTON MARTIN VANQUISH','ALFA ROMEO 8C','JAGUAR F-TYPE','MERCEDES-AMG GT R','MERCEDES-AMG GT','AUDI R8','BMW I8','LAMBORGHINI VENENO','HENNESSEY VENOM F5','W MOTORS LYKAN HYPERSPORT'],
  jdm=['NISSAN SKYLINE GT-R R34','NISSAN SKYLINE GT-R R32','NISSAN SKYLINE GT-R R33','NISSAN SKYLINE (C110)','NISSAN SILVIA S15','NISSAN SILVIA S14','NISSAN 240SX','NISSAN GT-R (R35)','NISSAN 350Z','NISSAN Z (RZ34)','MAZDA RX7','MAZDA RX-7 VEILSIDE','MAZDA RX-8','MAZDA MX-5 MIATA','HONDA NSX (NA1)','HONDA CIVIC TYPE R (EK9)','TOYOTA SPRINTER TRUENO AE86','NISSAN 300ZX (Z32)','TOYOTA GT86','SUBARU BRZ','SUBARU WRX STI (GD)','SUBARU IMPREZA WRX','MITSUBISHI LANCER EVO VI','MITSUBISHI LANCER EVO IX','MITSUBISHI LANCER EVO X','ACURA RSX','TOMMY KAIRA ZZ','PORSCHE 911 CARRERA RWB','DATSUN 240Z'],

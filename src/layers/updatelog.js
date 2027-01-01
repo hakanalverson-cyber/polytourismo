@@ -3,6 +3,13 @@
 'use strict';
 const P=window.PT8;
 P.LOG=[
+ {v:'0.06',d:'Jan 1, 2027',t:'Cleaner main menu and career',items:[
+ 'Main menu: the buttons are slim 3D words on the edge of the picture and only the chosen one has a silver tab, so the cars stay in view. They change sides together with the wipe.',
+ 'Main menu: new city buildings with straight rows of windows and lit shops, no more close-ups, and nobody stands under the buttons or in front of the first car.',
+ 'Headlights only glow when they point towards you, and the light on the road is one soft pool.',
+ 'Career: smaller panels, lists and titles. The laptop lies on the hood of your car with a Marketplace label.',
+ 'Nina has a proper face, Vince has sunglasses that fit, and the boats at the warehouse sit in the water.',
+ 'Leaving career has a loading screen, and all loading pictures are new.']},
  {v:'0.05',d:'Jan 1, 2027',t:'New career garages',items:[
  'Career has a new garage: a brick workshop on a side street. Two more are for sale: a dockside warehouse that shows 2 cars and a skyline penthouse that shows 4. Click an empty spot, pick a car, and it is parked there.',
  'Nina and Vince are new people. Your rank, your car and your garage have new panels, and the lists, tuning and career menu match Brand Central.',

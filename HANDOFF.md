@@ -281,3 +281,12 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - **Loading screens:** `assets/bootbg` and `assets/careerbg`, rendered by `tools/menu/loadshots.js` from scenes that are not in the menu.
 - The stat bars and the gearing chart are one pentagon (`x9Penta` in ui.js). Barn finds are off (`BARNS={}` in barn.js).
 - `.hud` has `pointer-events:none` for the race: a clickable panel with that class needs `auto` (the career panels were dead to the mouse because of it). Test buttons with a real mouse, not with `.click()`.
+
+## Round 74 (Jan 1, v0.06): cleaner main menu and career
+- **City buildings** are our own now: `src/layers/menucity.js` draws ten of them from one table (`scenes.py` reads the same table for the sizes). Their windows carry their own number in the vertex attribute `k` (.6 to 1.4), so a light always fills a whole window. Pack towers and flats are not used in new scenes.
+- **Buttons** (cinema.js): a strip of 5 x .84 plates at the edge, `P.LBOFF` is how far the picture moves over for them. Not chosen = only the word (transparent texture with a side of its own), chosen = silver tab.
+- **Framing:** `fit(s)` in cinema.js turns and widens every built-in shot until the first car is clear of the strip, and hides people under the words, at the edge or in front of the car. Scenes the player made are left alone. `under()` makes `next()` avoid shots with a car under the strip.
+- **Wipe:** the old picture is held with its buttons, the new ones come in with the wipe (`ST.dir`). To look at it, freeze `__cin.ST.mix` with a getter; do not change `PT8.STUK` while it runs, a new size drops the held picture.
+- **Lamp glows** have a direction (`dr` in `MS.halos`) and fade out from the side. Lamps by the camera do not light the floor.
+- **Career:** hud strip `.hudB`, `P.careerLeave` (loading screen on the way out), `lapPlace()` puts the laptop on the hood, label in `#gcBays button.pc`.
+- Boats: `MS.afloat` gives the height of the waterline.
