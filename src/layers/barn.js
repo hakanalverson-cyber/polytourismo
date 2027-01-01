@@ -3,7 +3,9 @@
 'use strict';
 const P=window.PT8,PI=Math.PI;
 /* map name -> which car sleeps there and roughly where to look along the lap */
-const BARNS={'Quarry Circuit':{car:'c29',frac:.30,side:1},'Canyon Viaduct':{car:'c66',frac:.55,side:-1},'Coastal Run':{car:'c130',frac:.40,side:1},'Alpine Pass':{car:'c44',frac:.62,side:-1}};
+/* 0.05: barn finds are switched off for now (Hakan). The four spots, for when they come back:
+   {'Quarry Circuit':{car:'c29',frac:.30,side:1},'Canyon Viaduct':{car:'c66',frac:.55,side:-1},'Coastal Run':{car:'c130',frac:.40,side:1},'Alpine Pass':{car:'c44',frac:.62,side:-1}} */
+const BARNS={};
 P.BARNS=BARNS;P.BARN_IDS=Object.values(BARNS).map(b=>b.car);
 P.CARS.forEach(c=>{if(P.BARN_IDS.includes(c.id))c.barn=true});
 const sv=()=>P.SV();

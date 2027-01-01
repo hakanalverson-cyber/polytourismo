@@ -1011,8 +1011,8 @@ const barHTML=b=>{const pc=Math.round((b[3]-1)*100),w=Math.round(b[1]*100),w0=Ma
  else if(pc<0){ex=`<s class="dn" style="left:${w}%;width:${Math.max(1,w0-w)}%"></s>`;lbl=` <b class="dl dn">${pc}%</b>`}
  return `<div class="bar"><span>${b[0]}</span><i><u style="width:${Math.min(w,w0)}%"></u>${ex}</i><em>${b[2]}${lbl}</em></div>`};
 function tuneHTML(car){const t=P.tuneGet(car.id,SR.alt);
- return `<div class="tune"><div class="th"><b>TUNING</b><button class="btn sm" id="tuReset"><span>Reset</span></button></div>`+P.TUNE.map(d=>{const v=t[d.k],pips=[];for(let i=-d.r;i<=d.r;i++)pips.push(`<i class="${i===0?'ctr ':''}${(v>0&&i>0&&i<=v)||(v<0&&i<0&&i>=v)?'on':''}"></i>`);
-  return `<div class="tr"><span>${d.n}</span><button class="btn sm" data-k="${d.k}" data-d="-1"><span>&lsaquo;</span></button><div class="pp5">${pips.join('')}</div><button class="btn sm" data-k="${d.k}" data-d="1"><span>&rsaquo;</span></button><em>${v===0?'STOCK':v<0?d.lo:d.hi}${v&&d.r>1?' '+Math.abs(v):''}</em></div>`}).join('')+`<div class="tn">${P._tuneMsg?'<b style="color:var(--ac2)">'+P._tuneMsg+'</b><br>':''}Each step away from stock costs ${fmtCr(P.tuneBase(car.id))} x level (reset is free). Applies to races &amp; events; Time Attack runs stock.</div></div>`}
+ return `<div class="tune"><div class="th"><b>Tuning</b><button class="btn sm" id="tuReset"><span>Reset</span></button></div>`+P.TUNE.map(d=>{const v=t[d.k],pips=[];for(let i=-d.r;i<=d.r;i++)pips.push(`<i class="${i===0?'ctr ':''}${(v>0&&i>0&&i<=v)||(v<0&&i<0&&i>=v)?'on':''}"></i>`);
+  return `<div class="tr"><span>${d.n}</span><button class="btn sm" data-k="${d.k}" data-d="-1"><span>&lsaquo;</span></button><div class="pp5">${pips.join('')}</div><button class="btn sm" data-k="${d.k}" data-d="1"><span>&rsaquo;</span></button><em>${(t=>t[0]+t.slice(1).toLowerCase())(v===0?'STOCK':v<0?d.lo:d.hi)}${v&&d.r>1?' '+Math.abs(v):''}</em></div>`}).join('')+`<div class="tn">${P._tuneMsg?'<b style="color:var(--ac2)">'+P._tuneMsg+'</b><br>':''}Each step away from stock costs ${fmtCr(P.tuneBase(car.id))} x level (reset is free). Applies to races &amp; events; Time Attack runs stock.</div></div>`}
 /* ---- Garage and Brand Central: one showroom. Brand Central opens on a wall with every maker (or every car), then that maker's showroom ---- */
 const x9Tabs=()=>{if(SR.kind==='brand')return[];
  if(SR.rally||SR.trk)return(SR.trk?['PRO','CLUB','OWNED']:['WRC','CASUAL','OWNED']).map(k=>[k,k==='OWNED'?'Your cars':k==='WRC'?'WRC':k[0]+k.slice(1).toLowerCase()]);
@@ -1038,10 +1038,15 @@ const x9Region=mk=>{const k=MKC[mk]||'XX';return k==='US'?2:k==='JP'||k==='KR'?0
 const x9Makers=()=>{const g={};showList().forEach(c=>{const m=makerOf(c);(g[m]=g[m]||[]).push(c)});return X9RG.map((r,i)=>[r[0],Object.keys(g).filter(m=>x9Region(m)===i).sort().map(m=>[m,g[m]])])};
 function x9TabStep(d){const t=SR.kind==='brand'?x9Makers().flatMap(r=>r[1].map(q=>q[0])):x9Tabs().map(a=>a[0]),i=t.indexOf(x9Tab());x9SetTab(t[(i+d+t.length)%t.length])}
 const x9Nice=k=>k.length<4||k==='SSC'?k:k.replace(/[A-Z]+/g,w=>w[0]+w.slice(1).toLowerCase());
-function x9Gears(gt){const max=gt[gt.length-1]*1.12,W=300,H=58,n=gt.length;let h=`<svg viewBox="0 0 ${W} ${H+14}" class="x9gr">`;for(const v of [50,100,150,200].filter(v=>v<max)){const y=H-v/max*H;h+=`<line class="g" x1="0" x2="${W}" y1="${y}" y2="${y}"/><text x="${W}" y="${y-2}" text-anchor="end">${v}</text>`}
- /* each gear as its own saw-tooth: where the revs fall back when it shifts up */
- const X=i=>i/n*(W-26);let d='';gt.forEach((v,i)=>{d+=`${i?'L':'M'}${X(i).toFixed(1)} ${(H-(i?gt[i-1]:0)/max*H).toFixed(1)}L${X(i+1).toFixed(1)} ${(H-v/max*H).toFixed(1)}`});h+=`<path d="${d}L${X(n)} ${H}L0 ${H}Z" class="f"/><path d="${d}"/>`;gt.forEach((v,i)=>{h+=`<circle cx="${X(i+1)}" cy="${H-v/max*H}" r="2.2"/><text x="${X(i+1)}" y="${H+11}" text-anchor="middle">${i+1}</text>`});return h+'</svg>'}
-const x9Bar=b=>{const pc=Math.round((b[3]-1)*100);return `<div class="x9b"><span>${b[0]==='Accel'?'0 to 60':b[0]}</span><i><u style="width:${(b[1]*100).toFixed(1)}%"></u>${pc?`<s style="left:${(b[4]*100).toFixed(1)}%"></s>`:''}</i><em>${b[2]}${pc?`<small class="${pc>0?'up':'dn'}">${pc>0?'+':''}${pc}%</small>`:''}</em></div>`};
+/* five points, one per stat: how far out the shape reaches is how good the car is there. A tuned car shows the factory shape as a dashed line behind it */
+const X9O=[0,1,3,4,2],X9S=['Top speed','0 to 60','Braking','Off-road','Handling'];
+function x9Penta(bars){const W=300,H=262,cx=150,cy=142,R=96,at=(i,r)=>{const a=-Math.PI/2+i*Math.PI*2/5;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]},poly=f=>X9O.map((b,i)=>at(i,f(bars[b],i)).map(v=>v.toFixed(1)).join(',')).join(' '),len=v=>R*(.1+.9*v);
+ let h=`<svg viewBox="0 0 ${W} ${H}" class="x9pn">`;for(const k of[1,.75,.5,.25])h+=`<polygon class="g${k===1?' o':''}" points="${X9O.map((_,i)=>at(i,R*k).map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`;
+ X9O.forEach((_,i)=>{const[x,y]=at(i,R);h+=`<line class="g" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`});
+ if(bars.some(b=>Math.abs(b[3]-1)>.004))h+=`<polygon class="s" points="${poly(b=>len(b[4]))}"/>`;
+ h+=`<g class="v"><polygon class="f" points="${poly(b=>len(b[1]))}"/>${X9O.map((b,i)=>{const[x,y]=at(i,len(bars[b][1]));return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6"/>`}).join('')}</g>`;
+ X9O.forEach((q,i)=>{const b=bars[q],[x,y]=at(i,R+12),an=i===0?'middle':i<3?'start':'end',pc=Math.round((b[3]-1)*100),yy=i===0?y-17:i===1||i===4?y-4:y+4;
+  h+=`<text x="${x.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="${an}">${X9S[i]}</text><text class="n" x="${x.toFixed(1)}" y="${(yy+16).toFixed(1)}" text-anchor="${an}">${b[2]}${pc?`<tspan class="${pc>0?'up':'dn'}" dx="4">${pc>0?'+':''}${pc}%</tspan>`:''}</text>`});return h+'</svg>'}
 const x9Cv=c=>`<canvas width="336" height="200" data-id="${c.id}"></canvas>`;
 function x9Thumbs(box,lazy){if(box._io){box._io.disconnect();box._io=null}const put=cv=>{const t=THC.get(cv.dataset.id);if(t){cv.getContext('2d').drawImage(t,0,0,cv.width,cv.height);return}THQ.push({cv,id:cv.dataset.id});pumpThumbs()};
  THQ.length=0;if(lazy){box._io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){box._io&&box._io.unobserve(e.target);put(e.target)}}),{root:box,rootMargin:'200px'});$$('canvas',box).forEach(cv=>box._io.observe(cv))}else $$('canvas',box).forEach(put)}
@@ -1104,7 +1109,7 @@ function x9Render(){const sh=$('s8show');let el=$('x9');
  el.querySelector('.x9info').innerHTML=`${brand&&!SR.direct?`<div class="x9nav"><button data-a="back"><i></i>All makers</button><span></span><button data-ms="-1" aria-label="Previous maker"><i></i></button><button data-ms="1" aria-label="Next maker"><i class="r"></i></button></div>`:''}
  <div class="x9mk">${P.LOGO?P.LOGO(mk,40):''}<span>${x9Nice(mk)}</span></div><h1 class="x9nm ${model.length>14?'long':''}">${model}</h1>
  <div class="x9tags"><span><small>Class</small>${car.cls}</span><span><small>PP</small>${P.pp(car)}</span><span><small>Drive</small>${car.drive}</span><span><small>Type</small>${car.type}</span></div>
- <div class="x9bs">${sb.bars.map(x9Bar).join('')}</div><h4>Gearing<small>mph in each gear</small></h4>${x9Gears(sb.gt)}
+ ${x9Penta(sb.bars)}
  <div class="x9buy">${SR.flow?`<input id="x9nm" maxlength="12" spellcheck="false" placeholder="Name (P${SR.player+1})" value="${((ST.names||[])[SR.player]||'').replace(/[<>&"]/g,'')}">`:''}
  ${ptabs.length>1?`<div class="x9pl">${ptabs.map((b,i)=>`<button data-p="${i}" class="${i===SR.player?'on':''}">P${i+1}</button>`).join('')}</div>`:''}
  <div class="x9pr">${owned?'<b class="ok">In your garage</b>':car.barn?'<b class="ok">Barn find, not found yet</b>':SR.rally||SR.trk?'<b class="ok">Free to use</b>':`<b>${fmtCr(car.price)}</b>${note?`<small class="${sv.cr<car.price?'no':''}">${note}</small>`:''}`}</div>
@@ -1135,12 +1140,10 @@ ${X} #x9 .x9mk{display:flex;align-items:center;gap:12px;font-size:1.05em;font-we
 ${X} #x9 .x9mk svg,${X} #x9 .x9mk img{height:clamp(20px,3.6vh,36px)!important;width:auto;max-width:70px;object-fit:contain;color:#fff}${X} #x9 .x9mk .mklogo.img{width:auto!important;height:auto!important}
 ${X} #x9 .x9nm{all:unset;display:block;margin:1vh 0 1.6vh;font:300 clamp(24px,4.4vh,44px)/1.06 var(--gt);letter-spacing:-.015em;color:#fff}${X} #x9 .x9nm.long{font-size:clamp(20px,3.4vh,34px)}
 ${X} #x9 .x9tags{display:flex;gap:1.3vw;padding:0 0 1.5vh;border-bottom:1px solid #ffffff1a}${X} #x9 .x9tags span{font-size:1.1em;font-weight:500;white-space:nowrap}${X} #x9 .x9tags small{display:block;margin-bottom:3px;font-size:.72em}
-${X} #x9 .x9bs{padding:1.3vh 0 .4vh}${X} #x9 .x9b{display:grid;grid-template-columns:5.6em 1fr 5.4em;align-items:center;gap:10px;padding:.55vh 0}${X} #x9 .x9b span{color:#b6bfcc}${X} #x9 .x9b em{font-style:normal;font-weight:500;text-align:right;white-space:nowrap}
-${X} #x9 .x9b i{position:relative;height:3px;background:#ffffff22}${X} #x9 .x9b u{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8fa3ba,#fff);transition:width .35s cubic-bezier(.2,.8,.2,1)}${X} #x9 .x9b s{position:absolute;top:-4px;bottom:-4px;width:1.5px;background:var(--A2)}
-${X} #x9 .x9b small{margin-left:5px;color:#7ee2a0}${X} #x9 .x9b small.dn{color:#ff9a8c}
-${X} #x9 h4{all:unset;display:flex;justify-content:space-between;margin:1vh 0 .6vh;color:#b6bfcc}
-${X} #x9 svg.x9gr{width:100%;flex:0 1 auto;min-height:0;max-height:10vh}
-${X} #x9 .x9gr .g{stroke:#ffffff1c;stroke-width:1}${X} #x9 .x9gr text{font:400 8px var(--gt);fill:#8f99a8}${X} #x9 .x9gr path{fill:none;stroke:#dfe6ef;stroke-width:1.3}${X} #x9 .x9gr path.f{fill:#ffffff0d;stroke:none}${X} #x9 .x9gr circle{fill:#fff}
+${X} #x9 svg.x9pn{width:100%;flex:1 1 auto;min-height:0;max-height:46vh;margin:1.6vh 0;overflow:visible}
+${X} #x9 .x9pn .g{fill:none;stroke:#ffffff1f;stroke-width:1}${X} #x9 .x9pn .o{stroke:#ffffff5c;fill:#ffffff08}${X} #x9 .x9pn .s{fill:none;stroke:#c3cbd7;stroke-width:1.1;stroke-dasharray:3 3}
+${X} #x9 .x9pn .f{fill:#2f9fe859;stroke:#7cc8ff;stroke-width:1.8;stroke-linejoin:round}${X} #x9 .x9pn circle{fill:#fff}${X} #x9 .x9pn .v{transform-origin:150px 142px;animation:x9pn .5s cubic-bezier(.2,.85,.25,1)}@keyframes x9pn{from{transform:scale(.2);opacity:0}}
+${X} #x9 .x9pn text{font:400 11.5px var(--gt);fill:#aeb7c4}${X} #x9 .x9pn .n{font:600 15px var(--gt);fill:#fff}${X} #x9 .x9pn .up{fill:#7ee2a0;font-size:10px}${X} #x9 .x9pn .dn{fill:#ff9a8c;font-size:10px}
 ${X} #x9 .x9buy{margin-top:auto;padding-top:1.4vh;flex:none}
 ${X} #x9 .x9pr{display:flex;flex-direction:column;gap:5px;margin-bottom:1.5vh}${X} #x9 .x9pr b{font:300 clamp(20px,3.5vh,34px)/1 var(--gt);letter-spacing:-.01em}${X} #x9 .x9pr b.ok{font-size:clamp(14px,2.1vh,20px);font-weight:400}${X} #x9 .x9pr small{font-size:.92em}${X} #x9 .x9pr small.no{color:#ffab9e}
 ${X} #x9 input{pointer-events:auto;width:100%;box-sizing:border-box;background:#0006;border:1px solid #ffffff2e;color:#fff;font:400 15px var(--gt);padding:10px 12px;margin-bottom:10px;outline:0}${X} #x9 input:focus{border-color:var(--A2)}
@@ -1237,7 +1240,7 @@ $('shAct').onclick=()=>{const car=BYID[SR.id];
  else{const it=showList().find(c=>c.id===car.id);if(!it||it.off||!P.owns(car.id,SR.alt))return;if(SR.rally){const sv=P.SV();(sv.rsel=sv.rsel||[])[SR.player]={id:car.id,alt:SR.alt?1:0};P.save()}else if(SR.trk){const sv=P.SV();(sv.tsel=sv.tsel||[])[SR.player]={id:car.id,alt:SR.alt?1:0};P.save()}else P.setSel(SR.player,car.id,SR.alt);P.sfx('select');
   if(SR.flow){if(SR.player<ST.players-1){openShow('garage',{player:SR.player+1,cap:null,ret:'s8setup',rally:SR.rally,track:SR.trk,flow:true});return}ST.rstep=2;$('suGo').click();ST.rstep=1;return}
   leaveShow();}};
-(function(){const el=$('s8show');let lx=0;el.addEventListener('pointerdown',e=>{if(e.target.closest('.lst,.stat,.bot,.hdr,.gtstrip,.gtmk'))return;SR.drag=true;lx=e.clientX;el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!SR.drag)return;const d=e.clientX-lx;lx=e.clientX;SR.ang+=d*.01;SR.vel=d*.5});el.addEventListener('pointerup',()=>{SR.drag=false});el.addEventListener('pointercancel',()=>{SR.drag=false})})();
+(function(){const el=$('s8show');let lx=0;el.addEventListener('pointerdown',e=>{/* the new screen turns the car by itself (.x9drag); grabbing the pointer here ate every button press on it */if(el.classList.contains('x9')||e.target.closest('button,input,.lst,.stat,.bot,.hdr,.gtstrip,.gtmk'))return;SR.drag=true;lx=e.clientX;el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!SR.drag)return;const d=e.clientX-lx;lx=e.clientX;SR.ang+=d*.01;SR.vel=d*.5});el.addEventListener('pointerup',()=>{SR.drag=false});el.addEventListener('pointercancel',()=>{SR.drag=false})})();
 
 /* ================= RESULTS ================= */
 /* ---------- leaderboard: podium + full table with best lap, driver, car and a title for each driver ---------- */

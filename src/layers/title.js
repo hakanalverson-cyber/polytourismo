@@ -38,12 +38,13 @@ body.ptTitle #menu{opacity:0!important;pointer-events:none!important}
 #ptTitle .sl{position:absolute;left:0;right:0;top:50%;height:0;z-index:-1;pointer-events:none}
 #ptTitle .sl i{position:absolute;height:1px;width:22vw;left:-25vw;background:linear-gradient(90deg,transparent,#ffffffaa,transparent);opacity:0}
 #ptTitle.on .sl i{animation:ptStreak 3.8s cubic-bezier(.5,0,.5,1) infinite}
+#ptTitle.ov .pr{left:4.5vw;right:auto;bottom:5.4vh;margin:0;font:500 clamp(15px,2.5vh,26px)/1 var(--gt,Inter,system-ui,sans-serif);letter-spacing:0;text-transform:none;color:#fff;text-shadow:0 1px 12px #000c}#ptTitle.ov .vv,#ptTitle.ov .sl{display:none}
 #ptTitle.ov{background:none}#ptTitle.ov .bg,#ptTitle.ov .sh,#ptTitle.ov .gr,#ptTitle.ov .lg,#ptTitle.ov .sub,#ptTitle.ov .st,#ptTitle.ov .ln,#ptTitle.ov .tk,#ptTitle.ov .cap,#ptTitle.ov .bar{display:none}
 @keyframes ptKB{from{transform:scale(1.14) translate(var(--x0),var(--y0))}to{transform:scale(1.02) translate(var(--x1),var(--y1))}}
 @keyframes ptStreak{0%{left:-25vw;opacity:0}10%{opacity:.9}60%{opacity:.6}100%{left:105vw;opacity:0}}
 @keyframes ptSheen{0%,50%{background-position:175% 0}100%{background-position:-175% 0}}
 @keyframes ptBlink{0%,100%{opacity:.25}50%{opacity:1}}`;document.head.appendChild(st);
-const d=document.createElement('div');d.id='ptTitle';d.innerHTML='<div class="bg"></div><div class="sh"></div><div class="gr"></div><div class="sl">'+[[-14,0],[9,1.3],[-4,2.4],[17,.7],[-21,3.1]].map(([y,t])=>'<i style="top:'+y+'vh;animation-delay:'+t+'s"></i>').join('')+'</div><div class="bar t"></div><div class="bar b"></div><div class="lg">POLY<i>GT</i></div><div class="sub">GRAND TOUR</div><div class="st"></div><div class="ln"></div><div class="pr">PRESS ANY BUTTON</div><div class="cap"></div><div class="tk"></div><div class="vv">MOTOR DIVISION</div>';
+const d=document.createElement('div');d.id='ptTitle';d.innerHTML='<div class="bg"></div><div class="sh"></div><div class="gr"></div><div class="sl">'+[[-14,0],[9,1.3],[-4,2.4],[17,.7],[-21,3.1]].map(([y,t])=>'<i style="top:'+y+'vh;animation-delay:'+t+'s"></i>').join('')+'</div><div class="bar t"></div><div class="bar b"></div><div class="lg">POLY<i>GT</i></div><div class="sub">GRAND TOUR</div><div class="st"></div><div class="ln"></div><div class="pr">Press any button</div><div class="cap"></div><div class="tk"></div><div class="vv">MOTOR DIVISION</div>';
 document.body.appendChild(d);document.body.classList.add('ptTitle');
 /* stills behind the title, Brand Central style: the action shots on the real circuits when the build has them, slowly drifting
    (Ken Burns) and crossfading, with the circuit's name in the corner */

@@ -3,6 +3,12 @@
 'use strict';
 const P=window.PT8;
 P.LOG=[
+ {v:'0.05',d:'Jan 1, 2027',t:'New career garages',items:[
+ 'Career has a new garage: a brick workshop on a side street. Two more are for sale: a dockside warehouse that shows 2 cars and a skyline penthouse that shows 4. Click an empty spot, pick a car, and it is parked there.',
+ 'Nina and Vince are new people. Your rank, your car and your garage have new panels, and the lists, tuning and career menu match Brand Central.',
+ 'Main menu: the buttons are glass plates that change sides with every scene. No car comes back within three scenes, no angle comes twice in a row, and the headlights glow where each car really has its lamps.',
+ 'Brand Central and Garage: every button works with the mouse again, a five point chart shows what a car is good at, and the showroom is rebuilt.',
+ 'New loading screens with their own scenes, and a new Now playing card. Barn finds are off for now.']},
  {v:'0.04',d:'Jan 1, 2027',t:'New menus and your own backgrounds',items:[
  'The main menu has 14 new places and 38 camera shots, from a city avenue at night to a mountain pass in the mist, with real skies, lit windows, wet roads and people.',
  'Background editor: press B on the main menu to move buildings, trees, cars and people, change the sky, light, road and water, and set the camera for each look. Save it to your menu, or copy it out as a code and send it to a friend.',

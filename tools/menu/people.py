@@ -65,6 +65,7 @@ def pick(pred,count,seed):
     return out,len(l)
 def stand(name,d): return 'sitting' not in name and 'walking' not in name and 1.5<d[1]<2.05 and d[0]<1.0 and d[2]<1.0
 chosen,have=pick(stand,21,7);print('standing to choose from',have,'chosen',[q[5] for q in chosen])
+chosen[17]=people[451]  # was the man in the black suit: he and the mechanic only exist as Vince and Nina now (tools/career/cast.py)
 out=bytearray(struct.pack('<I',len(chosen)))
 for P,C,t,lo,hi,name in chosen:
     used,inv=np.unique(t.ravel(),return_inverse=True);V=P[used].copy();V-=[(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2]

@@ -272,3 +272,12 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - cinema.js `capShine` limits lamp shine on cars in the menu sets (`CAP`, off in races). In `envScene` nothing may be transparent: the blend writes into the exponent of the light map and the room turns black.
 - **Garage / Brand Central** (`x9*` in ui.js) stand in the showroom scene `hall`; Brand Central opens on a wall of makers, then All cars with filters.
 - **Look:** blocky 3D words on the main menu only. Everything else: one top bar, dark glass, thin large titles, silver for the chosen answer, blue for the one main button (end of ui3.js). Pause and results take the arrow keys.
+
+## Round 73 (Jan 1, v0.05): career garages, plates, loading scenes
+- **Main menu buttons** are 3D glass plates now (cinema.js), centred top to bottom. `next()` picks the next scene: sides alternate, no car within 3 scenes, no camera kind twice in a row (`PAST`, readable as `__cin.PAST`). To test a press, find the plate with `__cin.pick(x,y)`; the DOM rows are not where the plates are.
+- **Headlights:** `P.carLamps(car)` reads the lamp spots from each car's own mesh.
+- **Career garages** are in `src/layers/garages.js` (`P.GRG.LIST`): workshop (free, 1 car), dock (65,000, 2), sky (220,000, 4). State is `SV().gc.gar={id,own,bays}`; empty spots fill themselves with owned cars, the player picks with a click on a spot. The same file builds the showroom (`MS.hallShell`) of Garage and Brand Central. Shop pictures: `assets/garages`.
+- **Nina and Vince** are two people of the people pack, kept out of the menu crowd. Blob: `packs/career_cast.bin` (`tools/career/cast.py`), never commit it.
+- **Loading screens:** `assets/bootbg` and `assets/careerbg`, rendered by `tools/menu/loadshots.js` from scenes that are not in the menu.
+- The stat bars and the gearing chart are one pentagon (`x9Penta` in ui.js). Barn finds are off (`BARNS={}` in barn.js).
+- `.hud` has `pointer-events:none` for the race: a clickable panel with that class needs `auto` (the career panels were dead to the mouse because of it). Test buttons with a real mouse, not with `.click()`.

@@ -107,7 +107,7 @@ html body #px.v3 .pxft{position:absolute;left:50%;bottom:0;transform:translateX(
 html body #px.v3 .pxft b{display:inline-block;margin-right:8px;padding:0 8px;border:1px solid #ffffffa0;border-radius:12px!important;font-weight:700}
 /* top bar: a dark strip with status pills */
 /* the song card keeps to the side without the menu words */
-html body.px3d.pxR #ptNowPlaying{right:auto!important;left:24px!important}
+html body.px3d.pxR #ptNowPlaying{right:auto!important;left:var(--px,4.4vw)!important}
 html body.px3d.pxR #px.v4 .pxdesc{left:auto!important;right:5vw!important;text-align:right!important}
 html body.px3d.pxR #px.v4{background:radial-gradient(ellipse at 30% 55%,#0000 45%,#00000090 100%),linear-gradient(0deg,#000000a0,#0000 22%)!important}
 html body.px3d.pxLt #px.v4 .pxdesc{color:#fff!important;text-shadow:0 1px 5px #000,0 0 2px #000!important}
@@ -533,7 +533,9 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
  const spec=n=>{const c=P.CARS.find(q=>q.name===n);const el=M&&M.querySelector('.pxspec');if(!el)return;if(!c){el.innerHTML='';return}
   const row=(l,k)=>{const v=Math.round(100*(+c[k]||0)/mx(k));return '<div class="r"><span>'+l+'</span><em><i style="--v:'+v+'%"></i></em><b>'+v+'</b></div>'};
   el.innerHTML='<div class="hd"><span>CLASS <b>'+c.cls+'</b></span><span>'+(c.type||'')+'</span><span><b>'+(c.drive||'')+'</b></span></div>'+BP+row('TOP SPEED','top')+row('ACCELERATION','acc')+row('GRIP','grip')+row('BRAKING','brk')};
- let gen=0;const sync=()=>{try{const ci_=window.__cin;if(!ci_||!ci_.setLabels||!M)return;const c=cats[ci],its=c.items();ci_.setLabels(lvl?{gen:ci_.__g=(ci_.__g||0)+(window.__lbDirty?1:0),main:its.map(q=>q.l).concat(['Back']),sel:ii,sub:[],ssel:0,lock:its.map(q=>!!q.lock).concat([false])}:{gen:ci_.__g=(ci_.__g||0)+(window.__lbDirty?1:0),main:cats.map(q=>q.n),sel:ci,sub:[],ssel:0,lock:[]});window.__lbDirty=0;document.body.classList.toggle('px3d',!!ci_.hasLabels())}catch(e){}};
+ /* a short fact on the right of each button */
+ const note=k=>{try{const sv=P.SV();if(k==='career'||k==='car'){const n=P.gcTier&&P.gcTier().n;return n?n[0]+n.slice(1).toLowerCase():''}if(k==='garage'){const n=Object.values(sv.owned||{}).filter(v=>v>0).length;return n+(n===1?' car':' cars')}if(k==='brand')return new Set(P.CARS.map(c=>c.name.split(' ')[0])).size>20?'37 makers':'';if(k==='driver')return sv.name||'';if(k==='log')return'v'+(P.VERSION||'')}catch(e){}return''};
+ let gen=0;const sync=()=>{try{const ci_=window.__cin;if(!ci_||!ci_.setLabels||!M)return;const c=cats[ci],its=c.items();ci_.setLabels(lvl?{gen:ci_.__g=(ci_.__g||0)+(window.__lbDirty?1:0),main:its.map(q=>q.l).concat(['Back']),sel:ii,sub:[],ssel:0,lock:its.map(q=>!!q.lock).concat([false])}:{gen:ci_.__g=(ci_.__g||0)+(window.__lbDirty?1:0),main:cats.map(q=>q.n),note:cats.map(q=>note(q.k)),sel:ci,sub:[],ssel:0,lock:[]});window.__lbDirty=0;document.body.classList.toggle('px3d',!!ci_.hasLabels())}catch(e){}};
  const mark=()=>{window.__lbDirty=1;sync()};
  const nm=()=>{if(!M)return;sync();try{const cur=window.__cin&&window.__cin.cur,n=cur&&cur.cars&&cur.cars[0]&&cur.cars[0][0];if(n&&n!==shown){shown=n;const b=M.querySelector('.pxcur b');b.classList.remove('sw');void b.offsetWidth;b.textContent=n;b.classList.add('sw')}}catch(e){}};
  addEventListener('keydown',e=>{if(!M||busy_||typeof scr==='undefined'||scr!=='menu'||document.getElementById('ps3Reg')||document.body.classList.contains('gxAsking'))return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;

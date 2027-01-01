@@ -204,23 +204,73 @@ def check(s):
     return bad
 # where the people stand, [who, x, z, turn]. Picked so each look shows some: beside the cars, in sight of the camera, clear of the words, in no wall and in no car of another look
 PPL={
-    'avenue':[[3,2.3,-3.5,-17],[18,-1.1,-3.9,12],[5,-0.15,-4.15,-53],[7,-3,0.5,62],[15,-2.05,0.25,-53],[15,-2.2,-2.5,19],[2,-1.9,-3.45,-12]],
-    'chinatown':[[13,2.7,-2,-25],[0,3.65,-2.25,-53],[3,-2.1,-2.1,28],[11,-3.05,-2.35,53],[16,1.5,-3.5,-8],[3,2.45,-3.75,-53]],
-    'harbour':[[18,2.5,-3,-23],[5,3.45,-3.25,-53],[7,-2.5,-2.5,15],[15,-3.45,-2.75,53],[15,0.4,-3,-31],[2,1.35,-3.25,-53]],
-    'coast':[[13,-2.5,-1.5,18],[0,-2.2,-2.45,-12],[3,-1,-3.6,-2],[11,-0.05,-3.85,-53],[16,2.4,-2.6,-24],[3,1.45,-2.85,53],[18,3,-4.1,-15],[5,3.95,-4.35,-53]],
-    'raceday':[[7,-1,-3.5,0],[15,-0.05,-3.75,-53],[15,-3,-2.6,27],[2,-3.95,-2.85,53],[13,-3.9,-0.5,45],[0,-4.85,-0.75,53]],
-    'oldtown':[[3,3.5,-0.5,-46],[11,4.45,-0.75,-53],[16,-3,-2.2,22],[3,-2.05,-2.45,-53]],
-    'desert':[[18,2.5,-1.5,-33],[5,3.45,-1.75,-53],[7,-2,-2.8,22],[15,-2.95,-3.05,53],[15,1.6,-3.5,-12],[2,2.55,-3.75,-53]],
-    'winter':[[13,3.1,-1.5,-34],[0,4.05,-1.75,-53],[3,-2,-2.5,24],[11,-1.05,-2.75,-53],[16,-3.5,-0.5,45],[3,-2.55,-0.75,-53]],
-    'castle':[[18,3.5,-0.5,-47],[5,4.45,-0.75,-53],[7,-2.8,-1.7,26],[15,-3.75,-1.95,53]],
-    'fair':[[15,3.5,-0.5,-46],[2,4.45,-0.75,-53],[13,-3,-2.3,22],[0,-2.05,-2.55,-53]],
-    'airfield':[[3,3.5,0,-54],[11,4.45,-0.25,-53],[16,-3,-2.2,20],[3,-2.05,-2.45,-53]],
-    'pyramids':[[18,3.5,0,-54],[5,4.45,-0.25,-53],[7,-3,-2.2,21],[15,-2.05,-2.45,-53]],
-    'launch':[[15,3.5,-0.5,-47],[2,4.45,-0.75,-53],[13,-3,-2.2,22],[0,-2.05,-2.45,-53]],
-    'pass':[[3,2.4,-1.5,-32],[11,3.35,-1.75,-53],[16,-2,-2.1,27],[3,-2.95,-2.35,53],[18,1.6,-3.5,-12],[5,2.55,-3.75,-53]],
+    'avenue':[[3,3,-0.3,-62],[11,3.95,-0.55,-53],[16,2,-2.8,-23],[3,1.05,-3.05,53],[18,-3.5,0.2,60],[5,-4.45,-0.05,53]],
+    'chinatown':[[7,-3,-1.8,44],[15,-3.95,-2.05,53],[15,3,-1.8,-37],[2,3.95,-2.05,-53],[13,2,-3.3,-25],[0,2.95,-3.55,-53]],
+    'harbour':[[3,4,-6.8,-22],[11,4.95,-7.05,-53],[16,-3.5,0.7,72],[3,-4.45,0.45,53]],
+    'coast':[[18,-3,-1.8,40],[5,-3.95,-2.05,53],[7,3,0.7,-71],[15,3.95,0.45,-53],[15,-1.5,-3.3,15],[2,-0.55,-3.55,-53]],
+    'raceday':[[13,1.5,-3.3,-21],[0,0.55,-3.55,53]],
+    'oldtown':[[3,3.5,-0.3,-53],[11,4.45,-0.55,-53],[16,4.5,-8.8,-21],[3,5.45,-9.05,-53]],
+    'desert':[[18,-3,-0.8,59],[5,-3.95,-1.05,53],[7,3,-1.8,-47],[15,3.95,-2.05,-53],[15,1.5,-3.3,-17],[2,2.45,-3.55,-53]],
+    'winter':[[13,3,0.2,-65],[0,3.95,-0.05,-53],[3,-3,-1.8,47],[11,-3.95,-2.05,53],[16,2.5,-2.3,-34],[3,3.45,-2.55,-53]],
+    'castle':[[18,3,-0.8,-53],[5,3.95,-1.05,-53],[7,-3.5,0.7,71],[15,-4.45,0.45,53],[15,3,-2.8,-38],[2,3.95,-3.05,-53]],
+    'fair':[[13,-3.5,-0.3,54],[0,-4.45,-0.55,53],[3,-2.5,-2.3,37],[11,-3.45,-2.55,53],[16,2,-1.8,-34]],
+    'airfield':[],
+    'pyramids':[[20,-3.5,-0.3,53],[7,-2.55,-0.55,-53],[17,3,-1.8,-36],[4,3.95,-2.05,-53]],
+    'launch':[[2,-3,-1.8,36],[10,-3.95,-2.05,53],[11,3,-1.8,-45]],
+    'pass':[[16,3,-1.8,-46],[3,3.95,-2.05,-53]],
 }
 for s in ALL:  # nobody twice in one place
     w=random.Random(s.d['id']+'p').sample(range(21),21);s.d['ppl']=[[w[i],*q[1:]] for i,q in enumerate(PPL.get(s.d['id'],[]))]
+# ---------- the camera: every place gets looks of different kinds, and the game never shows the same kind twice in a row ----------
+# kind: height, distance, how far the car's nose points away from the camera, lens, how high to aim, (push in, slide, rise) during the shot
+V={'low':(.5,7.4,34,36,1.15,(.8,.5,.1)),'high':(3.5,11.5,30,32,.5,(1.0,.6,-.7)),'front':(.62,9.2,5,30,1.2,(1.3,.0,.05)),'side':(.95,10.2,84,31,1.1,(.2,1.5,0)),'rear':(1.05,8.2,150,35,1.15,(.7,-.7,.15)),'rearlow':(.45,7.0,172,38,1.3,(.5,.4,.1)),
+   'tele':(1.35,24,24,13.5,.95,(3.0,.3,.1)),'close':(.82,5.3,52,36,.85,(.3,.6,.0)),'top':(7.6,11.5,42,34,.1,(1.0,.9,-.5)),'wide':(1.5,14.5,18,44,2.2,(1.6,.0,.2)),'ground':(.28,6.2,58,42,1.25,(.4,.5,.05))}
+# which looks a place gets: (kind, camera swing in degrees, where the nose goes: 1 left / -1 right, cars behind [x,z,turn from the first car])
+B2=[(-3.6,-6.2,8),(3.7,-9.2,-6)];BL=[(-3.4,-6.4,6)];BR=[(3.6,-6.6,-6)];ROW=[(3.3,-3.4,0),(-3.3,-3.4,0),(0,-8.2,0)];PAIR=[(2.9,-4.6,0)]
+LOOK={
+ 'avenue':[('low',8,1,B2),('top',-14,-1,BR),('rear',10,-1,BL),('wide',0,1,ROW)],
+ 'chinatown':[('close',-12,-1,BL),('front',6,1,BR),('high',10,1,B2),('rearlow',-5,1,BL)],
+ 'harbour':[('side',4,1,[(.6,-5.2,0)]),('low',-14,-1,B2),('tele',6,1,PAIR),('top',12,1,BL)],
+ 'coast':[('ground',10,1,[(4.6,-3.4,10)]),('side',-4,-1,[(-1.2,-5.0,0)]),('high',-10,-1,[(4.4,-4.2,8)]),('front',-8,1,[(4.4,-4.8,0)])],
+ 'raceday':[('front',-4,-1,ROW),('rear',-10,1,BR),('close',14,1,BL),('tele',-5,-1,B2)],
+ 'oldtown':[('wide',6,-1,[(4.2,-4.2,18),(-4.6,-5.2,-14)]),('ground',-12,-1,BR),('side',0,1,[(1.0,-5.0,0)])],
+ 'desert':[('tele',-4,1,BR),('ground',12,1,BL),('rear',-12,1,BR),('front',3,-1,[])],
+ 'winter':[('high',-8,-1,BL),('low',12,1,BR),('rearlow',5,-1,BL),('close',-10,-1,[])],
+ 'castle':[('side',-3,-1,[(.8,-5.0,0)]),('top',10,1,[(4.4,-4.6,10)]),('low',-10,-1,BR)],
+ 'fair':[('wide',-4,1,B2),('close',12,1,BL),('rear',8,-1,BR),('front',0,-1,PAIR)],
+ 'airfield':[('front',5,1,ROW),('tele',8,-1,B2),('side',3,1,[(-.6,-5.2,0)]),('ground',-14,-1,BR)],
+ 'pyramids':[('low',10,1,[(4.4,-4.4,8)]),('wide',-6,-1,ROW),('high',12,1,BL)],
+ 'launch':[('ground',8,1,BR),('high',-12,-1,[(4.4,-4.6,8)]),('rear',-6,1,BL)],
+ 'pass':[('rearlow',-6,1,BL),('tele',5,1,BR),('close',10,1,BL),('low',-12,-1,BR)]}
+N=dict(
+ euro=['FERRARI 288 GTO','FERRARI F40','FERRARI 458 ITALIA','FERRARI F430','FERRARI ENZO','FERRARI 599 GTB','LAMBORGHINI HURACAN','LAMBORGHINI AVENTADOR SV','LAMBORGHINI MURCIELAGO','LAMBORGHINI SESTO ELEMENTO','BUGATTI VEYRON','BUGATTI DIVO','PAGANI ZONDA C12','PAGANI ZONDA R','KOENIGSEGG JESKO','PORSCHE 918 SPYDER','MASERATI GRANTURISMO','ASTON MARTIN DBS','ASTON MARTIN VANQUISH','ALFA ROMEO 8C','JAGUAR F-TYPE','MERCEDES-AMG GT R','MERCEDES-AMG GT','AUDI R8','BMW I8','LAMBORGHINI VENENO','HENNESSEY VENOM F5','W MOTORS LYKAN HYPERSPORT'],
+ jdm=['NISSAN SKYLINE GT-R R34','NISSAN SKYLINE GT-R R32','NISSAN SKYLINE GT-R R33','NISSAN SKYLINE (C110)','NISSAN SILVIA S15','NISSAN SILVIA S14','NISSAN 240SX','NISSAN GT-R (R35)','NISSAN 350Z','NISSAN Z (RZ34)','MAZDA RX7','MAZDA RX-7 VEILSIDE','MAZDA RX-8','MAZDA MX-5 MIATA','HONDA NSX (NA1)','HONDA CIVIC TYPE R (EK9)','TOYOTA SPRINTER TRUENO AE86','NISSAN 300ZX (Z32)','TOYOTA GT86','SUBARU BRZ','SUBARU WRX STI (GD)','SUBARU IMPREZA WRX','MITSUBISHI LANCER EVO VI','MITSUBISHI LANCER EVO IX','MITSUBISHI LANCER EVO X','ACURA RSX','TOMMY KAIRA ZZ','PORSCHE 911 CARRERA RWB','DATSUN 240Z'],
+ usa=['DODGE CHARGER R/T','DODGE CHALLENGER','DODGE VIPER (GEN 5)','DODGE VIPER GTS','CHEVROLET CORVETTE C3','CHEVROLET CORVETTE C4','CHEVROLET CORVETTE C7','CHEVROLET CHEVELLE SS','CHEVROLET CAMARO Z28','CHEVROLET CAMARO SS','CHEVROLET CAMARO IROC-Z','FORD MUSTANG 1967','SHELBY GT350 (1965)','FORD MUSTANG SHELBY GT500','FORD MUSTANG SHELBY GT350','PLYMOUTH BARRACUDA','PLYMOUTH SUPERBIRD','BUICK GRAND NATIONAL','FORD GT (2005)','FORD GT (2017)','SALEEN S7','FORD GT90'],
+ old=['DELOREAN DMC-12','ALPINE A110','ALFA ROMEO ALFETTA GTV','DATSUN 240Z','LANCIA FULIVA','PORSCHE 911 TURBO (930)','DE TOMASO PANTERA','LAMBORGHINI COUNTACH','LAMBORGHINI DIABLO','FERRARI 288 GTO','FERRARI F40','FERRARI 575M MARANELLO','BUGATTI EB110','SHELBY GT350 (1965)','BMW M3 (E30)','MERCEDES-BENZ 190E EVO II','VOLKSWAGEN GOLF MK1 GTI','CHEVROLET CORVETTE C3','JAGUAR F-TYPE','MERCEDES-BENZ SLS AMG BLACK SERIES'],
+ race=['MCLAREN F1 GTR','MAZDA 787B','BMW M1 PROCAR','BMW M3 GTR (GT3)','BMW M4 GT3','AUDI R8 LMS','TOYOTA SUPRA A80 (JTCC)','ACURA NSX TRACK (NA1)','MAZDA RX8 TRACK SPEC','BUGATTI BOLIDE','BMW M3 GTR (NFS)','PAGANI ZONDA R','FERRARI 575M MARANELLO','PORSCHE 911 GT2 RS','LAMBORGHINI SESTO ELEMENTO'],
+ rally=['LANCIA 037 RALLY','LANCIA DELTA INTEGRALE','LANCIA STRATOS','SUBARU IMPREZA WRX RALLY (GD)','VW POLO WRC','MITSUBISHI LANCER EVO VI','SUBARU WRX STI (GD)','ALPINE A110','FORD FOCUS RS','SUBARU IMPREZA WRX STI (GR)','AUDI RS4 AVANT (B5)','MITSUBISHI GALANT VR4','PORSCHE 911 CARRERA','PORSCHE 911 TURBO (930)','LANCIA FULIVA'],
+ city=['BMW M3 (E36)','BMW M3 (E90)','BMW M4','MERCEDES-AMG CLS63','MERCEDES-BENZ E63 AMG','KIA STINGER GT','AUDI RS4 AVANT (B5)','TESLA ROADSTER','NISSAN GT-R (R35)','PORSCHE 911 CARRERA','PORSCHE 911 GT2 RS','MERCEDES-AMG GT','LAMBORGHINI AVENTADOR SV','MAZDA RX-7 VEILSIDE','NISSAN 350Z','MCLAREN F1 GTR','BMW I8','FORD MUSTANG SHELBY GT500','LAMBORGHINI HURACAN'])
+POOL=dict(avenue=['city','euro'],chinatown=['jdm'],harbour=['jdm','city'],coast=['old','euro'],raceday=['race'],oldtown=['old'],desert=['usa'],winter=['rally'],castle=['old','euro'],fair=['usa','jdm'],airfield=['euro','race'],pyramids=['euro','old'],launch=['euro','city'],**{'pass':['rally','jdm']})
+ALLC=[c for l in N.values() for c in l]
+for s in ALL:
+    d=s.d;rr=random.Random(d['id']+'v');pool=[];[pool.append(c) for k in POOL[d['id']] for c in N[k] if c not in pool];d['pool']=pool;deck=pool[:];rr.shuffle(deck);d['shots']=[]
+    for kind,az,nose,back in LOOK[d['id']]:
+        h,D_,rel,fov,ay,(pi_,sl,ri)=V[kind];a=math.radians(az);hx,hz=0,-.3;best=None
+        for D2 in (D_,D_*.92,D_*.85,D_*.78):                 # a tight place: come closer
+            px,pz=hx+math.sin(a)*D2,hz+math.cos(a)*D2
+            if all(not(abs(px-b[0])<b[2]/2+1 and abs(pz-b[1])<b[3]/2+1) for b in s.b): break
+        turn=az+nose*rel;f=D2/D_
+        cars=[[deck.pop(0),r2([hx])[0],r2([hz])[0],round(turn,1)]]
+        for bx,bz,bt in back:
+            q=[bx+hx,bz+hz,0];q[2]=turn+bt if kind!='side' else turn
+            if kind=='wide': q[2]=turn
+            ok=all(not(abs(q[0]-b[0])<b[2]/2+2.3 and abs(q[1]-b[1])<b[3]/2+2.3) for b in s.b) and all(math.hypot(q[0]-c[1],q[1]-c[2])>3.1 for c in cars)
+            if ok: cars.append([(deck or pool[:]).pop(0) if deck else pool[len(cars)],*r2(q)])
+        ux,uz=math.sin(a),math.cos(a)                        # away from the car; across is (uz,-ux)
+        p=[px,h,pz];p2=[px-ux*pi_+uz*sl,h+ri,pz-uz*pi_-ux*sl];k=4. if kind in('wide','tele') else 2.4
+        l=[hx-ux*k,ay,hz-uz*k]
+        d['shots'].append(dict(p=r2(p),l=r2(l),p2=r2(p2),fov=fov,side='l' if len(d['shots'])%2==0 else 'r',cars=cars,v=kind))
+    d['cars']=d['shots'][0]['cars']
 T={m[0]:m[4] for m in META}
 for s in ALL:
     print(s.d['id'],len(s.d['parts']),'parts',sum(T[p[0]] for p in s.d['parts']),'tris',len(s.d['shots']),'shots')

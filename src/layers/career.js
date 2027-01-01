@@ -66,7 +66,7 @@ function fillOffers(){const g=G();g.offers=g.offers.filter(o=>o&&D[o.track]);let
   const o=makeOffer(rnd(pool));if(o&&!g.offers.some(x=>x.track===o.track&&x.type===o.type))g.offers.push(o)}
  P.save()}
 
-const TYPE_L={race:'RACE',elim:'ELIMINATION',ta:'HOT LAP',rally:'RALLY STAGE',circuit:'CIRCUIT RACE'};
+const TYPE_L={race:'Race',elim:'Elimination',ta:'Hot lap',rally:'Rally stage',circuit:'Circuit race'};
 const curCar=()=>{const s=P.SV().sel[0]||{id:'merc',alt:0};const car=BYID[s.id]||BYID.merc;return{id:car.id,alt:s.alt|0,car}};
 const targetOf=o=>(o.type==='ta'||o.type==='rally')?medalTime(o.track,curCar().car,o.medal):null;
 const MEDAL_N=['platinum','gold','silver','bronze'];
@@ -167,12 +167,6 @@ const SPOT={car:V3(-1.9,0,-.9),carRy:.25,red:V3(0,0,-1.95),vin:V3(-4.1,0,-1.7),o
 const b64u=s=>{const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u.buffer};
 const parseGLB=b64=>new Promise(res=>{if(!b64||!THREE.GLTFLoader){res(null);return}const cib=window.createImageBitmap;window.createImageBitmap=undefined;
  try{new THREE.GLTFLoader().parse(b64u(b64),'',g=>res(g),e=>{console.warn('career glb',e);res(null)})}catch(e){console.warn('career glb',e);res(null)}finally{window.createImageBitmap=cib}});
-const GSHELL=/^(Walls|Floor_|Door|Poster|Shelves|Table_Work|Locker|Fridge_Body|PegBoard|LightHousing)/;
-async function garTex(b64){const gl=await parseGLB(b64);if(!gl)return null;const g=gl.scene;g.scale.multiplyScalar(.001);g.updateMatrixWorld(true);const cl=[],lights=[];
- g.traverse(m=>{if(!m.isMesh)return;let n=m.name,o=m;while(o&&!GSHELL.test(n)&&o.parent&&o.parent!==g){o=o.parent;n=o.name+'|'+n}const shell=GSHELL.test(m.name)||GSHELL.test(n);
-  m.receiveShadow=true;m.castShadow=!shell;if(!shell)cl.push(m);if(/^LightHousing/.test(m.name)){lights.push(m);m.visible=false/* the hanging rig is a box around the camera's height: from inside it hides the room */}
-  const ms=Array.isArray(m.material)?m.material:[m.material];for(const x of ms){if(!x)continue;x.flatShading=false;if(x.roughness!=null)x.roughness=Math.max(.5,x.roughness);if(x.metalness!=null)x.metalness=Math.min(x.metalness,.5);x.envMapIntensity=.35;if(x.color)x.color.multiplyScalar(/Wall|Plaster/i.test(m.name)?.62:.8);x.needsUpdate=true}});
- return{g,lights,clutter:{set visible(v){for(const m of cl)m.visible=v},get visible(){return!cl.length||cl[0].visible}}}}
 const yawTo=(from,to)=>Math.atan2(to.x-from.x,to.z-from.z);
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a)),lerpA=(a,b,k)=>a+wrapA(b-a)*k;
 function blob(r,op){const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
@@ -198,58 +192,53 @@ function lowerArms(B,w,props,all){w.updateMatrixWorld(true);const ry=w.rotation.
 /* bones by role for the idle animation (names lose their dots and gain _<n> in the loader) */
 function rig(bones){const R={};for(const b of bones){const r=b.name.replace(/_\d+$/,'').replace(/\./g,'');if(!R[r])R[r]=b;b.userData.q0=b.quaternion.clone()}return R}
 const buildScene=()=>GS.bp||(GS.bp=buildScene_());
+/* which garage you are in, which ones you own and what stands in them (garages.js has the rooms). bays[garage][n] is a car id, 0 for a spot you left empty on purpose, nothing for
+   "fill it for me": a spot like that takes the next car you own by itself */
+const GG=()=>{const g=G();if(!g.gar||typeof g.gar!=='object')g.gar={id:'shop',own:{shop:1},bays:{}};if(!g.gar.own)g.gar.own={shop:1};if(!g.gar.bays)g.gar.bays={};return g.gar};
+const gDef=()=>P.GRG.byId(GG().id);
+function bayList(){const q=GG(),D=gDef(),L=q.bays[D.id]||(q.bays[D.id]=[]),cur=curCar().id,own=P.SV().owned||{},used=new Set([cur]);
+ for(let i=1;i<D.cars;i++){const id=L[i];if(!id)continue;if(!BYID[id]||!(own[id]&1)||listed(id)||used.has(id))L[i]=null;else used.add(id)}
+ for(let i=1;i<D.cars;i++)if(L[i]==null){const x=owned().filter(c=>!used.has(c.id)).sort((a,b)=>(b.car.price||0)-(a.car.price||0))[0];if(x){L[i]=x.id;used.add(x.id)}}L.length=D.cars;return L}
+/* the people: flat shaded, skinned, straight out of cast.bin */
+let CAST=null;
+function castOf(){if(CAST)return CAST;if(!window.CAST_B64)return CAST={};const u=new Uint8Array(b64u(window.CAST_B64)),hl=new DataView(u.buffer).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(u.subarray(4,4+hl)));let o=4+hl;CAST={};
+ for(const c of h.c){const n=c.n*3,q=new Int16Array(u.buffer.slice(o,o+n*6));o+=n*6;const cl=u.slice(o,o+c.n*3);o+=c.n*3+(c.n*3&1);const si=u.slice(o,o+n*3);o+=n*3;const sw=u.slice(o,o+n*3);o+=n*3;
+  const geo=new THREE.BufferGeometry(),A=new Float32Array(n*3),Cc=new Float32Array(n*3),I=new Uint16Array(n*4),W=new Float32Array(n*4);for(let i=0;i<n*3;i++)A[i]=q[i]/1e4;for(let i=0;i<n;i++)for(let a=0;a<3;a++){Cc[i*3+a]=Math.pow(cl[(i/3|0)*3+a]/255,2);I[i*4+a]=si[i*3+a];W[i*4+a]=sw[i*3+a]/255}
+  geo.setAttribute('position',new THREE.BufferAttribute(A,3));geo.setAttribute('color',new THREE.BufferAttribute(Cc,3));geo.setAttribute('skinIndex',new THREE.BufferAttribute(I,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(W,4));geo.computeVertexNormals();
+  const B={},L=h.b.map(k=>{const b=new THREE.Bone();b.name=k;B[k]=b;return b}),m=new THREE.SkinnedMesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,skinning:true,roughness:.85,envMapIntensity:.3}));
+  h.b.forEach(k=>{const p=c.p[k],a=c.j[k],b=p?c.j[p]:[0,0,0];B[k].position.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]);(p?B[p]:m).add(B[k])});m.updateMatrixWorld(true);m.bind(new THREE.Skeleton(L));m.normalizeSkinWeights();m.frustumCulled=false;m.castShadow=m.receiveShadow=true;CAST[c.k]={m,B,h:c.j.spine005[1]}}return CAST}
+function person(k){const c=castOf()[k];if(!c)return null;const w=new THREE.Group();w.add(c.m);w.add(blob(.42,.45));GS.sc.add(w);const rg={};for(const b in c.B){rg[b]=c.B[b];c.B[b].userData.q0=c.B[b].quaternion.clone()}lowerArms(rg,w,[],true);return{g:w,h:c.h+.1,hy:c.h+.1,rig:rg,ry0:0,hand:''}}
 async function buildScene_(){GS.busy=true;const pr=f=>{try{GS.onProg&&GS.onProg(f)}catch(e){}};
- try{const sc=new THREE.Scene();sc.background=new THREE.Color(0x10141a);sc.fog=new THREE.Fog(0x10141a,40,80);const cam=new THREE.PerspectiveCamera(56,16/9,.05,120);GS.sc=sc;GS.cam=cam;
-  sc.add(new THREE.HemisphereLight(0xd9cbb6,0x221d19,.2));
-  /* the strip lights in the ceiling: soft pools of cool white under each fitting, and a little warm bounce off the floor */
-  /* two lights, not five: every light costs every pixel of every mesh, and the five plus the floor bounce made the garage slow on laptops */
-  for(const [x,z] of [[-1.9,-3.4],[-1.9,0.6]]){const pl=new THREE.PointLight(0xffd7a4,.8,8,1.6);pl.position.set(x,2.55,z);sc.add(pl)}
-  const ks=(x,y,z,tx,tz,i,ang,c)=>{const l=new THREE.SpotLight(c||0xe6efff,i,26,ang,.7,1.2);l.position.set(x,y,z);l.target.position.set(tx,0,tz);sc.add(l,l.target);return l};
-  /* real shadows (the dark blobs under everyone looked like stains): the ceiling light over the car throws soft, nearly straight-down
-     shadows of the car and both people onto the floor and benches. The room itself only receives, it never casts, so the ceiling
-     above the light can't black everything out */
-  {const l=ks(SPOT.car.x+.3,5.2,SPOT.car.z+.2,SPOT.car.x,SPOT.car.z-.4,1.7,.78,0xffe2b8);l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.0004;l.shadow.normalBias=.02;l.shadow.radius=3;l.shadow.camera.near=1;l.shadow.camera.far=9;GS.shL=l}
-  const d=new THREE.DirectionalLight(0xf1e8dc,.08);d.position.set(4,9,7);sc.add(d);const rim=new THREE.DirectionalLight(0x8fa8d0,.14);rim.position.set(-3,4,-9);sc.add(rim);
-  let gm=null;try{if(window.GAR2_B64)gm=garMesh(window.GAR2_B64)}catch(e){console.warn('career garage',e)}
-  /* the textured garage (Hakan's Garage.glb with its own wood, plaster, pegboard and checker textures): drawn instead of the flat-colour bake,
-     which still gives the walking map. Small things go in the clutter set that hides while you talk */
-  let tg=null;try{if(window.GAR3_B64)tg=await garTex(window.GAR3_B64)}catch(e){console.warn('career garage tex',e)}
-  if(gm){for(const k in gm){gm[k].receiveShadow=true;gm[k].castShadow=false;if(!tg)sc.add(gm[k])}GS.clutter=gm.clutter||null;GS.gar=gm;try{navBuild(gm)}catch(e){console.warn('career map',e)}}
-  if(tg){sc.add(tg.g);GS.clutter=tg.clutter;GS.tex=tg}
-  else{const f=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x8d9097,roughness:.9}));f.rotation.x=-Math.PI/2;sc.add(f);
-   const w=new THREE.Mesh(new THREE.PlaneGeometry(40,10),new THREE.MeshStandardMaterial({color:0xc9bba8,roughness:1}));w.position.set(0,5,-6.2);sc.add(w)}
-  try{if(window.GPROP_B64){const pm=garMesh(window.GPROP_B64);if(pm.laptop){pm.laptop.position.copy(LAPTOP.p);pm.laptop.rotation.y=LAPTOP.ry;pm.laptop.scale.setScalar(1.35);pm.laptop.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});sc.add(pm.laptop);GS.laptop=pm.laptop}}}catch(e){console.warn('career props',e)}
-  pr(.35);
-  /* Studio Ochi people (Hakan's packs): one character out of a pack, picked by its place along x. Skins with only a few bones are props
-     (shovel, hammer): they stay when they sit close to the chosen person */
-  const ochi=async(b64,k,spot,ry0,hTo)=>{const gl=b64?await parseGLB(b64):null;if(!gl)return null;const o=gl.scene;o.updateMatrixWorld(true);const sk=new Map(),props_=[];
-   o.traverse(m=>{if(m.isSkinnedMesh){const bs=m.skeleton.bones;if(bs.length<8){props_.push(m);return}const key=bs[0];if(!sk.has(key))sk.set(key,{ms:[],bones:bs});sk.get(key).ms.push(m)}});
-   const L=[...sk.values()].map(c=>{let x=0,y0=1e9,yh=-1e9;for(const b of c.bones){const p=b.getWorldPosition(V3());x+=p.x;y0=Math.min(y0,p.y);if(/head/i.test(b.name)&&!/end|top/i.test(b.name))yh=Math.max(yh,p.y)}return Object.assign(c,{x:x/c.bones.length,y0,yh})}).sort((a,b)=>a.x-b.x);
-   const pick=L[Math.min(k,L.length-1)];if(!pick)return null;const keep=new Set(pick.bones),hip=pick.bones[0].getWorldPosition(V3());
-   const near=m=>{const p=m.skeleton.bones[0].getWorldPosition(V3());let best=1e9,bx=null;for(const c of L){const d=Math.abs(p.x-c.x);if(d<best){best=d;bx=c}}return bx===pick};
-   o.traverse(m=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.visible=props_.includes(m)?near(m):pick.ms.includes(m)}else{let a=m.parent,ok=false;while(a){if(keep.has(a)){ok=true;break}a=a.parent}m.visible=ok}if(m.visible){m.frustumCulled=false;if(m.material)m.material.envMapIntensity=.3}});
-   const inner=new THREE.Group(),w=new THREE.Group();inner.add(o);o.position.set(-hip.x,-pick.y0,-hip.z);w.add(inner);
-   const hy0=(pick.yh>-1e8?pick.yh:1.5)-pick.y0,ks_=hTo/Math.max(.3,hy0);inner.scale.setScalar(ks_);w.position.copy(spot);w.rotation.y=ry0;w.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});sc.add(w);w.add(blob(.5,.5));
-   const rg=rig(pick.bones);lowerArms(rg,w,props_.filter(m=>m.visible),k===3);const pe={g:w,h:hTo+.1,hy:hTo+.12,rig:rg,ry0,hand:''};return pe};
-  /* Nina: the girl with the orange helmet and the hammer (Construction People, far left), half turned to the car she's working on.
-     Vince: the man in the dark suit (Business People, 4th), by the bench, looking at his hands */
-  const camY=s=>yawTo(s,SPOT.over.p);
-  try{GS.red=await ochi(window.CON_B64,0,SPOT.red,lerpA(yawTo(SPOT.red,SPOT.car),camY(SPOT.red),.45),1.66)}catch(e){console.warn('career nina',e)}
-  pr(.65);try{GS.vin=await ochi(window.BIZ_B64,3,SPOT.vin,camY(SPOT.vin)+.25,1.76)}catch(e){console.warn('career vince',e)}
-  if(GS.red)GS.red.foc=()=>V3(SPOT.car.x+.6,.75,SPOT.car.z+.3);if(GS.vin)GS.vin.foc=()=>V3(-.6,1.55,2.6);
-  GS.cp.copy(SPOT.over.p);GS.cl.copy(SPOT.over.l);GS.tp.copy(SPOT.over.p);GS.tl.copy(SPOT.over.l);GS.ok=true;setCar(true)}
+ try{const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(46,16/9,.05,900);GS.sc=sc;GS.cam=cam;
+  const key=new THREE.DirectionalLight(0xffffff,1);key.castShadow=true;key.shadow.mapSize.set(2048,2048);const L=GS.L={sc,key,hemi:new THREE.HemisphereLight(0xffffff,0x222222,1),rim:new THREE.DirectionalLight(0xffffff,1),p1:new THREE.PointLight(0xffffff,1,20),p2:new THREE.PointLight(0xffffff,1,20)};sc.add(L.hemi,key,key.target,L.rim,L.p1,L.p2);
+  try{if(window.GPROP_B64){const pm=garMesh(window.GPROP_B64);if(pm.laptop){pm.laptop.scale.setScalar(1.35);pm.laptop.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});sc.add(pm.laptop);GS.laptop=pm.laptop}}}catch(e){console.warn('career props',e)}
+  pr(.2);await new Promise(r=>setTimeout(r,16));
+  try{GS.red=person('red');GS.vin=person('vin')}catch(e){console.warn('career people',e)}
+  pr(.4);await new Promise(r=>setTimeout(r,16));enterRoom(GG().id);pr(.9);GS.ok=true;setCar(true);setBays()}
  catch(e){console.warn('career scene',e)}GS.busy=false}
+/* move into a garage: the room, its light, and where everyone stands */
+function enterRoom(id){const q=P.GRG.build(id),D=q.D;if(GS.room)GS.sc.remove(GS.room.g);GS.room=q;GS.gar={room:q.g};GS.sc.add(q.g);P.GRG.light(D,GS.L);
+ const b=D.bays[0];SPOT.car.set(b.p[0],0,b.p[1]);SPOT.carRy=b.ry;SPOT.red.set(D.red[0],0,D.red[1]);SPOT.vin.set(D.vin[0],0,D.vin[1]);SPOT.over.p.set(...D.over.p);SPOT.over.l.set(...D.over.l);GS.cam.fov=D.over.f;GS.cam.updateProjectionMatrix();
+ if(GS.laptop){LAPTOP.p.set(...D.lap.p);GS.laptop.position.copy(LAPTOP.p);GS.laptop.rotation.y=D.lap.ry}
+ const put=(pe,p,ry,f)=>{if(!pe)return;pe.g.position.copy(p);pe.ry0=pe.ryB=ry;pe.g.rotation.y=ry;pe.home=null;pe.foc=f};
+ put(GS.red,SPOT.red,lerpA(yawTo(SPOT.red,SPOT.car),yawTo(SPOT.red,SPOT.over.p),.55),()=>V3(SPOT.car.x+.4,.75,SPOT.car.z+.3));put(GS.vin,SPOT.vin,yawTo(SPOT.vin,SPOT.over.p)+.2,()=>V3(SPOT.over.p.x-1,1.5,SPOT.over.p.z));
+ GS.pics=0;GS.cp.copy(SPOT.over.p);GS.cl.copy(SPOT.over.l);GS.tp.copy(SPOT.over.p);GS.tl.copy(SPOT.over.l);GS.shN=0}
+/* the cars on show next to the one you drive */
+function setBays(force){if(!GS.ok||!GS.room)return;const D=GS.room.D,L=bayList(),O=GS.bays||(GS.bays=[]);for(let i=1;i<Math.max(O.length,D.cars);i++){const id=i<D.cars&&L[i]||0,key=id?D.id+id+JSON.stringify(paintOf(id)||0)+Math.round(wearOf(id)*20):'';if(O[i]&&(O[i].key!==key||force)){GS.sc.remove(O[i].o);O[i]=null}if(id&&!O[i]){const b=D.bays[i],o=carObj(id,0,V3(b.p[0],0,b.p[1]),b.ry);if(o){GS.sc.add(o);O[i]={o,key,id}}}
+  if(GS.room.lines[i])GS.room.lines[i].visible=true}O.length=D.cars;GS.shN=0}
+const bayIdx=k=>typeof k==='string'&&k.slice(0,3)==='bay'?+k.slice(3):0;
 /* the current car, built like cinema.js does (scaled to its real length, wheels on the floor), in its saved paint */
-function setCar(force){if(!GS.ok)return;const c=curCar(),L=paintOf(c.id),key=c.id+':'+c.alt+':'+JSON.stringify(L||0)+':'+Math.round(wearOf(c.id)*20);if(!force&&GS.carKey===key&&GS.car)return;
- if(GS.car){GS.sc.remove(GS.car);GS.car=null}GS.carKey=key;const idx=P.modelOf(c.id,c.alt),src=typeof CAR_MODELS!=='undefined'&&CAR_MODELS[idx];if(!src){GS.carKey='';return}
+function carObj(id,alt,p,ry){const idx=P.modelOf(id,alt),src=typeof CAR_MODELS!=='undefined'&&CAR_MODELS[idx];if(!src)return null;
  const model=src.clone(true),g=new THREE.Group(),ctd=new THREE.Group();ctd.add(model);g.add(ctd);ctd.updateMatrixWorld(true);
  const bb=new THREE.Box3().setFromObject(model),sz=bb.getSize(V3()),ct=bb.getCenter(V3()),k=(src.userData.gl?src.userData.gl*1.093:4.7)/Math.max(sz.x,sz.z,.001);
  ctd.position.set(-ct.x,-bb.min.y,-ct.z);g.scale.setScalar(k);g.rotation.y=(sz.x>sz.z?Math.PI/2:0)+Math.PI;
- const o=new THREE.Group();o.add(g);o.position.copy(SPOT.car);o.rotation.y=SPOT.carRy;o.add(blob(2.6,.7));o.traverse(m=>{if(m.isMesh&&!m.userData.noOL){m.castShadow=true;const ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(x=>{if(x&&x.isMeshStandardMaterial)x.envMapIntensity=.55})}});
- carLook(model,c.id,L,wearOf(c.id));
- GS.sc.add(o);GS.car=o;o.updateMatrixWorld(true);GS.carBox=new THREE.Box3().setFromObject(o);navGrow()}
+ const o=new THREE.Group();o.add(g);o.position.copy(p);o.rotation.y=ry;o.add(blob(2.5,.8));o.traverse(m=>{if(m.isMesh&&!m.userData.noOL){m.castShadow=true;const ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(x=>{if(x&&x.isMeshStandardMaterial){x.envMapIntensity=Math.min(1,x.envMapIntensity==null?1:x.envMapIntensity);P.capShine&&P.capShine(x)}})}});
+ carLook(model,id,paintOf(id),wearOf(id));return o}
+function setCar(force){if(!GS.ok)return;const c=curCar(),L=paintOf(c.id),key=c.id+':'+c.alt+':'+JSON.stringify(L||0)+':'+Math.round(wearOf(c.id)*20)+':'+GG().id;if(!force&&GS.carKey===key&&GS.car)return;
+ if(GS.car){GS.sc.remove(GS.car);GS.car=null}GS.carKey=key;const o=carObj(c.id,c.alt,SPOT.car,SPOT.carRy);if(!o){GS.carKey='';return}
+ GS.sc.add(o);GS.car=o;o.updateMatrixWorld(true);GS.carBox=new THREE.Box3().setFromObject(o);navGrow();setBays()}
 /* portraits for the text box: each head rendered once, front on */
-function portraits(){if(GS.pics)return;GS.pics=1;const rt=new THREE.WebGLRenderTarget(192,192);rt.texture.encoding=THREE.sRGBEncoding;const pc=new THREE.PerspectiveCamera(26,1,.05,20),fog=GS.sc.fog;GS.sc.fog=null;const hid=[GS.car,...Object.values(GS.gar||{}),GS.red&&GS.red.g,GS.vin&&GS.vin.g].filter(Boolean),vis0=hid.map(o=>o.visible);
+function portraits(){if(GS.pics)return;GS.pics=1;const rt=new THREE.WebGLRenderTarget(192,192);rt.texture.encoding=THREE.sRGBEncoding;const pc=new THREE.PerspectiveCamera(26,1,.05,20),fog=GS.sc.fog;GS.sc.fog=null;const hid=[GS.car,...(GS.bays||[]).map(b=>b&&b.o),...Object.values(GS.gar||{}),GS.red&&GS.red.g,GS.vin&&GS.vin.g].filter(Boolean),vis0=hid.map(o=>o.visible);
  for(const k of ['red','vin']){const pe=GS[k];if(!pe||!pe.g)continue;try{hid.forEach(o=>o.visible=o===pe.g);const g=pe.g,r0=g.rotation.y,ry=yawTo(g.position,SPOT.over.p);g.rotation.y=ry;g.updateMatrixWorld(true);
   const hb=pe.rig&&(pe.rig.spine005||pe.rig.spine004),h=hb?hb.getWorldPosition(V3()):headOf(k);h.y+=hb?.04:-.06;pc.position.set(h.x+Math.sin(ry)*.95,h.y+.05,h.z+Math.cos(ry)*.95);pc.lookAt(h);
   R.setRenderTarget(rt);const bg=GS.sc.background;GS.sc.background=null;R.getClearColor(CC);const ca=R.getClearAlpha();R.setClearColor(0x22262c,1);R.clear();R.render(GS.sc,pc);R.setClearColor(CC,ca);GS.sc.background=bg;const px=new Uint8Array(192*192*4);R.readRenderTargetPixels(rt,0,0,192,192,px);R.setRenderTarget(null);
@@ -264,7 +253,7 @@ function blInit(){const mk=fs=>new THREE.ShaderMaterial({uniforms:{tD:{value:nul
  const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),blur);q.frustumCulled=false;const sc=new THREE.Scene();sc.add(q);BL.q={sc,q,blur,copy,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1)}}
 function blPass(mat,src,dst){BL.q.q.material=mat;mat.uniforms.tD.value=src.texture;R.setRenderTarget(dst);R.render(BL.q.sc,BL.q.cam)}
 const focusSet=()=>onCar()?[GS.car,UI.view==='tune'&&GS.red&&GS.red.g].filter(Boolean):UI.who&&GS[UI.who]&&GS[UI.who].g?[GS[UI.who].g]:[];
-function renderGarage(){const k=GS.fk,F=focusSet();if(k<.02){R.render(GS.sc,GS.cam);return}
+function renderGarage(){const k=GS.fk,F=focusSet();if(k<.02){if(GS.room&&GS.room.tick)GS.room.tick(GS.t);P.cineFrame({sc:GS.sc,cam:GS.cam,key:GS.L.key,refl:GS.room.floor,bl:.2});return}
  if(!BL.q)blInit();const W=R.domElement.width,H=R.domElement.height,w=Math.max(64,W>>2),h=Math.max(36,H>>2);
  if(!BL.a||BL.a.width!==w||BL.a.height!==h){for(const r of [BL.a,BL.b])if(r)r.dispose();const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false};BL.a=new THREE.WebGLRenderTarget(w,h,o);BL.b=new THREE.WebGLRenderTarget(w,h,o);BL.a.texture.encoding=BL.b.texture.encoding=THREE.sRGBEncoding}
  F.forEach(o=>o.visible=false);R.setRenderTarget(BL.a);R.clear();R.render(GS.sc,GS.cam);F.forEach(o=>o.visible=true);
@@ -279,7 +268,7 @@ function olInit(){const mat=new THREE.ShaderMaterial({uniforms:{tM:{value:null},
   fragmentShader:'uniform sampler2D tM;uniform vec2 px;uniform float uA;varying vec2 vU;void main(){float c=texture2D(tM,vU).a,m=0.;for(int i=0;i<16;i++){float a=float(i)*.3927;vec2 d=vec2(cos(a),sin(a))*px;m=max(m,texture2D(tM,vU+d*3.5).a*.8);m=max(m,texture2D(tM,vU+d*1.8).a);}gl_FragColor=vec4(1.,1.,1.,clamp(m-c,0.,1.)*uA);}'});
  const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat);q.frustumCulled=false;const sc=new THREE.Scene();sc.add(q);OL.q={sc,mat,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1)}}
 function olRender(dt){const k=!UI.who&&!onCar()?GS.hov:null;if(k&&k!==OL.k){OL.k=k;OL.a=0}OL.a+=((k?.85:0)-OL.a)*Math.min(1,dt*12);if(OL.a<.01||!OL.k)return;
- const root=OL.k==='car'?GS.car:OL.k==='pc'?GS.laptop:GS[OL.k]&&GS[OL.k].g;if(!root)return;const L=[];root.traverse(m=>{if(m.isMesh&&m.visible&&!m.userData.noOL)L.push(m)});if(!L.length)return;
+ const root=OL.k==='car'?GS.car:bayIdx(OL.k)?(GS.bays&&GS.bays[bayIdx(OL.k)]||{}).o:OL.k==='pc'?GS.laptop:GS[OL.k]&&GS[OL.k].g;if(!root)return;const L=[];root.traverse(m=>{if(m.isMesh&&m.visible&&!m.userData.noOL)L.push(m)});if(!L.length)return;
  if(!OL.q)olInit();const W=R.domElement.width,H=R.domElement.height,dpr=Math.max(1,W/Math.max(1,innerWidth));if(!OL.rt||OL.rt.width!==W||OL.rt.height!==H){if(OL.rt)OL.rt.dispose();OL.rt=new THREE.WebGLRenderTarget(W,H)}
  for(const m of L)m.layers.enable(5);GS.cam.layers.set(5);const bg=GS.sc.background;GS.sc.background=null;R.getClearColor(CC);const ca=R.getClearAlpha();
  R.setRenderTarget(OL.rt);R.setClearColor(0,0);R.clear();R.render(GS.sc,GS.cam);R.setRenderTarget(null);R.setClearColor(CC,ca);GS.sc.background=bg;GS.cam.layers.set(0);for(const m of L)m.layers.disable(5);
@@ -527,9 +516,12 @@ function posePP(pe,k,B,t,dt,rt,fw,up,A,me,busy){if(!pe.pp){pe.pp={};for(const q 
  if(tg_&&tg_._pat&&pe.aw>.05)rotW(B.forearmR,rt,-Math.max(0,Math.sin(t*4.2))*.3*pe.aw);
  pe.lkH=tg_&&tg_._hand&&B.handR?B.handR.getWorldPosition(V3()):null}
 /* the hover label: a rounded pill with the name ("Change car" on the car) */
-function tags(){const t=$('gcTag');if(!t)return;const k=!UI.who&&!onCar()&&UI.view!=='pc'&&GS.ok&&!UI.menu&&GS.hov!==BUB.who?GS.hov:null;t.classList.toggle('on',!!k);if(!k)return;
- const p=k==='car'?V3(SPOT.car.x,(GS.carBox?GS.carBox.max.y:1.3)+.3,SPOT.car.z):k==='pc'?GS.laptop.position.clone().add(V3(0,.5,0)):headOf(k).add(V3(0,.36,0));p.project(GS.cam);
- if(t.dataset.k!==k){t.dataset.k=k;t.style.setProperty('--c',k==='car'||k==='pc'?'#cfe2f5':k==='red'?RED.col:VIN.col);t.innerHTML=k==='car'?'Change car':k==='pc'?'Marketplace':k==='red'?RED.n:VIN.n}
+function bayTags(){const w=$('gcBays');if(!w||!GS.room)return;const D=GS.room.D,free=GS.ok&&!UI.who&&!onCar()&&UI.view!=='pc'&&!UI.menu;w.classList.toggle('on',free&&D.cars>1);if(D.cars<2)return;if(w.dataset.g!==D.id){w.dataset.g=D.id;w.innerHTML=D.bays.map((_,i)=>i?`<button data-b="${i}"><i>+</i>Add a car</button>`:'').join('');w.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();act('bay'+b.dataset.b)})}
+ w.querySelectorAll('button').forEach(b=>{const i=+b.dataset.b,e=!(GS.bays&&GS.bays[i]);b.hidden=!e;if(!e)return;b.classList.toggle('on',GS.hov==='bay'+i);const q=D.bays[i].p,p=V3(q[0],.35,q[1]).project(GS.cam);b.style.left=((p.x*.5+.5)*innerWidth).toFixed(1)+'px';b.style.top=((-p.y*.5+.5)*innerHeight).toFixed(1)+'px'})}
+function tags(){bayTags();const t=$('gcTag');if(!t)return;const k=!UI.who&&!onCar()&&UI.view!=='pc'&&GS.ok&&!UI.menu&&GS.hov!==BUB.who?GS.hov:null;t.classList.toggle('on',!!k);if(!k)return;
+ const bi=bayIdx(k),bo=bi&&GS.bays&&GS.bays[bi];if(bi&&!bo){t.classList.remove('on');return}
+ const p=bi?bo.o.position.clone().setY(1.75):k==='car'?V3(SPOT.car.x,(GS.carBox?GS.carBox.max.y:1.3)+.3,SPOT.car.z):k==='pc'?GS.laptop.position.clone().add(V3(0,.5,0)):headOf(k).add(V3(0,.36,0));p.project(GS.cam);
+ const kk=k+(bo?bo.id:'');if(t.dataset.k!==kk){t.dataset.k=kk;t.innerHTML=bo?`<b>${esc_(BYID[bo.id].name)}</b><small>On show. Click to drive or swap it</small>`:k==='car'?'<b>Your car</b><small>Change it</small>':k==='pc'?'<b>Marketplace</b><small>Buy and sell used cars</small>':k==='red'?`<b>${RED.n}</b><small>${RED.role}</small>`:`<b>${VIN.n}</b><small>${VIN.role}</small>`}
  t.style.left=((p.x*.5+.5)*innerWidth).toFixed(1)+'px';t.style.top=((-p.y*.5+.5)*innerHeight).toFixed(1)+'px'}
 /* what's under the cursor: people first (thin boxes around them), then the car */
 const RC=new THREE.Raycaster(),MV=new THREE.Vector2();
@@ -540,15 +532,17 @@ function pickAt(cx,cy){if(!GS.ok)return null;MV.set(cx/innerWidth*2-1,-(cy/inner
   const h=RC.ray.intersectBox(b,V3());if(h)hit(k,h.distanceTo(RC.ray.origin))}
  /* the car: its real surface, not its bounding box */
  if(GS.car){const I=RC.intersectObject(GS.car,true).filter(x=>!x.object.userData.noOL);if(I.length)hit('car',I[0].distance)}
+ if(GS.room)GS.room.D.bays.forEach((b,i)=>{if(!i)return;const q=GS.bays&&GS.bays[i];if(q){const I=RC.intersectObject(q.o,true).filter(x=>!x.object.userData.noOL);if(I.length)hit('bay'+i,I[0].distance)}
+  else{const t=-RC.ray.origin.y/RC.ray.direction.y;if(t>0){const p=RC.ray.at(t,V3()),dx=p.x-b.p[0],dz=p.z-b.p[1],c=Math.cos(b.ry),n=Math.sin(b.ry);if(Math.abs(dx*c-dz*n)<1.3&&Math.abs(dx*n+dz*c)<2.6)hit('bay'+i,t)}}});
  /* the computer: the laptop and the top of the cart it sits on */
  if(GS.laptop){const b=new THREE.Box3().setFromObject(GS.laptop).expandByVector(V3(.12,.08,.12));const h=RC.ray.intersectBox(b,V3());if(h)hit('pc',h.distanceTo(RC.ray.origin)-.15)}
- if(best&&best!=='car'&&best!=='pc')GS.cur=RC.ray.at(GS.cam.position.distanceTo(headOf(best)),V3());return best}
+ if(best==='red'||best==='vin')GS.cur=RC.ray.at(GS.cam.position.distanceTo(headOf(best)),V3());return best}
 {const f0=frame;let vis=false;const MENU_BG=['s8cards','s8quick','s8pick','s8setup','s8career','s8res'];
  frame=function(n){if(scr==='s8career'&&GS.ok&&sec.classList.contains('gcOn')){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;dtf=dt;T0+=dt;
    /* other screens (split-screen races, the bike mode, the menu previews) leave a viewport or scissor of their own behind, and the adaptive
       resolution resizes the canvas under it: start every garage frame from the full canvas so the picture never ends up in a corner */
    {const pr=R.getPixelRatio()||1,po=window.PTO||{};GS.fr=(GS.fr||0)+1;R.shadowMap.enabled=true;/* Nov 7: the shadow map follows the Shadow update rate option (it was redrawn every frame whatever the setting) */R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=GS.fr%Math.max(1,Math.min(4,po.shadowRate||2))===0;/* once per frame at most, even when the frame draws the scene more than once (talking blur, hover outline) */R.setRenderTarget(null);R.setScissorTest(false);R.setViewport(0,0,R.domElement.width/pr,R.domElement.height/pr);R.setScissor(0,0,R.domElement.width/pr,R.domElement.height/pr)}
-   const ex0=R.toneMappingExposure;R.toneMappingExposure=GS.tex?.82:ex0;try{tick(dt);renderGarage();olRender(dt)}catch(e){R.toneMappingExposure=ex0;if(!GS.err){GS.err=1;console.warn('career frame',e)}}R.toneMappingExposure=ex0;
+   const ex0=R.toneMappingExposure;try{tick(dt);renderGarage();olRender(dt)}catch(e){R.toneMappingExposure=ex0;if(!GS.err){GS.err=1;console.warn('career frame',e)}}R.toneMappingExposure=ex0;
    if(!vis){vis=true;R.domElement.style.visibility='';document.body.classList.add('gcG')}return}
   if(vis){vis=false;document.body.classList.remove('gcG');R.domElement.style.visibility=MENU_BG.includes(scr)&&!(RACE&&scr==='s8res')?'hidden':''}
   return f0.apply(this,arguments)}}
@@ -564,15 +558,6 @@ body.gcG #v8Bg{opacity:0!important}
  background:linear-gradient(180deg,#3a3f46f2,#1a1d22f6);box-shadow:inset 0 1px 0 #ffffff45,0 0 0 1px #000,0 8px 22px #000b;transition:opacity .2s,transform .3s cubic-bezier(.3,1.4,.5,1)}
 #s8career.gcOn .gcTag.on{opacity:1;transform:translate(-50%,-100%)}
 #s8career.gcOn .gcTag::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:1px;box-shadow:0 0 8px var(--c)}
-#s8career.gcOn .gcTier{position:absolute;left:24px;top:84px;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;background:linear-gradient(180deg,#2a2e33e0,#141619ec);box-shadow:inset 0 1px 0 #ffffff35,0 0 0 1px #000,0 10px 26px #0008;width:min(360px,40vw);transition:opacity .4s}
-#s8career.gcOn .gcTier b{font:600 12px var(--gt);letter-spacing:.18em}
-#s8career.gcOn .gcTier .bar{flex:1;height:6px;border-radius:3px;background:#00000080;box-shadow:inset 0 1px 2px #000;overflow:hidden}#s8career.gcOn .gcTier .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(180deg,#8fb4d8,#4f7eab 48%,#33608c 52%,#4a77a3);box-shadow:inset 0 1px 0 #ffffffa0}
-#s8career.gcOn .gcTier small{font:500 10px var(--gt);color:#9aa4b0;white-space:nowrap}
-#s8career.gcOn .gcCarI{position:absolute;left:24px;bottom:78px;z-index:2;display:flex;align-items:center;gap:14px;padding:8px 18px 8px 8px;border-radius:12px;background:linear-gradient(180deg,#2a2e33e0,#141619ec);box-shadow:inset 0 1px 0 #ffffff35,0 0 0 1px #000,0 10px 26px #0008;transition:opacity .3s;cursor:pointer}
-#s8career.gcOn .gcCarI .th{width:112px;height:66px;border-radius:8px;background:#07090c center/cover no-repeat;box-shadow:inset 0 0 0 1px #ffffff14}
-#s8career.gcOn .gcCarI small{display:block;font:600 9px var(--gt);letter-spacing:.2em;color:#9aa4b0}#s8career.gcOn .gcCarI b{display:block;font:500 16px var(--gt);margin:2px 0 6px}
-#s8career.gcOn .gcCarI .cd{display:flex;align-items:center;gap:10px;font:400 11px var(--gt);color:#c9d0d7}#s8career.gcOn .gcCarI .cd i{display:block;width:110px;height:5px;border-radius:3px;background:#00000080;overflow:hidden}#s8career.gcOn .gcCarI .cd i u{display:block;height:100%;background:linear-gradient(90deg,#7fe0b0,#cfe2f5)}
-#s8career.gcOn .gcCarI .cd.bad i u{background:linear-gradient(90deg,#ff7a6a,#ffb29a)}#s8career.gcOn .gcCarI .cd.bad{color:#ffb29a}
 #s8career.gcOn.talk .gcCarI,#s8career.gcOn.talk .gcTier{opacity:0;pointer-events:none}
 /* the choices: the main menu's tilted panel */
 #s8career.gcOn .gcDlg{position:absolute;right:5vw;top:calc(50% - 10px);max-height:calc(100vh - 230px);display:flex;flex-direction:column;transform:translate(50px,-50%) perspective(1400px) rotateY(-9deg);transform-origin:right center;width:clamp(360px,31vw,540px);z-index:3;opacity:0;pointer-events:none;
@@ -750,20 +735,23 @@ const sec=$('s8career');
 /* who: null (overview), 'red' or 'vin'. view: talk, offers, mkt, cars, tune. ch: a one-off list of answers (a question she asked), f: focused row,
    tag: keyboard focus in the overview (0 Nina, 1 the car, 2 Vince) */
 const UI={who:null,view:'talk',f:0,tag:1,line:'',res:null,ch:null,menu:null};
-const TAGK=['red','car','vin','pc'];
+const tagKeys=()=>{const L=[];const at=(k,p)=>{const q=p.clone().project(GS.cam);if(Math.abs(q.x)<1.1)L.push([q.x,k])};if(GS.car)at('car',SPOT.car);for(const k of['red','vin'])if(GS[k])at(k,GS[k].g.position);if(GS.laptop)at('pc',GS.laptop.position);if(GS.room)GS.room.D.bays.forEach((b,i)=>{if(i)at('bay'+i,V3(b.p[0],.5,b.p[1]))});return L.sort((a,b)=>a[0]-b[0]).map(q=>q[1])};
 function hdr(){const g=G(),T=TIERS[tierOf(g.rep)];return `<div class="hdr"><h2>CAREER <em>${T.n}</em></h2><small>${g.wins} cleared &middot; ${fmtCr(g.earned)} earned</small><div class="sp"></div><div class="crbox"><small>CREDITS</small><b class="crv">${fmtCr(P.SV().cr)}</b></div></div>`}
-const carInfo=()=>{const c=curCar(),w=wearOf(c.id);let th='';try{th=P.carThumb?P.carThumb(c.id):''}catch(e){}return `<div class="th" style="${th?'background-image:url('+th+')':''}"></div><div><small>CURRENT CAR</small><b>${c.car.name} <span class="cls ${c.car.cls}">${c.car.cls}</span></b><div class="cd${w>.2?' bad':''}"><i><u style="width:${pctOK(c.id)}%"></u></i>Condition ${pctOK(c.id)}%</div></div>`};
+const carInfo=()=>{const c=curCar(),w=wearOf(c.id);let th='';try{th=P.carThumb?P.carThumb(c.id):''}catch(e){}
+ return `<div class="th" style="${th?'background-image:url('+th+')':''}"></div><div class="tx"><small>Your car</small><h3>${esc_(c.car.name)}</h3><p><span class="cls ${c.car.cls}">${c.car.cls}</span><span>${P.pp?P.pp(c.car)+' PP':''}</span><span>${c.car.drive||''}</span></p><div class="cn${w>.2?' bad':''}"><i><u style="width:${pctOK(c.id)}%"></u></i>${w>.02?pctOK(c.id)+'% condition':'Perfect condition'}</div></div>`};
+const rankInfo=()=>{const g=G(),ti=tierOf(g.rep),T=TIERS[ti],nx=TIERS[ti+1],k=nx?Math.max(0,Math.min(1,(g.rep-T.rep)/(nx.rep-T.rep))):1,cap=n=>n[0]+n.slice(1).toLowerCase();
+ return `<div class="t"><h3>${cap(T.n)}</h3><small>${nx?(nx.rep-g.rep)+(nx.rep-g.rep===1?' win':' wins')+' to '+cap(nx.n):'Top of the sport'}</small></div><div class="sg">${TIERS.map((_,i)=>`<i><u style="width:${i<ti?100:i===ti?Math.max(6,k*100):0}%"></u></i>`).join('')}</div><p><span><small>Races cleared</small>${g.wins}</span><span><small>Career earnings</small>${fmtCr(g.earned)}</span></p>`};
+const garInfo=()=>{const D=gDef(),n=1+bayList().filter((x,i)=>i&&x).length;return `<small>Garage</small><b>${D.n}</b><span>${n} of ${D.cars} ${D.cars===1?'car':'cars'} on show</span>`};
 function render(){P.gcRun=null;sec.classList.add('gcOn');buildScene().then(()=>{setCar()});setCar();const g=G();fillOffers();mktFill();const ti=tierOf(g.rep),T=TIERS[ti],nx=TIERS[ti+1];
- const prog=nx?Math.max(0,Math.min(1,(g.rep-T.rep)/(nx.rep-T.rep))):1;
- sec.innerHTML=hdr()+`<div class="gcVig"></div><div class="gcTier"><b>${T.n}</b><div class="bar"><i style="width:${Math.round(prog*100)}%"></i></div><small>${nx?g.rep+' / '+nx.rep+' rep to '+nx.n:'Top tier'}</small></div>
- <div class="gcTag" id="gcTag"></div><div class="gcBub" id="gcBub"></div><div class="gcCarI" id="gcCarI">${carInfo()}</div>
+ sec.innerHTML=hdr()+`<div class="gcVig"></div><div class="hud hudR">${rankInfo()}</div>
+ <div class="gcBays" id="gcBays"></div><div class="gcTag" id="gcTag"></div><div class="gcBub" id="gcBub"></div><div class="hudB"><button class="hud hudC" id="gcCarI">${carInfo()}</button><button class="hud hudG" id="gcGarI">${garInfo()}</button></div>
  <div class="gcDlg" id="gcDlg"></div><div class="gcBox" id="gcBox"><div class="pic"></div><div class="bx"><div class="nm"><b></b><small></small></div><p class="tx"></p></div><i class="nx">&#9656;</i></div>
  <div class="foot8 gcFoot"><div class="gcPad" id="gcHint"></div></div><div class="gcMenu" id="gcMenu"></div>`;
- const ci=$('gcCarI');if(ci)ci.onclick=()=>{if(!UI.who&&!onCar()&&!UI.menu)act('car')};
+ const ci=$('gcCarI'),gi=$('gcGarI');if(ci)ci.onclick=e=>{e.stopPropagation();ci.blur();if(!UI.who&&!onCar()&&!UI.menu)act('car')};if(gi)gi.onclick=e=>{e.stopPropagation();gi.blur();if(!UI.who&&!onCar()&&!UI.menu)garOpen()};
  if(UI.who)talk(UI.who,true,UI.line);else{aim();hint()}}
 function hint(){const h=$('gcHint');if(!h)return;sec.classList.toggle('talk',!!UI.who||onCar());sec.classList.toggle('cars',UI.view==='cars');
  const k=(a,b)=>`<span><u>${a}</u>${b}</span>`;
- sec.classList.toggle('pcv',UI.view==='pc');h.innerHTML=UI.view==='pc'?k('Click','Select')+k('Type','Reply')+k('Esc','Back'):UI.menu?k('&uarr;&darr;','Choose')+k('Enter','Select')+k('Esc','Close'):!UI.who&&!onCar()?k('&larr;&rarr;','Look around')+k('Enter','Select')+k('Esc','Menu'):UI.view==='tune'?k('&uarr;&darr;','Choose')+k('&larr;&rarr;','Adjust')+k('Esc','Done'):k('&uarr;&darr;','Choose')+k('Enter','Select')+k('Esc','Back')}
+ sec.classList.toggle('pcv',UI.view==='pc');h.innerHTML=UI.view==='pc'?k('Click','Select')+k('Type','Reply')+k('Esc','Back'):UI.menu?k(UI.menu.gar?'&larr;&rarr;':'&uarr;&darr;','Choose')+k('Enter','Select')+k('Esc',UI.menu.gar?'Back':'Close'):!UI.who&&!onCar()?k('&larr;&rarr;','Look around')+k('Enter','Select')+k('G','Garages')+k('Esc','Menu'):UI.view==='tune'?k('&uarr;&darr;','Choose')+k('&larr;&rarr;','Adjust')+k('Esc','Done'):k('&uarr;&darr;','Choose')+k('Enter','Select')+k('Esc','Back')}
 
 /* ---------------- talking ---------------- */
 const fixCost=id=>repairCost(id),tuneFee=()=>{const c=curCar().car;return Math.max(400,Math.round((c.price||30000)*.015/50)*50)};
@@ -797,9 +785,20 @@ function tuneAdj(i,d){const T=P.TUNE[i];if(!T)return;const c=curCar(),t=P.tuneGe
 function tuneDone(){fadeDo(()=>{UI.view='talk';UI.f=0;aim();GS.cp.copy(GS.tp);GS.cl.copy(GS.tl);say(rnd([`There. Go break something. Not the car, though.`,`Done. If it handles badly, that's on you, not me.`,`All set. Damn, that sounds good.`]));drawDlg();hint()})}
 /* the cars you own, one click to bring one out */
 function owned(){const own=P.SV().owned||{},cur=curCar();const L=P.CARS.filter(c=>own[c.id]&1&&!listed(c.id)).map(c=>({id:c.id,alt:0,car:c}));if(!L.some(x=>x.id===cur.id))L.unshift({id:cur.id,alt:cur.alt,car:cur.car});return L}
-function openCars(){UI.who='red';UI.view='cars';UI.ch=null;const L=owned(),cur=curCar();UI.f=Math.max(0,L.findIndex(x=>x.id===cur.id));aim();
+/* the list. Without a spot it picks the car you drive; with one (UI.bay) it fills that spot, and for a spot that is taken the first rows drive that car or clear it */
+function carRows(){const b=UI.bay|0,L=owned(),cur=curCar().id;if(!b)return L.map(x=>({x}));const q=bayList()[b],R_=[];if(q)R_.push({ic:'car',t:'Drive this one',a:'drive'},{ic:'back',t:'Leave this spot empty',a:'clear'});return R_.concat(L.filter(x=>x.id!==cur&&x.id!==q).map(x=>({x})))}
+const spotOf=id=>{const L=bayList();for(let i=1;i<L.length;i++)if(L[i]===id)return i;return 0};
+function openCars(){UI.who='red';UI.view='cars';UI.ch=null;UI.bay=0;const L=owned(),cur=curCar();UI.f=Math.max(0,L.findIndex(x=>x.id===cur.id));aim();
  say(rnd([`Which one do you want out?`,`Pick one. I'll roll it out.`,`Which one? Hurry up, I've got stuff to do.`]));drawDlg();hint()}
-function bringOut(i){const x=owned()[i];if(!x)return;const was=curCar().id;if(x.id===was){bringOut_(x);return}fadeDo(()=>{P.setSel(0,x.id,x.alt);setCar();refreshCar();bringOut_(x);GS.cp.copy(GS.tp);GS.cl.copy(GS.tl)},420)}
+function openBay(i){UI.bay=i;const n=carRows().length;if(!n){UI.bay=0;P.sfx&&P.sfx('back');bubble('red',rnd([`You've only got the one. Buy another and I'll park it there.`,`With what car? Go see Vince.`]),3.4);return}
+ P.sfx&&P.sfx('select');UI.who='red';UI.view='cars';UI.ch=null;UI.f=0;aim();say(bayList()[i]?rnd([`Want to take it out, or swap it?`,`What do you want to do with this one?`]):rnd([`Nice spot. What goes there?`,`Pick one, I'll park it.`]));drawDlg();hint()}
+function toRoom(){UI.who=null;UI.view='talk';UI.ch=null;UI.f=0;UI.bay=0;UI.line='';aim();const d=$('gcDlg');if(d)d.classList.remove('on');hint()}
+function bringOut(i){const r=carRows()[i];if(!r)return;const b=UI.bay|0;
+ if(b){const L=bayList(),q=L[b];if(r.a==='drive'){UI.bay=0;driveCar({id:q,alt:0,car:BYID[q]});return}
+  fadeDo(()=>{if(r.a==='clear')L[b]=0;else{const o=spotOf(r.x.id);L[b]=r.x.id;if(o)L[o]=q||0}P.save();setBays();refreshCar();toRoom();P.sfx&&P.sfx('select');bubble('red',r.a==='clear'?rnd([`Okay, it's in storage.`,`Gone. More room for me.`]):rnd([`Looks good there.`,`Parked. Don't scratch it.`]),2.6);GS.cp.copy(GS.tp);GS.cl.copy(GS.tl)},300);return}
+ driveCar(r.x)}
+/* the car you had out takes the place of the one you pick, if that one was on show */
+function driveCar(x){const was=curCar().id;if(x.id===was){bringOut_(x);return}fadeDo(()=>{const L=bayList(),o=spotOf(x.id);P.setSel(0,x.id,x.alt);if(o)L[o]=was;setCar();setBays();refreshCar();P.save();bringOut_(x);GS.cp.copy(GS.tp);GS.cl.copy(GS.tl)},420)}
 function bringOut_(x){
  /* back to the overview; Nina says it over her head. A car that looks like shit (bad paint, or worn out) gets an insult instead */
  const ugly=!!paintOf(x.id)||pctOK(x.id)<55;UI.who=null;UI.view='talk';UI.ch=null;UI.f=0;UI.line='';aim();const d=$('gcDlg');if(d)d.classList.remove('on');hint();P.sfx&&P.sfx('select');
@@ -1204,7 +1203,7 @@ function popIn(id,bad){const c=BYID[id],oil=Math.max(150,Math.round(fixCost(id)*
 function talk(who,keep,line){UI.who=who;if(!keep){UI.view='talk';UI.f=0;UI.ch=null}
  aim();if(!keep&&GS[who]){const pe_=GS[who];/* the first hello of a visit is a wave */gesture(pe_,pe_.waved?(who==='red'?'hey':'nod'):'wave');pe_.waved=1}UI.line=String(line||UI.line||(who==='red'?redLine():vinLine())).replace(/Cr\.\./g,'Cr.');UI.ty=null;if(GS[who])GS[who].tk=2.5;if(who==='vin'){const g=G();if(!g.met){g.met=1;P.save()}}P.sfx&&!keep&&P.sfx('select');drawDlg();hint()}
 function leave(){UI.who=null;UI.line='';UI.view='talk';UI.ch=null;aim();const d=$('gcDlg');if(d)d.classList.remove('on');const b=$('gcBox');if(b)b.classList.remove('on');P.sfx&&P.sfx('back');hint()}
-function act(k){if(k==='pc'){openPC('buy');return}if(k==='car'){P.sfx&&P.sfx('select');openCars()}else if(k)talk(k)}
+function act(k){if(k==='pc'){openPC('buy');return}if(bayIdx(k)){openBay(bayIdx(k));return}if(k==='car'){P.sfx&&P.sfx('select');openCars()}else if(k)talk(k)}
 function say(t){setLine(t)}
 function setLine(t){t=String(t).replace(/Cr\.\./g,'Cr.');UI.line=t;if(UI.view==='cars'&&UI.who){bubble(UI.who,t);return}UI.ty={t,i:0};const pe=GS[UI.who];if(pe)pe.tk=Math.min(3.5,t.length/26);paintType()}
 function paintType(){const p=sec.querySelector('#gcBox .tx');if(!p||!UI.ty)return;const n=Math.floor(UI.ty.i),done=n>=UI.ty.t.length;p.innerHTML=esc_(UI.ty.t.slice(0,n))+(done?'':'<i class="cur"></i>')+'<span class="ghost">'+esc_(UI.ty.t.slice(n))+'</span>';p.classList.toggle('done',done)}
@@ -1216,7 +1215,7 @@ function drawBox(){const b=$('gcBox');if(!b||!UI.who)return;if(UI.view==='cars')
  if(!UI.ty||UI.ty.t!==UI.line)UI.ty={t:UI.line,i:0};paintType()}
 function drawDlg(keepAnim){const d=$('gcDlg');if(!d||!UI.who)return;const pe=UI.who==='red'?RED:VIN;d.style.setProperty('--c',pe.col);drawBox();
  const sv=P.SV(),g=G();let body='',cap=pe.n,cap2='';
- if(UI.view==='offers'){cap='Races';cap2=TIERS[tierOf(g.rep)].n;if(UI.f>g.offers.length)UI.f=0;
+ if(UI.view==='offers'){cap='Races';cap2=TIERS[tierOf(g.rep)].n;cap2=cap2[0]+cap2.slice(1).toLowerCase();if(UI.f>g.offers.length)UI.f=0;
   body=g.offers.map((o,i)=>`<div class="gcO${i===UI.f?' on':''}" data-i="${i}" style="--d:${60+i*55}ms"><canvas width="192" height="124"></canvas><div><em>${TYPE_L[o.type]}</em><b>${esc_(o.name)}</b><small>${detailTxt(o)}</small><small>${goalTxt(o)}</small></div><div class="pz"><u>${o.type==='ta'||o.type==='rally'?'PRIZE':'1ST PLACE'}</u><i>${fmtCr(firstPay(o))}</i></div></div>`).join('')+(g.offers.length?'':'<p class="gcNone">No races to book in this version. The full version has all the circuits.</p>')+backRow(g.offers.length)}
  else if(UI.view==='mkt'){cap='Marketplace';cap2=fmtCr(sv.cr);if(UI.f>g.mkt.length+1)UI.f=0;
   body=g.mkt.map((l,i)=>{const c=BYID[l.id];return`<div class="gcO${i===UI.f?' on':''}" data-i="${i}" style="--d:${60+i*55}ms"><div class="sw" data-car="${l.id}"></div><div><em${l.bad?' class="bad"':''}>${l.bad?'USED &middot; BAD PAINT':'USED'}</em><b>${esc_(c.name)}<span class="cls ${c.cls}">${c.cls}</span></b><small>${Math.round(l.km/1000)}k km &middot; cond. ${Math.round(l.cond*100)}%</small></div><div class="pz"><u>PRICE</u><i>${fmtCr(l.price)}</i><s>${fmtCr(c.price)}</s></div></div>`}).join('')+`<div class="gcRow${UI.f===g.mkt.length?' on':''}" data-i="${g.mkt.length}" style="--d:${60+g.mkt.length*55}ms">${svgI('swap')}<span>Sell one of yours</span>${sales().length?'<em>'+sales().length+' LISTED</em>':''}</div>`+backRow(g.mkt.length+1)}
@@ -1224,8 +1223,8 @@ function drawDlg(keepAnim){const d=$('gcDlg');if(!d||!UI.who)return;const pe=UI.
   body=L.map((x,i)=>`<div class="gcO${i===UI.f?' on':''}" data-i="${i}" style="--d:${Math.min(8,i)*45+60}ms"><div class="sw" data-car="${x.id}"></div><div><em>${x.id===curCar().id?'OUT NOW':'IN STORAGE'}</em><b>${esc_(x.car.name)}<span class="cls ${x.car.cls}">${x.car.cls}</span></b><small>Condition ${pctOK(x.id)}%</small></div><div class="pz"><u>WORTH</u><i>${fmtCr(carValue(x.id))}</i></div></div>`).join('')+
    S.map((q,j)=>{const i=L.length+j,c=BYID[q.id];return`<div class="gcO${i===UI.f?' on':''}" data-i="${i}" style="--d:${Math.min(8,i)*45+60}ms"><div class="sw" data-car="${q.id}"></div><div><em class="bad">LISTED &middot; ${Math.round(q.ch*100)}% CHANCE</em><b>${esc_(c?c.name:q.id)}</b><small>${q.title?esc_(q.title):'Click to pull the listing'}</small></div><div class="pz"><u>ASKING</u><i>${fmtCr(q.ask)}</i></div></div>`}).join('')+backRow(L.length+S.length)}
  else if(UI.view==='sellForm'&&UI.sf){cap='New listing';cap2=fmtCr(sv.cr);body=sfHtml()}
- else if(UI.view==='cars'){cap='Your cars';const L=owned();cap2=L.length+' OWNED';const cur=curCar().id;
-  body=L.map((x,i)=>`<div class="gcO${i===UI.f?' on':''}" data-i="${i}" style="--d:${Math.min(8,i)*45+60}ms"><div class="sw" data-car="${x.id}"></div><div><em>${x.id===cur?'OUT NOW':'IN STORAGE'}</em><b>${esc_(x.car.name)}<span class="cls ${x.car.cls}">${x.car.cls}</span></b><small>Condition ${pctOK(x.id)}%</small></div><div class="pz"></div></div>`).join('')}
+ else if(UI.view==='cars'){const b=UI.bay|0,q=b&&bayList()[b],RW=carRows(),cur=curCar().id;cap=b?(q?BYID[q].name:'Add a car'):'Your cars';cap2=b?'':owned().length+' owned';
+  body=RW.map((r,i)=>r.x?`<div class="gcO${i===UI.f?' on':''}" data-i="${i}" style="--d:${Math.min(8,i)*45+60}ms"><div class="sw" data-car="${r.x.id}"></div><div><em>${r.x.id===cur?'Driving now':spotOf(r.x.id)?'On show':'In storage'}</em><b>${esc_(r.x.car.name)}</b><small>Condition ${pctOK(r.x.id)}%</small></div><div class="pz"><span class="cls ${r.x.car.cls}">${r.x.car.cls}</span></div></div>`:`<div class="gcRow${i===UI.f?' on':''}" data-i="${i}" style="--d:${60+i*45}ms"><span>${r.t}</span></div>`).join('')}
  else if(UI.view==='tune'){cap='Tuning';cap2=curCar().car.name;const c=curCar(),t=P.tuneGet(c.id,c.alt);
   body=P.TUNE.map((T,i)=>{let seg='';for(let v=-T.r;v<=T.r;v++){const on=t[T.k]<0?v>=t[T.k]&&v<0:t[T.k]>0?v<=t[T.k]&&v>0:false;seg+=`<i class="${on?'f':v===0?'z':''}" data-v="${v}"></i>`}
    return`<div class="gcTu${i===UI.f?' on':''}" data-i="${i}" style="--d:${60+i*50}ms"><b>${T.n}</b><div class="seg"><u data-d="-1">&lsaquo;</u>${seg}<u data-d="1">&rsaquo;</u></div><small><span>${T.lo}</span><span>${T.hi}</span></small></div>`}).join('')+
@@ -1242,7 +1241,7 @@ function drawDlg(keepAnim){const d=$('gcDlg');if(!d||!UI.who)return;const pe=UI.
  if(UI.view==='sellForm')sfWire(d);
  const on=d.querySelector('.gcCh>.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest'})}
 const backRow=n=>`<div class="gcRow${UI.f===n?' on':''}" data-i="${n}" style="--d:${60+n*55}ms">${svgI('back')}<span>Something else</span></div>`;
-function nC(){return UI.view==='offers'?G().offers.length+1:UI.view==='mkt'?G().mkt.length+2:UI.view==='sell'?sellRows().n:UI.view==='sellForm'?5:UI.view==='cars'?owned().length:UI.view==='tune'?P.TUNE.length+1:choices().length}
+function nC(){return UI.view==='offers'?G().offers.length+1:UI.view==='mkt'?G().mkt.length+2:UI.view==='sell'?sellRows().n:UI.view==='sellForm'?5:UI.view==='cars'?carRows().length:UI.view==='tune'?P.TUNE.length+1:choices().length}
 function focusC(i){if(i===UI.f)return;UI.f=i;P.sfx&&P.sfx('move');const d=$('gcDlg');if(!d)return;d.querySelectorAll('.gcCh>[data-i]').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
  if(UI.view==='sellForm'){const el=d.querySelector('.gcCh>[data-i="'+i+'"] input,.gcCh>[data-i="'+i+'"] textarea');if(el)el.focus();else if(document.activeElement&&d.contains(document.activeElement))document.activeElement.blur()}
  const on=d.querySelector('.gcCh>.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest'});
@@ -1258,14 +1257,14 @@ function pickC_(){const pe=GS[UI.who];if(pe&&!pe.gs&&UI.view!=='tune')gesture(pe
  if(UI.view==='cars'){bringOut(UI.f);return}
  if(UI.view==='tune'){if(UI.f>=P.TUNE.length){tuneDone();aim();drawDlg();hint()}return}
  const c=choices()[UI.f];if(c){const v0=UI.view;c.a();if(UI.who&&scr==='s8career'){if(UI.view!==v0)aim();drawDlg();hint()}}}
-function refreshCar(){const e=$('gcCarI');if(e)e.innerHTML=carInfo();$$crv()}
+function refreshCar(){const e=$('gcCarI'),q=$('gcGarI');if(e)e.innerHTML=carInfo();if(q)q.innerHTML=garInfo();$$crv()}
 function $$crv(){sec.querySelectorAll('.crv').forEach(e=>e.textContent=fmtCr(P.SV().cr))}
 P.gcRender=()=>{render();return true};
 /* hovering and clicking in the room */
 sec.addEventListener('mousemove',e=>{if(!sec.classList.contains('gcOn')||UI.who||onCar()||UI.menu||UI.view==='pc'){if(GS.hov){GS.hov=null;sec.classList.remove('hv')}return}
- const k=e.target.closest&&e.target.closest('.gcDlg,.gcBox,.hdr,.foot8,.gcTier,.gcCarI')?null:pickAt(e.clientX,e.clientY);if(k!==GS.hov){GS.hov=k;if(k){UI.tag=TAGK.indexOf(k);P.sfx&&P.sfx('move')}}sec.classList.toggle('hv',!!k)});
+ const k=e.target.closest&&e.target.closest('.gcDlg,.gcBox,.hdr,.foot8,.hud,.gcBays')?null:pickAt(e.clientX,e.clientY);if(k!==GS.hov){GS.hov=k;if(k){UI.tag=k;P.sfx&&P.sfx('move')}}sec.classList.toggle('hv',!!k)});
 sec.addEventListener('mouseleave',()=>{GS.hov=null;sec.classList.remove('hv')});
-sec.addEventListener('click',e=>{if(!sec.classList.contains('gcOn')||UI.who||onCar()||UI.menu||UI.view==='pc')return;if(e.target.closest&&e.target.closest('button,.gcDlg,.gcBox,.hdr,.foot8,.gcMenu,.gcCarI'))return;const k=pickAt(e.clientX,e.clientY);if(k){GS.hov=null;sec.classList.remove('hv');act(k)}});
+sec.addEventListener('click',e=>{if(!sec.classList.contains('gcOn')||UI.who||onCar()||UI.menu||UI.view==='pc')return;if(e.target.closest&&e.target.closest('button,.gcDlg,.gcBox,.hdr,.foot8,.gcMenu,.hud,.gcBays'))return;const k=pickAt(e.clientX,e.clientY);if(k){GS.hov=null;sec.classList.remove('hv');act(k)}});
 
 /* ---------------- launching ---------------- */
 function start(i){const g=G(),o=g.offers[i];if(!o)return;const c=curCar(),T=TIERS[o.tier],nm=(P.SV().name||'').trim()||null;
@@ -1319,15 +1318,24 @@ function back(){try{P.cleanupRace()}catch(e){}const r=UI.res;UI.res=null;P.gcRun
 function retry(){const id=P.gcRun&&P.gcRun.o.id;try{P.cleanupRace()}catch(e){}UI.res=null;P.gcRun=null;const g=G(),i=g.offers.findIndex(o=>o.id===id);if(i<0){render();show('s8career');return}start(i)}
 
 /* ---------------- the career menu (Esc in the garage): career is its own game, so leaving is a choice, not a key press ---------------- */
-const MENU=[{ic:'back',t:'Back to the garage',a:()=>menuClose()},{ic:'chart',t:'Career progress',a:()=>{menuClose();talk('vin');const g=G(),ti=tierOf(g.rep),nx=TIERS[ti+1];say(`${TIERS[ti].n}. ${g.wins} cleared, ${fmtCr(g.earned)} earned.`+(nx?` ${nx.rep-g.rep} more and the ${nx.n} people call.`:` Nobody's above you.`))}},
+const MENU=[{ic:'back',t:'Back to the garage',a:()=>menuClose()},{ic:'car',t:'Garages',a:()=>garOpen(1)},{ic:'chart',t:'Career progress',a:()=>{menuClose();talk('vin');const g=G(),ti=tierOf(g.rep),nx=TIERS[ti+1];say(`${TIERS[ti].n}. ${g.wins} cleared, ${fmtCr(g.earned)} earned.`+(nx?` ${nx.rep-g.rep} more and the ${nx.n} people call.`:` Nobody's above you.`))}},
  {ic:'bye',t:'Leave career',sub:'Back to the main menu. Everything is saved.',a:()=>{UI.menu=null;menuDraw();P.sfx&&P.sfx('back');show('menu')}}];
 function menuOpen(){UI.menu={f:0};GS.hov=null;P.sfx&&P.sfx('select');menuDraw();hint()}
-function menuClose(){UI.menu=null;P.sfx&&P.sfx('back');menuDraw();hint()}
-function menuDraw(){const m=$('gcMenu');if(!m)return;sec.classList.toggle('menu',!!UI.menu);if(!UI.menu){m.classList.remove('on');return}const g=G(),T=TIERS[tierOf(g.rep)];
- m.innerHTML=`<div class="gcPf2"><div class="av">${svgI('race')}</div><div><b>Career</b><small>${T.n} &middot; ${g.wins} cleared &middot; ${fmtCr(P.SV().cr)}</small></div></div><div class="gcCh">`+MENU.map((r,i)=>`<div class="gcRow${i===UI.menu.f?' on':''}" data-i="${i}" style="--d:${60+i*55}ms">${svgI(r.ic)}<span>${r.t}</span></div>`).join('')+`</div>`;
+function menuClose(){if(UI.menu&&UI.menu.gar&&UI.menu.from){UI.menu={f:1};P.sfx&&P.sfx('back');menuDraw();hint();return}UI.menu=null;P.sfx&&P.sfx('back');menuDraw();hint()}
+/* the garages you can move to: three pictures, the price, how many cars each one shows */
+const gOwn=D=>!D.price||!!GG().own[D.id];
+function garOpen(from){UI.menu={f:Math.max(0,P.GRG.LIST.findIndex(d=>d.id===GG().id)),gar:1,from:from===1};GS.hov=null;P.sfx&&P.sfx('select');menuDraw();hint()}
+function garDraw(m){const cr=P.SV().cr,id=GG().id;m.innerHTML=`<div class="gcPf2"><div><b>Garages</b><small>${fmtCr(cr)}</small></div></div><div class="gcGs">`+P.GRG.LIST.map((D,i)=>{const own=gOwn(D),here=D.id===id,pic=(window.GRG_PIC||{})[D.id];return`<button class="gcRow gcG${i===UI.menu.f?' on':''}${!own&&cr<D.price?' off':''}" data-i="${i}" style="--d:${60+i*70}ms"><i class="pc"${pic?` style="background-image:url(${pic})"`:''}></i><div><b>${D.n}</b><small>${D.sub}</small><p><span>${D.cars===1?'1 car':D.cars+' cars'}</span><em>${here?'You are here':own?'Move in':fmtCr(D.price)}</em></p></div></button>`}).join('')+`</div>`}
+function garPick(){const D=P.GRG.LIST[UI.menu.f],q=GG(),sv=P.SV();if(!D)return;if(D.id===q.id){UI.menu=null;menuDraw();hint();return}
+ if(!gOwn(D)){if(sv.cr<D.price){const e=$('gcMenu').querySelector('.gcRow.on');if(e){const t=e.querySelector('em');t.textContent=fmtCr(D.price-sv.cr)+' short';e.classList.remove('no');void e.offsetWidth;e.classList.add('no')}P.sfx&&P.sfx('back');return}
+  if(UI.menu.ask!==D.id){UI.menu.ask=D.id;const t=$('gcMenu').querySelector('.gcRow.on em');if(t)t.textContent='Buy it for '+fmtCr(D.price)+'?';return}
+  sv.cr-=D.price;q.own[D.id]=1}
+ const neu=D.id;fadeDo(()=>{q.id=neu;UI.menu=null;menuDraw();enterRoom(neu);GS.carKey='';setCar(true);setBays(true);P.save();refreshCar();aim();GS.cp.copy(GS.tp);GS.cl.copy(GS.tl);hint();try{R.compile(GS.sc,GS.cam)}catch(e){}bubble(D.cars>1?'red':'vin',D.cars>1?rnd([`Now this is a garage. ${D.cars} spots!`,`Oh, I like it here. Plenty of room.`]):`Back to the old place. Fine.`,3.4)},600)}
+function menuDraw(){const m=$('gcMenu');if(!m)return;sec.classList.toggle('menu',!!UI.menu);m.classList.toggle('gar',!!(UI.menu&&UI.menu.gar));if(!UI.menu){m.classList.remove('on');return}if(UI.menu.gar){garDraw(m);m.classList.add('on','fresh');m.querySelectorAll('.gcRow').forEach(e=>{const i=+e.dataset.i;e.onmouseenter=()=>menuFocus(i);e.onclick=()=>{menuFocus(i);menuPick()}});return}const g=G(),T=TIERS[tierOf(g.rep)];
+ m.innerHTML=`<div class="gcPf2"><div class="av">${svgI('race')}</div><div><b>Career</b><small>${T.n[0]+T.n.slice(1).toLowerCase()} &middot; ${g.wins} cleared &middot; ${fmtCr(P.SV().cr)}</small></div></div><div class="gcCh">`+MENU.map((r,i)=>`<div class="gcRow${i===UI.menu.f?' on':''}" data-i="${i}" style="--d:${60+i*55}ms">${svgI(r.ic)}<span>${r.t}</span></div>`).join('')+`</div>`;
  m.classList.add('on','fresh');m.querySelectorAll('.gcRow').forEach(e=>{const i=+e.dataset.i;e.onmouseenter=()=>menuFocus(i);e.onclick=()=>{menuFocus(i);menuPick()}})}
-function menuFocus(i){if(!UI.menu||i===UI.menu.f)return;UI.menu.f=i;P.sfx&&P.sfx('move');const m=$('gcMenu');if(m)m.querySelectorAll('.gcRow').forEach(e=>e.classList.toggle('on',+e.dataset.i===i))}
-function menuPick(){if(!UI.menu)return;const r=MENU[UI.menu.f],el=$('gcMenu').querySelector('.gcRow.on');if(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}P.sfx&&P.sfx('select');setTimeout(()=>r.a(),150)}
+function menuFocus(i){if(!UI.menu||i===UI.menu.f)return;UI.menu.f=i;if(UI.menu.ask){UI.menu.ask=null;const m=$('gcMenu');m&&garDraw(m);m.querySelectorAll('.gcRow').forEach(e=>{const i=+e.dataset.i;e.onmouseenter=()=>menuFocus(i);e.onclick=()=>{menuFocus(i);menuPick()}})}P.sfx&&P.sfx('move');const m=$('gcMenu');if(m)m.querySelectorAll('.gcRow').forEach(e=>e.classList.toggle('on',+e.dataset.i===i))}
+function menuPick(){if(!UI.menu)return;if(UI.menu.gar){P.sfx&&P.sfx('select');garPick();return}const r=MENU[UI.menu.f],el=$('gcMenu').querySelector('.gcRow.on');if(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}P.sfx&&P.sfx('select');setTimeout(()=>r.a(),150)}
 
 /* ---------------- the loading screen: everything is built before you see the garage, so every screen opens at once ---------------- */
 const TIPS_LD=[['Nina','Brake in a straight line, then turn. The car can only do one damn thing at a time.'],['Vince','Marketplace cars are cheap for a reason. Nina likes a project.'],
@@ -1338,9 +1346,9 @@ let LD=null;
 function ldShow(){if(!LD){LD=document.createElement('div');LD.id='gcBoot';document.body.appendChild(LD);
   const bs=document.getElementById('ptBootSt'),st=document.createElement('style');st.textContent=(bs?bs.textContent.replace(/#ptBoot/g,'#gcBoot'):'')+'#gcBoot{display:none;z-index:99980}#gcBoot.on{display:flex}#gcBoot.out{opacity:0}';document.head.appendChild(st)}
  const g=G(),T=TIERS[tierOf(g.rep)];clearTimeout(LD._t);
- LD.className='';LD.innerHTML=`<div class="bs"></div><div class="bv"></div><div class="gt"><b>POLY <i>GT</i></b></div><div class="gb"></div><div class="lg">CAREER</div><div class="st">${T.n.toUpperCase()} &middot; ${g.wins} CLEARED</div><div class="ln"></div><div class="bp"><div class="bl"><span>LOADING</span><b>0%</b></div><div class="bt"><u></u></div></div>`;
+ LD.className='';LD.innerHTML=`<div class="bs"></div><div class="bv"></div><div class="lg">Career</div><div class="st"></div><div class="bp"><div class="bl"><span></span><b>0%</b></div><div class="bt"><u></u></div></div>`;
  void LD.offsetWidth;LD.classList.add('on');sec.classList.add('ld');ldSlide(true)}
-function ldSlide(first){if(!LD||!LD.classList.contains('on')||LD.classList.contains('out'))return;const L=window.PT8_BOOTBG||[],s=LD.querySelector('.bs');if(!L.length||!s)return;
+function ldSlide(first){if(!LD||!LD.classList.contains('on')||LD.classList.contains('out'))return;const L=(window.GC_BOOTBG&&window.GC_BOOTBG.length?window.GC_BOOTBG:window.PT8_BOOTBG)||[],s=LD.querySelector('.bs');{const t=TIPS_LD[LD._t_=((LD._t_==null?Math.random()*TIPS_LD.length|0:LD._t_)+1)%TIPS_LD.length],e=LD.querySelector('.st');if(e)e.innerHTML='<b>'+t[0]+'</b>'+esc_(t[1])}if(!L.length||!s)return;
  LD._i=first?Math.random()*L.length|0:((LD._i|0)+1)%L.length;let x=L[LD._i];const m=x.charAt(1)===','?x.charAt(0):'';if(m)x=x.slice(2);
  LD.classList.toggle('bx',m==='b'||m==='w');LD.classList.toggle('lt',m==='w');LD.classList.toggle('up',m==='u');
  const e=document.createElement('div'),r=()=>(Math.random()*3-1.5).toFixed(2)+'%';e.style.backgroundImage='url(data:image/jpeg;base64,'+x+')';e.style.setProperty('--x0',r());e.style.setProperty('--y0',r());s.appendChild(e);void e.offsetWidth;e.className='on';
@@ -1357,12 +1365,12 @@ async function loadCareer(){const t0=performance.now();ldShow();ldProg(.04);GS.o
  ldProg(1);const left=2400-(performance.now()-t0);if(left>0)await new Promise(r=>setTimeout(r,left));ldHide()}
 
 /* ---------------- entering, keys, back ---------------- */
-P.careerEnter=()=>{P.sfx&&P.sfx('select');for(const k_ of['red','vin'])if(GS[k_])GS[k_].waved=0;P.ui.ST.ret='menu';const g=G();UI.who=g.met?null:'vin';UI.view='talk';UI.f=0;UI.ch=null;UI.menu=null;UI.line='';UI.tag=1;
+P.careerEnter=()=>{P.sfx&&P.sfx('select');for(const k_ of['red','vin'])if(GS[k_])GS[k_].waved=0;P.ui.ST.ret='menu';const g=G();UI.who=g.met?null:'vin';UI.view='talk';UI.f=0;UI.ch=null;UI.menu=null;UI.line='';UI.tag='car';
  /* Nov 15: the menu fades to black, the career loading screen comes up out of the black */
  const go=()=>{render();show('s8career');loadCareer();if(P.blackOut)setTimeout(()=>P.blackOut(650),60)};if(P.blackIn)P.blackIn(320).then(go);else go()};
 function escBack(){if(UI.view==='sellForm'){UI.sf=null;openSell();return}if(UI.view==='sell'){UI.view='mkt';UI.f=G().mkt.length;say(`Sure.`);drawDlg();hint();return}
  if(UI.view==='tune'){tuneDone();aim();drawDlg();hint();return}
- if(UI.view==='cars'){UI.view='talk';UI.f=0;leave();return}
+ if(UI.view==='cars'){UI.bay=0;UI.view='talk';UI.f=0;leave();return}
  if(UI.who&&(UI.view==='offers'||UI.view==='mkt')){UI.view='talk';UI.f=0;say(UI.who==='vin'?`Sure.`:`Something else, then?`);drawDlg();hint();return}
  if(UI.who&&UI.ch){UI.ch=null;UI.f=0;say(UI.who==='red'?`Fine. What else?`:`Okay.`);drawDlg();hint();return}
  leave()}
@@ -1370,13 +1378,13 @@ function escBack(){if(UI.view==='sellForm'){UI.sf=null;openSell();return}if(UI.v
 addEventListener('keydown',e=>{if(scr!=='s8career'||!sec.classList.contains('gcOn'))return;if(FD.on){e.preventDefault();e.stopImmediatePropagation();return}if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const c=e.code;
  if(LD&&LD.classList.contains('on')&&!LD.classList.contains('rdy')){e.preventDefault();e.stopImmediatePropagation();return}
  if(UI.view==='pc'){const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA')){if(c==='Escape'){e.preventDefault();e.stopImmediatePropagation();tg.blur()}return}if(c==='Escape'||c==='Backspace'){e.preventDefault();e.stopImmediatePropagation();if(PC.sf){PC.sf=null;pcDraw()}else if(PC.cv){PC.cv=null;pcDraw()}else closePC()}else if(/^Digit[1-9]$/.test(c)&&PC.cv&&PC.opts&&PC.opts[+c[5]-1]){e.preventDefault();e.stopImmediatePropagation();PC.opts[+c[5]-1].a()}return}
- if(UI.menu){if(c==='ArrowDown'||c==='KeyS')menuFocus((UI.menu.f+1)%MENU.length);else if(c==='ArrowUp'||c==='KeyW')menuFocus((UI.menu.f+MENU.length-1)%MENU.length);else if(c==='Enter'||c==='Space')menuPick();else return;e.preventDefault();e.stopImmediatePropagation();return}
- if(!UI.who&&!onCar()){if(c==='ArrowLeft'||c==='KeyA'||c==='ArrowRight'||c==='KeyD'){const d=c==='ArrowLeft'||c==='KeyA'?-1:1;let t=UI.tag;for(let n=0;n<TAGK.length;n++){t=(t+d+TAGK.length)%TAGK.length;if(TAGK[t]==='car'?GS.car:TAGK[t]==='pc'?GS.laptop:GS[TAGK[t]]&&GS[TAGK[t]].g)break}UI.tag=t;GS.hov=TAGK[t];P.sfx&&P.sfx('move')}
-  else if(c==='Enter'||c==='Space'){act(GS.hov||TAGK[UI.tag]);GS.hov=null}else return;e.preventDefault();e.stopImmediatePropagation();return}
+ if(UI.menu){const n_=UI.menu.gar?P.GRG.LIST.length:MENU.length;if(c==='ArrowDown'||c==='KeyS'||c==='ArrowRight'||c==='KeyD')menuFocus((UI.menu.f+1)%n_);else if(c==='ArrowUp'||c==='KeyW'||c==='ArrowLeft'||c==='KeyA')menuFocus((UI.menu.f+n_-1)%n_);else if(c==='Enter'||c==='Space')menuPick();else return;e.preventDefault();e.stopImmediatePropagation();return}
+ if(!UI.who&&!onCar()){if(c==='ArrowLeft'||c==='KeyA'||c==='ArrowRight'||c==='KeyD'){const d=c==='ArrowLeft'||c==='KeyA'?-1:1,K=tagKeys();let t=K.indexOf(GS.hov||UI.tag);if(t<0)t=K.indexOf('car');else t=(t+d+K.length)%K.length;UI.tag=K[t];GS.hov=K[t];P.sfx&&P.sfx('move')}
+  else if(c==='KeyG'){garOpen()}else if(c==='Enter'||c==='Space'){act(GS.hov||(tagKeys().includes(UI.tag)?UI.tag:'car'));GS.hov=null}else return;e.preventDefault();e.stopImmediatePropagation();return}
  const n=nC();if(c==='ArrowDown'||c==='KeyS')focusC((UI.f+1)%n);else if(c==='ArrowUp'||c==='KeyW')focusC((UI.f+n-1)%n);
  else if(UI.view==='tune'&&(c==='ArrowLeft'||c==='KeyA'||c==='ArrowRight'||c==='KeyD')){if(UI.f<P.TUNE.length)tuneAdj(UI.f,c==='ArrowLeft'||c==='KeyA'?-1:1)}
  else if(UI.view==='sellForm'&&UI.f===0&&(c==='ArrowLeft'||c==='KeyA'||c==='ArrowRight'||c==='KeyD'))sfAdj(c==='ArrowLeft'||c==='KeyA'?-1:1)
  else if(c==='Enter'||c==='Space')pickC();
  else if(/^Digit[1-9]$/.test(c)&&+c[5]<=n&&UI.view!=='tune'){focusC(+c[5]-1);finishType();pickC()}else return;e.preventDefault();e.stopImmediatePropagation()},true);
-P.gcDebug=()=>({G:G(),UI,GS,run:P.gcRun});P.gcPC=(t,c)=>openPC(t,c);P.gcPCClick=sel=>{const e=PC.el&&PC.el.querySelector(sel);if(e)e.click();return !!e};P.gcCvBuy=()=>{mktFill();return cvBuy(G().mkt[0]).id};P.gcCvSell=()=>{const x=owned()[0];const s_={id:x.id,uid:uid(),ask:20000,title:'Clean one',ch:.5,ok:true,due:Date.now()+9e5,tx:1};sales().push(s_);cvSell(s_);return CV()[CV().length-1].id};P.gcCV=CV;P.gcRoam=(k,i)=>{const pe=GS[k];if(pe){if(!pe.home)roamInit(pe,k);startTask(pe,k,STN[k][i]);pe.nxR=30}};P.gcNav=()=>NAV;P.gcSetCar=()=>setCar(true);P.gcSell=()=>{talk('vin');openSell()};P.gcSellPick=i=>pickSell(i);P.gcSellList=()=>sfList();P.gcPath=(k,x,z)=>navPath(GS[k].g.position,V3(x,0,z),null);P.gcTalk=talk;P.gcAct=act;P.gcPick=(x,y)=>pickAt(x,y);P.gcHover=k=>{GS.hov=k};P.gcPop=popIn;
+P.gcDebug=()=>({G:G(),UI,GS,run:P.gcRun,carObj,anim,GLEN,room:id=>{GG().id=id;enterRoom(id);GS.carKey="";setCar(true);setBays(true);refreshCar();aim()}});P.gcPC=(t,c)=>openPC(t,c);P.gcPCClick=sel=>{const e=PC.el&&PC.el.querySelector(sel);if(e)e.click();return !!e};P.gcCvBuy=()=>{mktFill();return cvBuy(G().mkt[0]).id};P.gcCvSell=()=>{const x=owned()[0];const s_={id:x.id,uid:uid(),ask:20000,title:'Clean one',ch:.5,ok:true,due:Date.now()+9e5,tx:1};sales().push(s_);cvSell(s_);return CV()[CV().length-1].id};P.gcCV=CV;P.gcRoam=(k,i)=>{const pe=GS[k];if(pe){if(!pe.home)roamInit(pe,k);startTask(pe,k,STN[k][i]);pe.nxR=30}};P.gcNav=()=>NAV;P.gcSetCar=()=>setCar(true);P.gcSell=()=>{talk('vin');openSell()};P.gcSellPick=i=>pickSell(i);P.gcSellList=()=>sfList();P.gcPath=(k,x,z)=>navPath(GS[k].g.position,V3(x,0,z),null);P.gcTalk=talk;P.gcAct=act;P.gcPick=(x,y)=>pickAt(x,y);P.gcHover=k=>{GS.hov=k};P.gcPop=popIn;
 })();
