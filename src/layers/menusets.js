@@ -32,6 +32,7 @@ function people(){if(MPPL)return MPPL;MPPL=[];const b64=window.MPPL_B64;if(!b64)
   const col=new Uint8Array(u.buffer.slice(o,o+nv*3));o+=nv*3;o+=o&1;const idx=new Uint16Array(u.buffer.slice(o,o+nt*6));o+=nt*6;o+=(4-o%4)%4;
   const pos=new Float32Array(nv*3);for(let i=0;i<pos.length;i++)pos[i]=q[i]/1000;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
   const lc=new Float32Array(nv*3);for(let i=0;i<lc.length;i++)lc[i]=Math.pow(col[i]/255,1.75);g.setAttribute('color',new THREE.BufferAttribute(lc,3));g.setIndex(new THREE.BufferAttribute(idx,1));MPPL.push(g)}return MPPL}
+P.menuPerson=s=>person(s);
 function person(seed){const l=people();if(!l.length)return null;pmat=pmat||new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:0,envMapIntensity:.25});
  const m=new THREE.Mesh(l[(seed+guys++*5)%l.length],pmat);m.castShadow=true;return m}
 const X={

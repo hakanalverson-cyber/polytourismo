@@ -339,6 +339,8 @@ if os.path.exists('/mnt/project-files/poly-gt/packs/menupeople.bin'):  # Hakan's
   BIKES+='<script>window.MPPL_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/menupeople.bin','rb').read()).decode()+'";</script>';print('built in menupeople.bin')
 if os.path.exists('/mnt/project-files/poly-gt/packs/menuworlds.bin'):  # Hakan's low poly worlds pack, cut by tools/menu/worlds.py
   BIKES+='<script>window.MWLD_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/menuworlds.bin','rb').read()).decode()+'";</script>';print('built in menuworlds.bin')
+if os.path.exists('/mnt/project-files/poly-gt/packs/menucity.bin'):  # Hakan's ultimate asset pack, put together by tools/menu/city.py
+  BIKES+='<script>window.MCTY_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/menucity.bin','rb').read()).decode()+'";</script>';print('built in menucity.bin')
 if (os.environ.get('PACKS') or os.environ.get('CREW') or os.environ.get('LITE')) and os.path.exists('/mnt/project-files/poly-gt/packs/crew.glb'):
   BIKES+='<script>window.CREW_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/crew.glb','rb').read()).decode()+'";</script>';print('built in crew.glb')
 # pit lane props (tyres, tool pack, tool shelf, traffic cones and barricades, supplied by Hakan: project files only; slimmed to base colour maps, tools/slim.py): pit.js

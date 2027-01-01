@@ -386,17 +386,29 @@ Object.assign(ENV,{
 const ROOM={hs:0xffffff,hg:0x303030,hp:.5,kc:0xffffff,kp:2.2,kp3:[5,12,8],rc:0xffffff,rp:1.1,rp3:[-9,6,-7],pts:[],bl:.14};
 const DARKR={soft:[[9,14,0,9.5,0,1.5707,0,[3,3,3]],[2,10,-9,4,-1,0,1.5707,[2,2,2]],[2,10,9,4,-1,0,1.5707,[2,2,2]]]},PALER={hp:.95,hg:0xb8b8b8,kp:2.3,rp:.7,bl:.08,soft:[[30,14,0,12,0,1.5707,0,[2.4,2.4,2.4]],[12,6,-9,4,-3,0,1.5707,[1.7,1.7,1.7]],[12,6,9,4,3,0,1.5707,[1.6,1.6,1.6]],[4,6,0,3,-12,0,0,[.1,.1,.1]]]};
 const room=(b,o)=>spot(Object.assign({mono:1},ROOM,b),o);
-/* ---------- places cut from the low poly worlds pack Hakan supplied: one mesh each, colour per corner, so a whole diorama is a single draw ---------- */
-let MW=null;const worlds=()=>{if(MW)return MW;MW={};const b64=window.MWLD_B64;if(!b64)return MW;const raw=atob(b64),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
- const d=new DataView(u.buffer),names=['depot','road','beach','camp'];let o=4;for(let k=0;k<d.getUint32(0,true);k++){const nv=d.getUint32(o,true),nt=d.getUint32(o+4,true),gc=[u[o+8],u[o+9],u[o+10]];o+=12;const q=new Int16Array(u.buffer.slice(o,o+nv*6));o+=nv*6;
-  const col=new Float32Array(nv*3);for(let i=0;i<col.length;i++)col[i]=Math.pow(u[o+i]/255,1.75);o+=nv*3;o+=o&1;const idx=new Uint16Array(u.buffer.slice(o,o+nt*6));o+=nt*6;o+=(4-o%4)%4;
-  const pos=new Float32Array(nv*3);for(let i=0;i<pos.length;i++)pos[i]=q[i]/400;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();MW[names[k]]={g,gc}}return MW};
-const place=(name,o)=>spot(DAY,Object.assign({noMir:1,bl:.08,build(g){const w=worlds()[name];if(!w)return;const m=new THREE.Mesh(w.g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.82,metalness:0,envMapIntensity:.25}));m.receiveShadow=true;m.castShadow=true;m.userData.live=1;g.add(m);
- const G=new THREE.Mesh(new THREE.CircleGeometry(220,48),bm(new THREE.Color(...w.gc.map(v=>Math.pow(v/255,1.75))),{roughness:.9,envMapIntensity:.15}));G.rotation.x=-Math.PI/2;G.position.y=-.06;G.receiveShadow=true;g.add(G)}},o));
-if(window.MWLD_B64){Object.assign(ENV,{depot:place('depot',{bg:0xaebccb,fog:[0xaebccb,40,150]}),road:place('road',{bg:0xe0b890,fog:[0xe0b890,38,140],kc:0xffd8a8,kp3:[-7,9,8]}),
-  beach:place('beach',{bg:0x9fd0e4,fog:[0x9fd0e4,45,170]}),camp:place('camp',{bg:0x93b8a8,fog:[0x93b8a8,40,150],kc:0xffe6c8})});
- for(const env of['depot','road','beach','camp'])SH.push({m:1,env,cars:[[C.f40,0,.8,-30],[C.p918,3,-2.6,-30]],a:[[3.6,2,9.6],[-1.2,.9,-.8]],b:[[2.4,2.3,10],[-1.2,.9,-.8]],fov:38},
-  {m:1,s:'r',env,cars:[[C.hur,0,.8,30],[C.gt2,-3,-2.6,30]],a:[[-3.6,2,9.6],[1.2,.9,-.8]],b:[[-2.4,2.3,10],[1.2,.9,-.8]],fov:38})}
+/* ---------- scenes made from the packs Hakan supplied: diorama worlds (tools/menu/worlds.py) and towns and parks put together from the asset pack (tools/menu/city.py). One mesh each, colour per corner ---------- */
+let MW=null;const worlds=()=>{if(MW)return MW;MW={};for(const b64 of[window.MWLD_B64,window.MCTY_B64]){if(!b64)continue;const raw=atob(b64),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
+ const d=new DataView(u.buffer),pad=()=>o+=(4-o%4)%4;let o=4;for(let k=0;k<d.getUint32(0,true);k++){const ln=u[o],name=String.fromCharCode(...u.slice(o+1,o+1+ln));o+=1+ln;pad();const nv=d.getUint32(o,true),nt=d.getUint32(o+4,true),gc=[u[o+8],u[o+9],u[o+10]],flags=u[o+11],hole=[d.getFloat32(o+12,true),d.getFloat32(o+16,true),d.getFloat32(o+20,true)],np=d.getUint32(o+24,true);o+=28;
+  const who=[];for(let i=0;i<np;i++){who.push([d.getFloat32(o,true),d.getFloat32(o+4,true),d.getFloat32(o+8,true)]);o+=12}
+  const q=new Int16Array(u.buffer.slice(o,o+nv*6));o+=nv*6;const col=new Float32Array(nv*3);for(let i=0;i<col.length;i++)col[i]=Math.pow(u[o+i]/255,1.75);o+=nv*3;pad();
+  const wide=nv>65535,idx=new(wide?Uint32Array:Uint16Array)(u.buffer.slice(o,o+nt*3*(wide?4:2)));o+=nt*3*(wide?4:2);pad();
+  const pos=new Float32Array(nv*3);for(let i=0;i<pos.length;i++)pos[i]=q[i]/400;MW[name]={nv,pos,col,idx,gc,flags,hole,who,g:null}}}return MW};
+const place=(name,o)=>spot(DAY,Object.assign({noMir:1,bl:.08,build(g){const w=worlds()[name];if(!w)return;if(!w.g){w.g=new THREE.BufferGeometry();w.g.setAttribute('position',new THREE.BufferAttribute(w.pos,3));w.g.setAttribute('color',new THREE.BufferAttribute(w.col,3));w.g.setIndex(new THREE.BufferAttribute(w.idx,1));w.g.computeVertexNormals()}
+ const m=new THREE.Mesh(w.g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.82,metalness:0,envMapIntensity:.25}));m.receiveShadow=true;m.castShadow=true;m.userData.live=1;g.add(m);
+ /* the land round the scene, with a square left open where a diorama tile sits, so its water and hollows show */
+ const sh=new THREE.Shape();sh.absarc(0,0,240,0,Math.PI*2,false);const[hx,hz,hh]=w.hole;if(hh>0){const h=new THREE.Path();h.moveTo(hx-hh,-hz-hh);h.lineTo(hx-hh,-hz+hh);h.lineTo(hx+hh,-hz+hh);h.lineTo(hx+hh,-hz-hh);h.closePath();sh.holes.push(h)}
+ const G=new THREE.Mesh(new THREE.ShapeGeometry(sh,48),bm(new THREE.Color(...w.gc.map(v=>Math.pow(v/255,1.75))),{roughness:.9,envMapIntensity:.15}));G.rotation.x=-Math.PI/2;G.position.y=-.06;G.receiveShadow=true;g.add(G);
+ const ppl=new THREE.Group();ppl.userData.live=1;g.add(ppl);if(P.menuPerson)w.who.forEach(([x,z,ry],i)=>{const q=P.menuPerson(i*7+name.length*3);if(q){q.position.set(x,0,z);q.rotation.y=ry;ppl.add(q)}})}},o));
+if(window.MWLD_B64||window.MCTY_B64){
+ const SKY={lavarail:0xd8895a,trenches:0xb7a58c,airfield:0x93a3b8,beach:0x9fd0e4,depot:0xaebccb,fort:0x8a7a6c,dinos:0xc86a48,farm:0xa8cce0,moon:0x10121c,village:0x2a2848,pumpkins:0x584a70,camp:0x93b8a8,castle:0x39404e,canyon:0xe0b890,oasis:0xe8c090,
+  downtown:0x9ab4d0,chinatown:0xd89878,temple:0xc8a8b8,oldtown:0xb8b0a0,paddock:0xa8bcd0,grandstand:0x8fb0d8,fair:0x9fd0e4,spaceport:0x1a1c2a,pines:0xa8c8c0},DARK=['moon','village','pumpkins','castle','spaceport'];
+ const W_=worlds(),cars=Object.values(C),shots=[];let n=0;
+ for(const name in W_){const w=W_[name],sky=SKY[name]||0xa0b4c8;ENV[name]=place(name,{bg:sky,fog:[sky,42,160],kc:DARK.includes(name)?0xc8d4ff:0xffecd0,kp:DARK.includes(name)?2.1:2.5});
+  const two=[cars[(n*2)%cars.length],cars[(n*2+1)%cars.length]];n++;
+  for(const[side,bit,at]of[[1,0,[[0,.8,-30],[.6,-5,-30]]],[-1,2,[[0,.8,30],[-.6,-5,30]]]]){if(!(w.flags>>bit&1))continue;const l=[[two[0],...at[0]]];if(w.flags>>(bit+1)&1)l.push([two[1],...at[1]]);
+   shots.push(Object.assign({m:1,env:name,cars:l,a:[[3.6*side,2,9.6],[-1.2*side,.9,-.8]],b:[[2.4*side,2.3,10],[-1.2*side,.9,-.8]],fov:38},side<0?{s:'r'}:{}))}}
+ /* the scenes built by hand are retired from the menu, these take their place */
+ if(shots.length)SH.splice(0,SH.length,...shots)}
 function tiles(g,n,q){const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.fillStyle='#e9e9e9';x.fillRect(0,0,64,64);x.fillStyle='#0d0d0f';x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(n,n);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.magFilter=THREE.NearestFilter;const f=floor(n*q,n*q,0xffffff,{map:t,opacity:.84,envMapIntensity:.35});g.add(f)}
 function art(g,kind,w,h,x,y,z,ry){const cv=document.createElement('canvas');cv.width=512;cv.height=Math.round(512*h/w);const c=cv.getContext('2d'),W=512,H=cv.height;c.fillStyle='#f2f2f2';c.fillRect(0,0,W,H);c.fillStyle='#111';c.strokeStyle='#111';c.textAlign='center';c.textBaseline='middle';
  if(kind===0){c.beginPath();c.arc(W/2,H/2,H*.36,0,7);c.fill();c.fillStyle='#f2f2f2';c.font='900 '+H*.4+'px "PT Inter",Arial';c.fillText('27',W/2,H*.52)}
