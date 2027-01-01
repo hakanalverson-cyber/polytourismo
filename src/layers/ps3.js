@@ -499,7 +499,7 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
   M.querySelector('.pxdesc').textContent=DESC[c.k]||''};
  const enter=q=>{lvl=1;ii=0;if(!q)sfx('select');window.__lbDirty=1;draw()};const back=()=>{lvl=0;ii=0;sfx('back');window.__lbDirty=1;draw()};
  /* the chosen word turns over once more before the menu goes on: the hover effect, played for the click */
- let busy_=0;const run=()=>{if(busy_)return;let w=0;try{const c=window.__cin;if(c&&c.press&&c.hasLabels())w=c.press(lvl?ii:ci)}catch(e){}if(!w){run_();return}sfx('select');busy_=1;setTimeout(()=>{busy_=0;if(typeof scr!=='undefined'&&scr==='menu')run_(1)},w)};
+ let busy_=0;const run=()=>{/* the word starts turning and the screen changes in the same moment: nothing waits on the animation */try{const c=window.__cin;if(c&&c.press&&c.hasLabels())c.press(lvl?ii:ci)}catch(e){}run_()};
  const run_=q=>{const its=cats[ci].items();if(!lvl&&its.length>1){enter(q);return}if(lvl&&ii>=its.length){back();return}const it=its[ii];if(!it)return;if(it.lock){sfx('back');return}if(!q)sfx('select');it.go()};
 
  const mx=k=>Math.max(...P.CARS.map(c=>+c[k]||0),1);

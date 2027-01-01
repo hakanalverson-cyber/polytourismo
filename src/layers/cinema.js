@@ -387,71 +387,27 @@ const ROOM={hs:0xffffff,hg:0x303030,hp:.5,kc:0xffffff,kp:2.2,kp3:[5,12,8],rc:0xf
 const DARKR={soft:[[9,14,0,9.5,0,1.5707,0,[3,3,3]],[2,10,-9,4,-1,0,1.5707,[2,2,2]],[2,10,9,4,-1,0,1.5707,[2,2,2]]]},PALER={hp:.95,hg:0xb8b8b8,kp:2.3,rp:.7,bl:.08,soft:[[30,14,0,12,0,1.5707,0,[2.4,2.4,2.4]],[12,6,-9,4,-3,0,1.5707,[1.7,1.7,1.7]],[12,6,9,4,3,0,1.5707,[1.6,1.6,1.6]],[4,6,0,3,-12,0,0,[.1,.1,.1]]]};
 const room=(b,o)=>spot(Object.assign({mono:1},ROOM,b),o);
 /* ---------- scenes made from the packs Hakan supplied: diorama worlds (tools/menu/worlds.py) and towns and parks put together from the asset pack (tools/menu/city.py). One mesh each, colour per corner ---------- */
-let MW=null;const worlds=()=>{if(MW)return MW;MW={};for(const b64 of[window.MWLD_B64,window.MCTY_B64]){if(!b64)continue;const raw=atob(b64),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
- const d=new DataView(u.buffer),pad=()=>o+=(4-o%4)%4;let o=4;for(let k=0;k<d.getUint32(0,true);k++){const ln=u[o],name=String.fromCharCode(...u.slice(o+1,o+1+ln));o+=1+ln;pad();const nv=d.getUint32(o,true),nt=d.getUint32(o+4,true),gc=[u[o+8],u[o+9],u[o+10]],flags=u[o+11],hole=[d.getFloat32(o+12,true),d.getFloat32(o+16,true),d.getFloat32(o+20,true)],np=d.getUint32(o+24,true);o+=28;
-  const who=[];for(let i=0;i<np;i++){who.push([d.getFloat32(o,true),d.getFloat32(o+4,true),d.getFloat32(o+8,true)]);o+=12}
-  const q=new Int16Array(u.buffer.slice(o,o+nv*6));o+=nv*6;const col=new Float32Array(nv*3);for(let i=0;i<col.length;i++)col[i]=Math.pow(u[o+i]/255,1.75);o+=nv*3;pad();
-  const wide=nv>65535,idx=new(wide?Uint32Array:Uint16Array)(u.buffer.slice(o,o+nt*3*(wide?4:2)));o+=nt*3*(wide?4:2);pad();
-  const pos=new Float32Array(nv*3);for(let i=0;i<pos.length;i++)pos[i]=q[i]/400;MW[name]={nv,pos,col,idx,gc,flags,hole,who,g:null}}}return MW};
-const place=(name,o)=>spot(DAY,Object.assign({noMir:1,bl:.08,build(g){const w=worlds()[name];if(!w)return;if(!w.g){w.g=new THREE.BufferGeometry();w.g.setAttribute('position',new THREE.BufferAttribute(w.pos,3));w.g.setAttribute('color',new THREE.BufferAttribute(w.col,3));w.g.setIndex(new THREE.BufferAttribute(w.idx,1));w.g.computeVertexNormals()}
+let MW=null;const worlds=()=>{if(MW)return MW;MW={};const b64=window.MSCN_B64;if(!b64)return MW;const raw=atob(b64),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);window.MSCN_B64='';
+ const d=new DataView(u.buffer),pad=()=>o+=(4-o%4)%4,f=()=>{const v=d.getFloat32(o,true);o+=4;return v},I=()=>{const v=d.getUint32(o,true);o+=4;return v},f3=()=>[f(),f(),f()];let o=4;
+ for(let k=0;k<d.getUint32(0,true);k++){const ln=u[o],name=String.fromCharCode(...u.subarray(o+1,o+1+ln));o+=1+ln;pad();const nv=I(),nt=I(),gc=[u[o],u[o+1],u[o+2]];o+=4;const hole=f3(),np=I(),who=[];for(let i=0;i<np;i++)who.push(f3());
+  const at=o;o+=nv*6+nv*3;pad();const wide=nv>65535,ia=o;o+=nt*3*(wide?4:2);pad();const shots=[];for(let i=0,n=I();i<n;i++){const a=[f3(),f3()],b=[f3(),f3()],fov=f(),r=f(),side=f(),cars=[];for(let j=0,m=I();j<m;j++)cars.push(f3());shots.push({a,b,fov,r,side,cars})}
+  /* the geometry is only unpacked when a scene is first shown */
+  MW[name]={gc,hole,who,shots,g:null,make(){const q=new Int16Array(u.buffer.slice(at,at+nv*6)),cb=u.subarray(at+nv*6,at+nv*9),col=new Float32Array(nv*3),pos=new Float32Array(nv*3),LUT=[];for(let i=0;i<256;i++)LUT.push(Math.pow(i/255,1.75));for(let i=0;i<col.length;i++){col[i]=LUT[cb[i]];pos[i]=q[i]/400}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(new(wide?Uint32Array:Uint16Array)(u.buffer.slice(ia,ia+nt*3*(wide?4:2))),1));g.computeVertexNormals();return this.g=g}}}return MW};
+const place=(name,o)=>spot(DAY,Object.assign({noMir:1,bl:.08,build(g){const w=worlds()[name];if(!w)return;if(!w.g)w.make();
  const m=new THREE.Mesh(w.g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.82,metalness:0,envMapIntensity:.25}));m.receiveShadow=true;m.castShadow=true;m.userData.live=1;g.add(m);
  /* the land round the scene, with a square left open where a diorama tile sits, so its water and hollows show */
  const sh=new THREE.Shape();sh.absarc(0,0,240,0,Math.PI*2,false);const[hx,hz,hh]=w.hole;if(hh>0){const h=new THREE.Path();h.moveTo(hx-hh,-hz-hh);h.lineTo(hx-hh,-hz+hh);h.lineTo(hx+hh,-hz+hh);h.lineTo(hx+hh,-hz-hh);h.closePath();sh.holes.push(h)}
  const G=new THREE.Mesh(new THREE.ShapeGeometry(sh,48),bm(new THREE.Color(...w.gc.map(v=>Math.pow(v/255,1.75))),{roughness:.9,envMapIntensity:.15}));G.rotation.x=-Math.PI/2;G.position.y=-.06;G.receiveShadow=true;g.add(G);
  const ppl=new THREE.Group();ppl.userData.live=1;g.add(ppl);if(P.menuPerson)w.who.forEach(([x,z,ry],i)=>{const q=P.menuPerson(i*7+name.length*3);if(q){q.position.set(x,0,z);q.rotation.y=ry;ppl.add(q)}})}},o));
-if(window.MWLD_B64||window.MCTY_B64){
+if(window.MSCN_B64){
  const SKY={lavarail:0xd8895a,trenches:0xb7a58c,airfield:0x93a3b8,beach:0x9fd0e4,depot:0xaebccb,fort:0x8a7a6c,dinos:0xc86a48,farm:0xa8cce0,moon:0x10121c,village:0x2a2848,pumpkins:0x584a70,camp:0x93b8a8,castle:0x39404e,canyon:0xe0b890,oasis:0xe8c090,
   downtown:0x9ab4d0,chinatown:0xd89878,temple:0xc8a8b8,oldtown:0xb8b0a0,paddock:0xa8bcd0,grandstand:0x8fb0d8,fair:0x9fd0e4,spaceport:0x1a1c2a,pines:0xa8c8c0},DARK=['moon','village','pumpkins','castle','spaceport'];
- const W_=worlds(),cars=Object.values(C),shots=[];let n=0;
- for(const name in W_){const w=W_[name],sky=SKY[name]||0xa0b4c8;ENV[name]=place(name,{bg:sky,fog:[sky,42,160],kc:DARK.includes(name)?0xc8d4ff:0xffecd0,kp:DARK.includes(name)?2.1:2.5});
-  const two=[cars[(n*2)%cars.length],cars[(n*2+1)%cars.length]];n++;
-  for(const[side,bit,at]of[[1,0,[[0,.8,-30],[.6,-5,-30]]],[-1,2,[[0,.8,30],[-.6,-5,30]]]]){if(!(w.flags>>bit&1))continue;const l=[[two[0],...at[0]]];if(w.flags>>(bit+1)&1)l.push([two[1],...at[1]]);
-   shots.push(Object.assign({m:1,env:name,cars:l,a:[[3.6*side,2,9.6],[-1.2*side,.9,-.8]],b:[[2.4*side,2.3,10],[-1.2*side,.9,-.8]],fov:38},side<0?{s:'r'}:{}))}}
+ const W_=worlds(),cars=Object.values(C),shots=[];let n=0,k=0;
+ for(const name in W_){const w=W_[name],sky=SKY[name]||0xa0b4c8,dk=DARK.includes(name);ENV[name]=place(name,{bg:sky,fog:[sky,46,175],kc:dk?0xc8d4ff:0xffecd0,kp:dk?2.1:2.5,kp3:[(n%3-1)*9,9+n%2*3,8]});n++;
+  for(const q of w.shots){const l=q.cars.map(([x,z,yaw],i)=>[cars[(k+i)%cars.length],x,z,yaw]);k+=q.cars.length+1;shots.push(Object.assign({m:1,env:name,cars:l,a:q.a,b:q.b,fov:q.fov,r:q.r},q.side<0?{s:'r'}:{}))}}
  /* the scenes built by hand are retired from the menu, these take their place */
  if(shots.length)SH.splice(0,SH.length,...shots)}
-function tiles(g,n,q){const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.fillStyle='#e9e9e9';x.fillRect(0,0,64,64);x.fillStyle='#0d0d0f';x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(n,n);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.magFilter=THREE.NearestFilter;const f=floor(n*q,n*q,0xffffff,{map:t,opacity:.84,envMapIntensity:.35});g.add(f)}
-function art(g,kind,w,h,x,y,z,ry){const cv=document.createElement('canvas');cv.width=512;cv.height=Math.round(512*h/w);const c=cv.getContext('2d'),W=512,H=cv.height;c.fillStyle='#f2f2f2';c.fillRect(0,0,W,H);c.fillStyle='#111';c.strokeStyle='#111';c.textAlign='center';c.textBaseline='middle';
- if(kind===0){c.beginPath();c.arc(W/2,H/2,H*.36,0,7);c.fill();c.fillStyle='#f2f2f2';c.font='900 '+H*.4+'px "PT Inter",Arial';c.fillText('27',W/2,H*.52)}
- else if(kind===1){for(let i=-2;i<3;i++){c.save();c.translate(W/2+i*W*.17,H/2);c.transform(1,0,-.45,1,0,0);c.fillRect(-W*.045,-H,W*.09,H*2);c.restore()}}
- else if(kind===2){c.font='900 '+H*.62+'px "PT Inter",Arial';c.fillText('GT',W/2,H*.53)}
- else if(kind===3){c.lineWidth=H*.045;for(let i=1;i<7;i++){c.beginPath();c.arc(W*.5,H*.5,H*.075*i,0,7);c.stroke()}}
- else{const q=H/6;for(let a=0;a<W/q;a++)for(let b=0;b<6;b++)if((a+b)%2)c.fillRect(a*q,b*q,q,q)}
- const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:Object.assign(new THREE.CanvasTexture(cv),{encoding:THREE.sRGBEncoding}),color:0xd8d8d8}));m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);return m}
-Object.assign(ENV,{
- /* black: gloss floor, slatted walls, one huge light panel in a black ceiling */
- noir:room(DARKR,{bg:0x060607,fog:[0x060607,20,70],build(g){road(g,90,90,0,0x101012,.66);const h=new THREE.Group(),bk=fl(0x1c1c1f),sl=fl(0x2c2c30),wh=gl(0xffffff,1.25),R=16;box([70,12,.6],bk,0,6,-R-.6,h);for(let i=-50;i<=50;i++)box([.22,10.6,.5],sl,i*.62,5.3,-R,h);
-   for(const s of[-1,1]){box([.6,12,50],bk,s*21,6,0,h);for(let i=0;i<34;i++)box([.5,10.6,.22],sl,s*20.4,5.3,-15+i*.8,h)}box([62,.08,.1],wh,0,.06,-R+.3,h);box([62,.08,.1],wh,0,8.6,-R+.32,h);
-   box([44,.3,44],bk,0,9.4,-4,h);for(let i=0;i<5;i++)for(let k=0;k<3;k++)box([3.3,.1,2.2],wh,-6.4+i*3.6,7.4,-14.6+k*2.6,h);for(const x of[-8.4,10])box([.12,.5,8.4],sl,x,7.5,-12,h);for(const z of[-16,-8])box([18.6,.5,.12],sl,.8,7.5,z,h);mirr(g,h)}}),
- /* white: pillars, a cove of light behind the back wall and black shadow gaps */
- blanc:room(PALER,{lt:1,bg:0xe2e2e2,fog:[0xe6e6e6,30,120],build(g){road(g,120,120,0,0xcfcfcf,.8);const h=new THREE.Group(),w=fl(0xe4e4e4),w2=fl(0xcdcdcd),bk=fl(0x161618),wh=gl(0xffffff,1.15);
-   box([80,14,.6],w2,0,7,-19,h);box([80,.35,.4],bk,0,.17,-18.6,h);for(let i=-9;i<=9;i++){const x=i*4.4;box([2.9,8.4,.5],w,x,5,-17.6,h);box([2.9,.12,.2],wh,x,.75,-17.5,h);box([.1,8.4,.1],bk,x+2.2,5,-18.6,h)}
-   for(let i=-3;i<=3;i++)if(i){put(h,cyl(.75,.75,10,28),fl(0xeeeeee,{flatShading:false}),i*7.4+.4,5,-13.4);put(h,cyl(.95,.95,.3,28),bk,i*7.4+.4,.15,-13.4)}
-   for(let k=0;k<5;k++){box([60,.5,.5],bk,0,9.2,-16+k*5,h);box([60,.08,1.5],wh,0,9.1,-13.6+k*5,h)}mirr(g,h)}}),
- /* one half black, one half white, the seam runs under the cars */
- split:room(Object.assign({},DARKR,{hp:.7,rp:.9}),{bg:0x1a1a1b,fog:[0x707070,60,200],build(g){for(const [s,c,o] of[[-1,0x0c0c0e,.72],[1,0xd4d4d4,.82]]){const f=floor(60,80,lin(c,1.5),{opacity:o,envMapIntensity:.3});f.position.x=.9+s*30;g.add(f)}
-   const h=new THREE.Group(),bk=fl(0x141416),b2=fl(0x26262a),w=fl(0xe8e8e8),w2=fl(0xc6c6c6),wh=gl(0xffffff,1.3);box([60,14,.6],bk,-29.1,7,-15,h);box([60,14,.6],w,30.9,7,-15,h);
-   for(let i=0;i<13;i++){box([.9,11-i*.5,.6],i%2?b2:bk,-.2-i*1.9,(11-i*.5)/2,-14.4+Math.sin(i*.5)*.5,h);box([.9,11-i*.5,.6],i%2?w2:w,2-(-i*1.9),(11-i*.5)/2,-14.4+Math.sin(i*.5)*.5,h)}
-   /* a square arch in the opposite colour on either side of the seam */box([5.2,.7,1],w,-1.7,7.6,-12.4,h);box([.7,7.9,1],w,-4,3.95,-12.4,h);box([5.2,.7,1],bk,3.5,7.6,-12.4,h);box([.7,7.9,1],bk,5.8,3.95,-12.4,h);
-   box([.07,.02,40],gl(0xffffff,1),.9,.012,5,g);box([24,.1,.5],wh,-12,9.4,-9,h);mirr(g,h)}}),
- /* a chequered floor under a black ceiling full of round lamps */
- checker:room(DARKR,{bg:0x0a0a0b,fog:[0x0c0c0d,24,90],hp:.62,build(g){tiles(g,40,2.6);const h=new THREE.Group(),bk=fl(0x18181a),w=fl(0xd2d2d2),wh=gl(0xffffff,1.35);box([90,14,.6],bk,0,7,-18,h);for(let i=-10;i<=10;i++){box([2,6.4,.4],bk,i*3.6,3.6,-17.4,h);box([2.3,.12,.5],w,i*3.6,6.9,-17.4,h);box([.12,6.4,.5],w,i*3.6-1.1,3.6,-17.4,h);box([.12,6.4,.5],w,i*3.6+1.1,3.6,-17.4,h)}box([90,.5,.5],w,0,.25,-17.2,h);box([90,.16,.6],w,0,8,-17.2,h);
-   for(let i=-4;i<=4;i++)for(let k=0;k<3;k++){const x=i*3.8+1.2,z=-14+k*4.2;put(h,cyl(.95,1.15,.5,24),bk,x,7.5,z);put(h,cyl(.92,.92,.06,24),wh,x,7.24,z);box([.05,3,.05],bk,x,9,z,h)}mirr(g,h)}}),
- /* a white turntable in a black room, a ring lamp hanging over it */
- stage:room(DARKR,{bg:0x050506,fog:[0x050506,18,70],build(g){road(g,90,90,0,0x0e0e10,.7);const h=new THREE.Group(),bk=fl(0x1b1b1e),wh=gl(0xffffff,1.5),sm=o=>Object.assign({flatShading:false},o);
-   const rim=new THREE.Mesh(new THREE.RingGeometry(3.5,3.62,96),gl(0xffffff,1.5));rim.rotation.x=-Math.PI/2;rim.position.set(.2,.02,0);g.add(rim);const r2=new THREE.Mesh(new THREE.RingGeometry(3.95,4,96),gl(0xffffff,.8));r2.rotation.x=-Math.PI/2;r2.position.set(.2,.02,0);g.add(r2);for(let i=0;i<48;i++){const a=i*.1309,m=box([.03,.02,.24],gl(0xffffff,.8),.2+Math.cos(a)*3.78,.015,Math.sin(a)*3.78,g);m.rotation.y=-a+1.5708}
-   const t=put(h,new THREE.TorusGeometry(3.6,.14,10,80),wh,.3,5.1,-3.4,1.5708-.32);const t2=put(h,new THREE.TorusGeometry(5.2,.07,8,90),gl(0xffffff,1),.3,6.1,-5.4,1.5708-.38);for(let i=0;i<4;i++){const a=i*1.5708+.785;box([.03,6,.03],bk,.3+Math.cos(a)*3.6,8,-3.4+Math.sin(a)*3.4,h)}
-   for(let i=-16;i<=16;i++){const a=i*.095,x=Math.sin(a)*17,z=-Math.cos(a)*17+1;const m=box([1.25,10,.4],bk,x,5,z,h);m.rotation.y=-a;if(i%2===0){const q=box([.07,7.4,.07],gl(0xffffff,.75),Math.sin(a+.0475)*16.7,4.4,-Math.cos(a+.0475)*16.7+1,h);q.rotation.y=-a}}mirr(g,h)}}),
- /* a white gallery with black and white prints */
- gallery:room(PALER,{lt:1,bg:0xdedede,fog:[0xe4e4e4,34,130],build(g){road(g,120,120,0,0x2a2a2c,.7);const h=new THREE.Group(),w=fl(0xe6e6e6),bk=fl(0x141416),wh=gl(0xffffff,1.2);box([90,11,.6],w,0,5.5,-13,h);box([90,.4,.3],bk,0,.2,-12.6,h);
-   for(let i=-5;i<=5;i++){const x=i*6.6+1,k=((i+5)*2)%5;box([5,3.7,.24],bk,x,3.95,-12.62,h);art(h,k,4.6,3.3,x,3.95,-12.48);box([.5,.16,.5],bk,x,7.5,-11.2,h);put(h,cyl(.1,.16,.4,10),bk,x,7.25,-11.4,.5)}
-   box([90,.12,.16],bk,0,7.62,-11.2,h);for(let i=-7;i<=7;i++)box([3.6,.08,.9],wh,i*5+1,9.3,-9.4,h);box([90,.3,16],fl(0xd6d6d6),0,9.8,-6,h);for(const x of[-9.4,10.6]){box([3.4,.45,1],bk,x,.5,-10.4,h);for(const q of[-1.4,1.4])box([.12,.4,.9],bk,x+q,.2,-10.4,h)}mirr(g,h)}}),
- /* black and white frames one inside the other, all the way to a white door */
- opart:room(DARKR,{bg:0x0a0a0b,fog:[0x101012,40,160],hp:.8,build(g){road(g,60,120,-20,0x111113,.68);const h=new THREE.Group(),bk=fl(0x0c0c0e),w=fl(0xdadada);for(let i=0;i<22;i++){const m=i%2?w:bk,z=6-i*2.2,s=1-i*.012,X=9.4*s,Y=7.6*s,r=i*.0;const f=new THREE.Group();box([X*2+3,1.5,2.2],m,0,Y+.75,0,f);for(const q of[-1,1])box([1.5,Y+1.5,2.2],m,q*(X+.75),(Y+1.5)/2,0,f);f.position.set(.5,0,z);f.rotation.z=r;h.add(f)}
-   box([22,12,.4],gl(0xffffff,1.05),.5,6,-43.4,h);for(let i=0;i<10;i++)box([17,.02,1.1],gl(0xe8e8e8,.75),.5,.012,-7.7-i*4.4,g);mirr(g,h)}})
-});
-/* rain on the neon street and the docks, embers in the red room */
-for(const [k,w] of[['neon','rain'],['docks','rain'],['redroom','embers']]){const b=ENV[k].build;ENV[k].build=g=>{b(g);return weather(g,w)}}
-P.cineKit={ENV,box,put,fl,gl,em,bm,lin,cyl,cone,ico,rnd,line,pine,palm,towers,sign,art,fuse,car(n,sc){const c=carById(n);return c&&build(sc,c.id)}};
 const envTex={};let PM=null;
 function envMap(name){if(envTex[name])return envTex[name];PM=PM||new THREE.PMREMGenerator(R);const e=ENV[name],sc=new THREE.Scene();sc.background=new THREE.Color(e.hp>=.8?0x8a96a0:0x050608);
  for(const q of e.soft){const m=new THREE.Mesh(new THREE.PlaneGeometry(q[0],q[1]),new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB(q[7][0],q[7][1],q[7][2]),side:THREE.DoubleSide}));m.position.set(q[2],q[3],q[4]);m.rotation.set(q[5],q[6],0);sc.add(m)}

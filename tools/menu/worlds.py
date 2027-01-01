@@ -106,7 +106,7 @@ for name,gc,gr in TILES:
         t+=[dx,-gy,dz];keep=np.ones(len(t),bool)
         for q in pl:
             v=t[q].reshape(-1,3);lo,hi=v.min(0),v.max(0)
-            if hi[1]>.04 and max(hi[0]-lo[0],hi[2]-lo[2])<7 and lo[0]<3.6 and hi[0]>-3.4 and lo[2]<6 and hi[2]>-2.4: keep[q]=False
+            if hi[1]>.04 and max(hi[0]-lo[0],hi[2]-lo[2])<7 and lo[0]<2.2 and hi[0]>-2.2 and lo[2]<2.6 and hi[2]>-2.2: keep[q]=False
         keep&=standing(t,keep)
         if name=='airfield': keep&=~((t[:,:,1].mean(1)>.5)&(c[:,0]>190)&(c[:,1]>150)&(c[:,2]<90))   # the yellow rails that hang over the deck
         if name=='beach':   # the white net frame loses its footing when the ground in front of it is cleared
@@ -128,7 +128,6 @@ for name,gc,gr in TILES:
     # the ground round the tile takes the colour underfoot where the cars stand
     gx,gz=np.meshgrid(np.linspace(-5,5,51),np.linspace(-4,3,36));hh=pack.at(top,gx,gz);ok=(hh>-.7)&(hh<.22);g=pack.at(cc,gx,gz)[ok]
     u,cnt=np.unique(g,axis=0,return_counts=True) if len(g) else (np.array([[90,90,90]]),np.array([1]));ground=u[cnt.argmax()]
-    if not flags&5: print(f'{name:10} left out: no clear room for a car');continue
     people=pack.spots(top,cc,len(blocks)+3)
     blocks.append(pack.block(name,t,c2,ground,flags,people,(dx*K,dz*K,10.15*K)))
     print(f'{name:10} tris {len(t):6} cars {flags:04b} people {len(people)} ground {ground}')
