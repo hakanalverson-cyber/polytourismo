@@ -12,27 +12,24 @@ let deck=[],menuKey=null,pop=null,popT=0,shown='',blockedUntilGesture=false;cons
 const has=k=>!!document.getElementById(TR[k][1]);
 function shuffle(last){deck=MENU.filter(has);for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}if(deck[0]===last&&deck.length>1)deck.push(deck.shift())}
 function popup(k){try{if(scr!=='menu')return;/* only on the main menu (the music itself keeps playing everywhere) */const txt=TR[k][0];
- /* now playing, PS3 style: a soft translucent plate under the top bar on the right, a music-note disc, the song in white and
-    "Now Playing" under it; it glides in, waits, and fades away */
+ /* the same glass sheet as Brand Central and the career: moving bars, "Now playing", the song, and a line along the bottom that runs out while it is up */
  if(!pop){pop=document.createElement('div');pop.id='ptNowPlaying';document.body.appendChild(pop);const st=document.createElement('style');st.textContent=
-  '#ptNowPlaying{position:fixed;right:24px;top:82px;z-index:99999;pointer-events:none;display:flex;align-items:center;gap:12px;min-width:220px;max-width:340px;padding:10px 18px 10px 10px;border-radius:8px!important;'
-  +'background:linear-gradient(180deg,rgba(70,76,84,.62) 0%,rgba(30,33,37,.72) 50%,rgba(14,15,18,.78) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.08),0 8px 26px rgba(0,0,0,.45);'
-  +'-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-family:var(--gt,sans-serif);opacity:0;transform:translateX(24px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}'
-  +'#ptNowPlaying .d{flex:none;width:38px;height:38px;border-radius:50%!important;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#7d8a95,#2b3239 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.5)}'
-  +'#ptNowPlaying .d svg{width:18px;height:18px}#ptNowPlaying.on .d{animation:ptNpS 2.4s ease-in-out infinite}'
-  +'#ptNowPlaying b{display:block;font-weight:400;font-size:14px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6)}'
-  +'#ptNowPlaying small{display:block;margin-top:3px;font-size:10px;letter-spacing:.06em;color:#b8c1c8}'
-  +'#ptNowPlaying .eq{display:flex;gap:2px;align-items:flex-end;height:12px;margin-left:auto;padding-left:8px}#ptNowPlaying .eq i{width:2px;background:#e9ecef;border-radius:1px!important;animation:ptNpE 1s ease-in-out infinite}'
-  +'#ptNowPlaying .eq i:nth-child(2){animation-delay:-.4s}#ptNowPlaying .eq i:nth-child(3){animation-delay:-.7s}'
-  +'@keyframes ptNpE{0%,100%{height:3px}50%{height:12px}}@keyframes ptNpS{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.5)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 12px rgba(255,255,255,.25)}}';document.head.appendChild(st)}
+  '#ptNowPlaying{position:fixed;right:var(--px,4.4vw);top:calc(var(--tb,5.6vh) + 2.4vh);z-index:99999;pointer-events:none;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:14px;width:clamp(230px,19vw,330px);box-sizing:border-box;padding:12px 16px 13px;overflow:hidden;'
+  +'background:linear-gradient(180deg,#12161ce0,#0b0e13e0);border:1px solid #ffffff1f;border-top-color:#ffffff40;box-shadow:0 14px 36px #0007;color:#fff;font-family:var(--gt,sans-serif);opacity:0;transform:translateY(-14px);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.85,.25,1)}'
+  +'#ptNowPlaying .eq{display:flex;gap:3px;align-items:flex-end;height:22px}#ptNowPlaying .eq i{width:3px;height:100%;background:linear-gradient(180deg,#7cc8ff,#2f9fe8);transform-origin:50% 100%;animation:ptNpE 1.1s ease-in-out infinite}'
+  +'#ptNowPlaying .eq i:nth-child(2){animation-delay:-.35s}#ptNowPlaying .eq i:nth-child(3){animation-delay:-.8s}#ptNowPlaying .eq i:nth-child(4){animation-delay:-.55s}'
+  +'#ptNowPlaying small{display:block;font:400 clamp(10px,1.35vh,12px)/1.2 var(--gt,sans-serif);color:#9aa4b3}'
+  +'#ptNowPlaying b{display:block;margin-top:3px;font:500 clamp(14px,2vh,19px)/1.15 var(--gt,sans-serif);letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+  +'#ptNowPlaying u{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--A2,#7cc8ff);transform-origin:0 50%;transform:scaleX(0)}#ptNowPlaying.on u{animation:ptNpT 5.5s linear forwards}'
+  +'@keyframes ptNpE{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}@keyframes ptNpT{from{transform:scaleX(1)}to{transform:scaleX(0)}}';document.head.appendChild(st)}
  clearTimeout(popT);const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
- pop.innerHTML='<div class="d"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="6.8" cy="17.6" r="2.4"/><circle cx="16.8" cy="15.6" r="2.4"/></svg></div><div style="min-width:0"><b>'+esc(txt)+'</b><small>Now Playing</small></div><div class="eq"><i></i><i></i><i></i></div>';
- pop.classList.add('on');requestAnimationFrame(()=>{pop.style.opacity=1;pop.style.transform='none'});popT=setTimeout(()=>{pop.style.opacity=0;pop.style.transform='translateX(24px)';pop.classList.remove('on')},5500)}catch(e){}}
+ pop.classList.remove('on');pop.innerHTML='<div class="eq"><i></i><i></i><i></i><i></i></div><div style="min-width:0"><small>Now playing</small><b>'+esc(txt)+'</b></div><u></u>';void pop.offsetWidth;
+ pop.classList.add('on');requestAnimationFrame(()=>{pop.style.opacity=1;pop.style.transform='none'});popT=setTimeout(()=>{pop.style.opacity=0;pop.style.transform='translateY(-14px)';pop.classList.remove('on')},5500)}catch(e){}}
 /* one Audio element per track; paused (never dropped) when the screen changes, so a song always plays out to its end */
 function el(k,loop){let a=AU[k];if(a)return a;const u=urlOf(k);if(!u)return null;a=AU[k]=new Audio(u);a.loop=!!loop;a.preload='auto';a._v=0;a._k=k;a._ann=false;a._t=0;
  if(!loop)a.addEventListener('ended',()=>{delete AU[k];if(menuKey===k)menuKey=null});return a}
 function wanted(){/* 0.02: silent while loading; the music starts when the title says PRESS ANY BUTTON */if(!P.bootDone)return null;if(scr==='game')return(typeof RACE!=='undefined'&&RACE&&RACE.mode==='free')?'menu':null;if(scr==='s8show'){const kd=P.SR&&P.SR.kind;return kd==='brand'?'menu':(P.SR&&(P.SR.rally||P.SR.trk))?'menu':(has('body')?'body':'menu')}return'menu'}
-function tick(){if(pop&&scr!=='menu'&&pop.style.opacity!=='0'){clearTimeout(popT);pop.style.opacity=0;pop.style.transform='translateX(24px)'}const on=P.aud&&P.aud.on()&&!document.hidden,w=on?wanted():null,t=O().master;let key=null;
+function tick(){if(pop&&scr!=='menu'&&pop.style.opacity!=='0'){clearTimeout(popT);pop.style.opacity=0;pop.style.transform='translateY(-14px)'}const on=P.aud&&P.aud.on()&&!document.hidden,w=on?wanted():null,t=O().master;let key=null;
  if(w==='menu'){if(!menuKey){if(!deck.length)shuffle(null);menuKey=deck.shift()}key=menuKey}else if(w==='body'||w==='cafe')key=w;
  for(const k in AU){const a=AU[k];if(k!==key){a._v+=(0-a._v)*.22;a.volume=Math.max(0,Math.min(1,a._v));if(a._v<.01&&!a.paused)a.pause()}}
  if(!key)return;const a=el(key,key==='body'||key==='cafe');if(!a)return;

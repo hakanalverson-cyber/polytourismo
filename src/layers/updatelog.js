@@ -3,6 +3,48 @@
 'use strict';
 const P=window.PT8;
 P.LOG=[
+ {v:'0.09',d:'Jan 2, 2027',t:'Build your own garage, new career',items:[
+  'Your garage is yours to build. 327 props in one style, 18 tools, a grid, lights, paint for every wall and prop, layouts you can save and share, and Ctrl+Z for everything.',
+  'Seven garages, from a brick lock-up for 2 cars to a two-floor showroom for 12. You own one at a time and trade it in when you move.',
+  'ADD CAR HERE spots: move them, turn them, pack them away under Owned. Fly around with WASD and the mouse. Tab closes and opens the toolbox.',
+  'The Mercedes E63 AMG is now what it looks like: a C63 AMG coupe, with its own figures.',
+  'The career starts again from zero: six series, thirty events, medals and prize props. No story and no people to click through.',
+  'The game is single player now.',
+  'Brand Central and the Garage have a new showroom: a flat stone floor, and a walnut deck with more cars of the same maker.',
+  'Settings slides in over the menu, the tutorial is gone from it, and Esc always brings you back, in full screen too.']},
+ {v:'0.08',d:'Jan 2, 2027',t:'Real car stats, calmer menu',items:[
+  'Every car shows its real figures: top speed in mph, 0 to 60 in seconds, 60 to 0 in feet and cornering in g. A Ferrari Enzo is a 218 mph car again.',
+  'The speedometer and the gear speeds follow: flat out, the dial reads the real top speed of the car you drive. How the cars race against each other has not changed.',
+  'New main menu buttons: plain white words, with one flat light bar on the one you have picked.',
+  'Brand Central and the Garage have a clean studio behind the cars instead of the city, and flat, straight buttons.',
+  'People, houses, trees and lamp posts in the menu all throw a shadow and sit on the ground.',
+  'Cars with two bulbs per side light both of them, and Chinatown has lost the apartment blocks that did not belong there.']},
+ {v:'0.07',d:'Jan 2, 2027',t:'New showroom and sharper menus',items:[
+ 'Main menu always runs at the highest picture quality, with smooth edges, whatever the graphics setting for races is.',
+ 'Headlights and tail lights sit on the real lamps of every car and the lamps themselves light up.',
+ 'Main menu places are built from the asset packs again, with only things that belong there. The harbour is now a marina and the winter town has timber houses.',
+ 'New main menu buttons: thicker slanted letters and a brushed silver tab with a blue light in its edge.',
+ 'Brand Central: a new showroom high above the city at night, a lit stage, and cars that turn into place with their lights on.',
+ 'Brand Central: bigger maker logos in one clean wall, region tabs, and buttons that match the main menu.']},
+ {v:'0.06',d:'Jan 1, 2027',t:'Cleaner main menu and career',items:[
+ 'Main menu: the buttons are slim 3D words on the edge of the picture and only the chosen one has a silver tab, so the cars stay in view. They change sides together with the wipe.',
+ 'Main menu: new city buildings with straight rows of windows and lit shops, no more close-ups, and nobody stands under the buttons or in front of the first car.',
+ 'Headlights only glow when they point towards you, and the light on the road is one soft pool.',
+ 'Career: smaller panels, lists and titles. The laptop lies on the hood of your car with a Marketplace label.',
+ 'Nina has a proper face, Vince has sunglasses that fit, and the boats at the warehouse sit in the water.',
+ 'Leaving career has a loading screen, and all loading pictures are new.']},
+ {v:'0.05',d:'Jan 1, 2027',t:'New career garages',items:[
+ 'Career has a new garage: a brick workshop on a side street. Two more are for sale: a dockside warehouse that shows 2 cars and a skyline penthouse that shows 4. Click an empty spot, pick a car, and it is parked there.',
+ 'Nina and Vince are new people. Your rank, your car and your garage have new panels, and the lists, tuning and career menu match Brand Central.',
+ 'Main menu: the buttons are glass plates that change sides with every scene. No car comes back within three scenes, no angle comes twice in a row, and the headlights glow where each car really has its lamps.',
+ 'Brand Central and Garage: every button works with the mouse again, a five point chart shows what a car is good at, and the showroom is rebuilt.',
+ 'New loading screens with their own scenes, and a new Now playing card. Barn finds are off for now.']},
+ {v:'0.04',d:'Jan 1, 2027',t:'New menus and your own backgrounds',items:[
+ 'The main menu has 14 new places and 38 camera shots, from a city avenue at night to a mountain pass in the mist, with real skies, lit windows, wet roads and people.',
+ 'Background editor: press B on the main menu to move buildings, trees, cars and people, change the sky, light, road and water, and set the camera for each look. Save it to your menu, or copy it out as a code and send it to a friend.',
+ 'Brand Central shows all 37 makers on one wall, or every car at once with filters for price and class. Garage and Brand Central now stand in a proper showroom.',
+ 'Career, circuit select, race setup, settings, pause, results and the driver licence share one clean look.',
+ 'Pit lanes work on every circuit, in single player and in split screen.']},
  {v:'0.03',d:'Nov 2, 2026',t:'Highway Cut-Up on bikes',items:[
  'Rally overhaul: the four rally stages are now real point-to-point stages cut from the Cartoon Rally Track models (Finland gravel 6.5 km, France tarmac and snow 7.8 km, Portugal gravel 4.7 km, Sweden snow 3.5 km). They take over the four old stage slots, so records and saves carry over; driving, dirt trails, damage, checkpoints and pace notes work as before. Start and finish gates, a minimap that only shows the stage, and invisible walls so side roads and fields are closed off.',
  'Rally look: every stage has its own sky, haze, light and surfaces (misty pines on Finland, clear alpine air on France, warm dusty afternoon on Portugal, soft grey light and falling snow on Sweden), far mountains and clouds that travel with you, richer greens, readable tarmac, dirt roads no longer blown out, no more black banks. Pace notes and the stage select use the same panel style as the rest of the game.',
@@ -416,7 +458,7 @@ document.head.appendChild(css);
 const ov=document.createElement('div');ov.id='ptLog';document.body.appendChild(ov);
 let sel=0;const lbl=e=>e.v?'v'+e.v:'P'+String(e.pre).padStart(2,'0');
 function det(){const e=P.LOG[sel],d=ov.querySelector('.lgD');if(!e||!d)return;ov.querySelectorAll('.lgR').forEach((r,k)=>r.classList.toggle('on',k===sel));
- d.innerHTML=`<div class="vv"><b>${e.v?'VERSION '+e.v:'PREVIEW BUILD '+e.pre}</b><small>${e.d}</small></div><h3>${e.t}</h3><ul>${e.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;d.scrollTop=0;
+ d.innerHTML=`<div class="vv"><b>${e.v?'Version '+e.v:'Preview build '+e.pre}</b><small>${e.d}</small></div><h3>${e.t}</h3><ul>${e.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;d.scrollTop=0;
  const r=ov.querySelectorAll('.lgR')[sel];if(r&&r.scrollIntoView)r.scrollIntoView({block:'nearest'})}
 const open=()=>{sel=0;let row='',lastPre=false;P.LOG.forEach((e,k)=>{if(!e.v&&!lastPre){row+='<div class="lgS">Preview builds</div>';lastPre=true}else if(k===0)row+='<div class="lgS">Releases</div>';
   row+=`<button class="lgR${e.v?'':' p'}" data-k="${k}"><b>${lbl(e)}</b><span>${e.t}</span></button>`});

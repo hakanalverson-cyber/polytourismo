@@ -57,6 +57,8 @@ PT8.pp=car=>Math.round(300+(car.top-30)*14+(car.acc-18)*9+(car.grip-.9)*320+(car
 PT8.surfFx=(car,gravel)=>{const off=car.off;const g=gravel?lerpf(.5,.95,off):lerpf(1.04,.96,off),t=gravel?lerpf(.78,1,off):1;return{g:Math.round((g-1)*100),t:Math.round((t-1)*100),a:gravel?Math.round((lerpf(.6,.97,off)-1)*100):0}};
 PT8.surfRank=car=>{const o=car.off;return{tar:o<.5?'good':o<.8?'ok':'poor',grv:o>=.85?'good':o>=.6?'ok':'poor'}};
 /* ---------------- save ---------------- */
+/* Dec 20: history zeroed for everybody (Hakan): one time, every stored key of ours is removed and the game starts as a new driver */
+try{if(localStorage.getItem('pt-zero')!=='2'){for(const k of Object.keys(localStorage))if(/^pt/i.test(k))localStorage.removeItem(k);localStorage.setItem('pt-zero','2')}}catch(e){}
 const SKEY='pt8-save';
 const defSave=()=>({v:1,cr:3500,owned:{merc:1},sel:[{id:'merc',alt:0},{id:'merc',alt:0},{id:'merc',alt:0},{id:'merc',alt:0}],career:{done:{}},ta:{},stats:{earned:0,races:0,wins:0}});
 let SV=defSave();
@@ -211,7 +213,7 @@ function launch(cfg){
  PT8.lastCfg=cfg;cleanupRace();
  const trackDef=Object.assign({},D[cfg.track]);
  if(cfg.mode==='cutup'){trackDef.jumps=[];trackDef.ice=[]}
- if(cfg.rev){trackDef.rev=true;trackDef.jumps=[]}
+ if(cfg.rev&&!trackDef.cartoon){trackDef.rev=true;trackDef.jumps=[]}/* Nov 16 (Hakan): the painted grid faces one way, so the circuit files only run forward */
  if(trackDef.look!=null)trackDef.id=trackDef.look;
  const T=sampleTrack(trackDef);selT=cfg.track;
  const scene=buildWorld(T);FS=scene;FX=[];if(PT8.applyTod)PT8.applyTod(scene,T,cfg.tod||(D[cfg.track].tod0)||'day');if(PT8.shadeSetup)PT8.shadeSetup(scene);
@@ -236,6 +238,8 @@ function launch(cfg){
   gridSlot(T,c,c.slot);
   RACE.cars.push(c);scene.add(c.m.g);scene.add(c.m.sh);
  });
+ /* Nov 16: nobody starts inside another car: a car that lands within a car length of one already placed is moved back up the grid */
+ {const done=[],srt=[...RACE.cars].sort((a,b)=>a.slot-b.slot),N_=T.N;for(const c of srt){let g=0;while(g++<12&&done.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<4.7)){const i=(((c.idx|0)-1)%N_+N_)%N_,lat=(c.x-T.x[c.idx|0])*Math.cos(T.psi[c.idx|0])-(c.z-T.z[c.idx|0])*Math.sin(T.psi[c.idx|0]);const nx=Math.cos(T.psi[i]),nz=-Math.sin(T.psi[i]);c.x=T.x[i]+nx*lat;c.z=T.z[i]+nz*lat;c.y=T.y[i]+1.1;c.yaw=T.psi[i];c.cy=c.yaw;c.idx=i;c.unw-=1;if(c.unw0!=null)c.unw0=c.unw}done.push(c)}}
  RACE.cars.forEach(c=>{c.camY=c.y;if(c.human){c.seenU=undefined}});
  RACE.rubber=cfg.mode==='career'?()=>{let b=-1e9;for(const c of RACE.cars)if(c.human&&!c.fin)b=Math.max(b,c.unw);return b>-1e8?b:0}:null;
  /* HUD shells */
@@ -248,7 +252,7 @@ function launch(cfg){
  RACE.cars.forEach(c=>{c.lapT=[];c.lapStart=0;c.curLap=0});
 }
 PT8.launch=launch;
-startRace=()=>{if(PT8.lastCfg)PT8.launch(PT8.lastCfg)};
+startRace=()=>{const c=PT8.lastCfg;if(!c)return;/* Nov 16: a restart gets the same black fade as a first start */(PT8.launchWithIntro&&!(c.mode==='rally'&&!c.circuit)?PT8.launchWithIntro:PT8.launch)(c)};
 /* rolling start: the cars are already moving at the formation pace from the first frame (no standing countdown first) */
 {const L0=PT8.launch;PT8.launch=function(cfg){const r=L0.apply(this,arguments);const R=RACE;if(R&&cfg&&cfg.rolling&&cfg.mode!=='rally'){R.state='race';R.cd=0;R.t=0;
  for(const c of R.cars){const v=27.5;c.vx=Math.sin(c.yaw)*v;c.vz=Math.cos(c.yaw)*v;c.sp=v;if(c.human&&!c.forceAI){c.forceAI=true;c._rollAI=true}}}return r}}

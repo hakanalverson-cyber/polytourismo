@@ -260,7 +260,18 @@ function poseRiderFor(p,dt){const t=p.trk_;
   /* feet stay down on the pegs (as in the photos): the outside foot a touch back, the inside knee open */{const pg=p.m.I.peg;ps.feet=ps.feet.map((f,i)=>[lp(f[0],pg[0]+(i===s_?.04:.0),u),lp(f[1],pg[1]+.06,u),lp(f[2],pg[2]+(i===s_?.02:-.08),u)])}ps.look=lp(ps.look||0,.25,u);ps.turn=lp(ps.turn||0,sg*.5,u)}
  /* stopped: the left foot goes down to the road (people riders) */
  p.fd=lp(p.fd||0,(!p.trk_&&p.v<1.2&&!p.wipe)?1:0,cl(dt*4,0,1));if(p.fd>.01&&p.m.rider&&p.m.rider.people){const f=ps.feet[0].slice(),I=p.m.I;ps.feet[0]=[lp(f[0],I.peg[0]+.2,p.fd),lp(f[1],-.02,p.fd),lp(f[2],I.peg[2]+.18,p.fd)];ps.side-=.06*p.fd}
- BK.poseRider(p.m,ps)}
+ cleanPose(p,ps,dt);BK.poseRider(p.m,ps)}
+/* Nov 15 (Hakan: "make all of the animations for biking cleaner"): the last stage of every rider pose. Whatever the layers above ask for (a trick
+   blending in, a shove, the foot going down, a hand leaving the bars), the body gets there through a critically damped spring: hips, lean, roll,
+   head, feet and free hands all have weight, start and stop smoothly and never snap from one frame to the next. A hand on its grip stays locked to
+   the bar (no lag when steering); it only becomes a free hand while it travels. PTO.bikeClean===false: the old direct poses */
+function cleanPose(p,ps,dt){if(window.PTO&&window.PTO.bikeClean===false)return;const g=p.m.I.grip,now=B?B.t:0;
+ const T={hip:ps.hip,f0:ps.feet[0],f1:ps.feet[1],h0:(ps.hands&&ps.hands[0])||g,h1:(ps.hands&&ps.hands[1])||g,s:[ps.lean,ps.side||0,ps.look||0,ps.turn||0,ps.knee||0]};
+ let C=p.cp;if(!C||!(dt>0)||now-C.t>.3||now<C.t){C=p.cp={t:now,x:{},v:{}};for(const k in T){C.x[k]=T[k].slice();C.v[k]=T[k].map(()=>0)}return}
+ C.t=now;const W={hip:17,f0:19,f1:19,h0:21,h1:21,s:16};let left=Math.min(dt,.1);
+ while(left>1e-5){const h=Math.min(left,1/90);left-=h;for(const k in T){const w=W[k],x=C.x[k],v=C.v[k],t=T[k];for(let i=0;i<x.length;i++){v[i]+=(w*w*(t[i]-x[i])-2*w*v[i])*h;x[i]+=v[i]*h}}}
+ ps.hip=C.x.hip.slice();ps.feet=[C.x.f0.slice(),C.x.f1.slice()];ps.lean=C.x.s[0];ps.side=C.x.s[1];ps.look=C.x.s[2];ps.turn=C.x.s[3];ps.knee=C.x.s[4];
+ const hs=[0,1].map(i=>{const x=C.x['h'+i],free=ps.hands&&ps.hands[i];return !free&&Math.hypot(x[0]-g[0],x[1]-g[1],x[2]-g[2])<.015?null:x.slice()});ps.hands=hs[0]||hs[1]?hs:null}
 
 /* ---------------- bike physics ---------------- */
 const G=9.81;
@@ -895,16 +906,16 @@ function bikeRender(){if(!PR)return;const two=PR.p[1].in,L=BK.list(),rows=[];
   rows.push({grp,dot,l:'Paint',v:PAINTN[s.paint]||'Paint',sw:rgb(BK.paintOf(d,s.paint)),opts:BK.PAINTS.length,go:k=>{s.paint=(s.paint+k+BK.PAINTS.length)%BK.PAINTS.length;PR.focus=i;re()}});
   rows.push({grp,l:'Keys',v:i?'Arrows &middot; tricks U I O P H J':'W A S D &middot; tricks E R F C Z X',opts:1})}
  /* round 16: like the car screen, Add player is the next empty frame (dashed tile), not a button under the name */
- if(step===2&&!two)rows.push({grp:1,add:1,pn:2,hint:'Arrow keys, tricks on U I O P H J',act:addRider});
+ if(0&&step===2&&!two)rows.push({grp:1,add:1,pn:2,hint:'Arrow keys, tricks on U I O P H J',act:addRider});
  rows.forEach((r,j)=>{if(r.grp!=null&&step===2&&!r.add)r.pl=r.grp});
  if(step===1)for(const[k,l]of[['clock','Clock'],['traffic','Traffic'],['tod','Time of day']]){const Lo=OPTS[k],j=Math.max(0,Lo.findIndex(z=>String(z[0])===String(PR.opt[k])));
   rows.push({grp:/^(Traffic|Time of day)$/.test(l)?1:0,l,v:Lo[j][1],opts:Lo.length,go:dd=>{const n=(j+dd+Lo.length)%Lo.length;/* round 15: arrows wrap round */if(n!==j){PR.opt[k]=k==='clock'?+Lo[n][0]:Lo[n][0];re()}}})}
  const fi=PR.focus&&two?1:0,s=PR.p[fi],d=BK.byId(s.id),k=L.findIndex(b=>b.id===s.id);
  const side=`<div class="gxSide"><h6>${esc(d.kind)} &middot; ${k+1} of ${L.length}</h6><div class="st">${STATN.map(([n,f,v])=>`<span>${n}</span><u><i style="width:${Math.round(cl(f(d),0,1)*100)}%"></i></u><em>${v(d)}</em>`).join('')}</div></div>`;
  const lineup=two?[PR.p[0],PR.p[1]]:[PR.p[0]];
- if(step===1)P.gxRender({kind:'Best score '+fmtN(SV().best||0),name:'Highway Cut-Up',facts:['Endless highway','Plains','Up to two riders, split screen'],rows,groups:['The ride','Conditions',''],shot:cv=>levelPrev(cv),map:cv=>rideMini(cv),go:'Next: bikes'});
+ if(step===1)P.gxRender({kind:'Best score '+fmtN(SV().best||0),name:'Highway Cut-Up',facts:['Endless highway','Plains'],rows,groups:['The ride','Conditions',''],shot:cv=>levelPrev(cv),map:cv=>rideMini(cv),go:'Next: bikes'});
  else P.gxRender({kind:(two?'Player '+(fi+1)+' &middot; ':'')+esc(d.kind),name:esc(d.name),facts:[esc(d.kind),'Tricks on '+KEYS[fi].tkn.slice(0,TRICKS.length).join(' ')],side:'',rows,groups:['Player 1','Player 2'],grid:true,cols:PCOL,heroCls:'cars'+(PR.newP!=null?' fin':''),newP:PR.newP,rm:(p,go)=>{if(go){dropRider();return}return p===1&&two},
-  onAdd:addRider,shot:cv=>{bikeShot(cv,lineup);/* round 15: the bike being edited glows for a moment, like the car screen */if(two&&P.gxHiPulse){const hc=document.createElement('canvas');hc.id='gxHi';hc.style.setProperty('--pc',PCOL[fi]);cv.after(hc);bikeShot(hc,lineup,fi);P.gxHiPulse()}},go:'Ride'});
+  onAdd:null,shot:cv=>{bikeShot(cv,lineup);/* round 15: the bike being edited glows for a moment, like the car screen */if(two&&P.gxHiPulse){const hc=document.createElement('canvas');hc.id='gxHi';hc.style.setProperty('--pc',PCOL[fi]);cv.after(hc);bikeShot(hc,lineup,fi);P.gxHiPulse()}},go:'Ride'});
  {const sc=$i('s8setup');if(sc){if(step===1){sc.dataset.still='1';sc.classList.add('prepLive','pillOn')}else{delete sc.dataset.still;sc.classList.remove('prepLive','pillOn')}}}
  if(step===2)bikePanels(two,L);else{const st=$i('suSteps');if(st){const o=st.querySelector('.stAdd');if(o)o.remove()}}
  const g=$i('suGo');if(g)g.innerHTML='<span>'+(step===1?'Next: bikes &rsaquo;':'Ride')+'</span>'}

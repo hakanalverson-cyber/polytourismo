@@ -86,7 +86,7 @@ src=rep(src,"out.push(shot(shoots.B,46,[6.2,1.9,6.8],[0,1,0],2.1,-.1,.1,0));","o
 src=rep(src,"out.push(shot(shoots.C,34,[2.8,1.25,-9],[0,.95,0],0,0,0,-.03));","out.push(shot(shoots.C,34,[3.8,1.05,-8.4],[0,.95,0],.4,0,0,.03));")
 src=rep(src,"const prevStepFn=step;","window.__explode=explode;const prevStepFn=step;")
 src=rep(src,"const hide=c.exp>0&&c.exp<1.66;","const hide=c.exp>0&&c.exp<(c.expMax||1.7)-.04;")
-src=rep(src,"if(d>50){explode(c,'cut');return}if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}","if(d>50){if(window.PTO&&PTO.shortcutPenalty===false){c.safeIdx=sf.i;c.safeUnw+=d}else{explode(c,'cut');return}}else if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}")
+src=rep(src,"if(d>50){explode(c,'cut');return}if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}","if(d>50){if(window.PTO&&PTO.shortcutPenalty===false){c.safeIdx=sf.i;c.safeUnw+=d}else{/* Dec 19 round 3: where the centreline runs over itself (Interlagos) the nearest point can be the other pass; the car is still on its own road, so no cut */let k2=-1;for(let q=-6;q<=14&&k2<0;q++){const j=(c.safeIdx+q+N)%N,dx=c.x-T.x[j],dz=c.z-T.z[j];if(dx*dx+dz*dz<(T.hw[j]+1.5)*(T.hw[j]+1.5))k2=j}if(k2>=0){c.safeUnw+=wrapD(k2-c.safeIdx,N);c.safeIdx=k2}else{explode(c,'cut');return}}}else if(Math.abs(d)<=50){c.safeIdx=sf.i;c.safeUnw+=d}")
 src=rep(src,"explode(c,landsOnFarRoad(c)?'cut':'fall')","explode(c,landsOnFarRoad(c)&&!(window.PTO&&PTO.shortcutPenalty===false)?'cut':'fall')")
 
 # render-time ground contact: smooth the road-grade tilt and the body lift so slope changes never jitter
@@ -174,8 +174,8 @@ src=src[:j0]+newcc+src[j1:]
 
 
 # ---- v9e: auto-shift option, reverse tracks ----
-src=rep(src,"hillHold:true,cameraDistance:1,","hillHold:true,autoShift:false,handling:'ARCADE',abs:true,tc:true,perfPreset:'MEDIUM',dof:true,ao:false,maxDensity:1.25,shadowRate:2,shadowRes:1024,showFps:false,hud1p:'TRIM',cameraDistance:1,")
-src=rep(src,"['hillHold','HILL HOLD']","['hillHold','HILL HOLD'],\n  ['autoShift','AUTO SHIFT'],\n  ['handling','HANDLING',['ARCADE','SIM']],\n  ['abs','ABS BRAKES'],\n  ['tc','TRACTION CONTROL'],\n  ['shortcutPenalty','SHORTCUT PENALTY'],\n  ['@tutorial','TUTORIAL','@btn','PLAY']")
+src=rep(src,"hillHold:true,cameraDistance:1,","hillHold:true,autoShift:false,handling:'ARCADE',abs:true,tc:true,perfPreset:'ULTRA',dof:true,ao:true,maxDensity:2,shadowRate:1,shadowRes:2048,adaptRes:false,showFps:false,hud1p:'TRIM',cameraDistance:1,")
+src=rep(src,"['hillHold','HILL HOLD']","['hillHold','HILL HOLD'],\n  ['autoShift','AUTO SHIFT'],\n  ['handling','HANDLING',['ARCADE','SIM']],\n  ['abs','ABS BRAKES'],\n  ['tc','TRACTION CONTROL'],\n  ['shortcutPenalty','SHORTCUT PENALTY']")
 src=rep(src,"\n AUDIO:[","\n HUD:[\n  ['hud1p','SINGLE PLAYER HUD',['FULL','TRIM']]],\n PERFORMANCE:[\n  ['perfPreset','PRESET',['MINIMUM','LOW','MEDIUM','HIGH','ULTRA','CUSTOM']],\n  ['maxDensity','MAX PIXEL DENSITY',1,2,.25],\n  ['resolution','RENDER SCALE',.5,1,.05],\n  ['shadows','SHADOWS'],\n  ['dof','DEPTH OF FIELD'],\n  ['ao','AMBIENT OCCLUSION'],\n  ['shadowRate','SHADOW UPDATE EVERY N FRAMES',1,4,1],\n  ['shadowRes','SHADOW QUALITY',[512,1024,1536,2048]],\n  ['effects','PARTICLES',[0,1,2]],\n  ['fogReach','FOG DISTANCE',350,1100,50],\n  ['showFps','SHOW FPS']\n ],\n AUDIO:[")
 src=rep(src,"function apply(){\n  rs();","function apply(){\n  if(window.PT8&&PT8.perfPre)PT8.perfPre();\n  rs();")
 src=rep(src,"          apply();\n        };\n      }else{","          apply();if(tab==='PERFORMANCE')render();\n        };\n      }else{")
@@ -254,7 +254,7 @@ src=rep(src,"let bi=c.idx,bd=1e9;for(let k=-6;k<=30;k++){","let bi=c.idx,bd=1e9;
 src=rep(src,"c.wrong=hd<-3&&live?c.wrong+dt:0;","c.wrong=!T.free&&hd<-3&&live?c.wrong+dt:0;")
 src=rep(src,"if(live&&(c.y<T.y[c.idx]-12||Math.abs(c.roll)>.68","if(live&&((!T.free&&c.y<T.y[c.idx]-12)||Math.abs(c.roll)>.68")
 src=rep(src," if(!live)return;\n const sf=T.surf(c.x,c.z,c.y);"," if(!live||T.free)return;\n const sf=T.surf(c.x,c.z,c.y);")
-parts=[open(f'{SRC}/layers/{n}.js').read() for n in ['core','frmodels','frdress','frtown','frisland','frisdress','frworld','frwater','freeroam','cars10','audio','modes','tracks','hpack','tracks2','extra','race2','elim','tod','bridge','props','bld','stages','trees_q','propkit','scenery','ra_data','tracks3','imola_data','tracks4','ring_data','ring_forest','tracks5','tracks6','cartoon','logos','weather','ambience','menuaudio','tutorial','updatelog','hud2','shade','ui','promo','cinema','rally','trackmode','realspeed','barn','animals','franimals','frlife','frrock','clean','solid','damage','grip','airline','ride','snap','perf','econ','frhud','title','brandbg','uifx','fade','arcade','drivelab','bkworld','bkpeople','bikes','career','menufx','lightfx','mood','post','sim','sky','rallymaps','rallyui','skyx','tunnelfix','propsolid','mapfix','prep','engwk','rallyprops','snowfx','distbar','finale','camsys','ra','gtlook','gtmap','gthud']  if os.path.exists(f'{SRC}/layers/{n}.js')]
+parts=[open(f'{SRC}/layers/{n}.js').read() for n in ['core','frmodels','frdress','frtown','frisland','frisdress','frworld','frwater','freeroam','cars10','audio','modes','tracks','hpack','tracks2','extra','race2','elim','tod','bridge','props','bld','stages','trees_q','propkit','scenery','ra_data','tracks3','imola_data','tracks4','ring_data','ring_forest','tracks5','tracks6','trackfix','cartoon','logos','weather','ambience','menuaudio','tutorial','updatelog','hud2','shade','ui','promo','menuscn','garages','cinema','menusets','rally','trackmode','realspeed','barn','animals','franimals','frlife','frrock','clean','solid','damage','grip','airline','ride','snap','perf','econ','realstats','frhud','title','brandbg','uifx','fade','arcade','drivelab','bkworld','bkpeople','bikes','homes','decor','career2','menufx','lightfx','mood','post','sim','sky','rallymaps','rallyui','skyx','tunnelfix','propsolid','mapfix','prep','engwk','rallyprops','snowfx','distbar','finale','camsys','ra','gtlook','looknorm','gtmap','gthud','pit','ps3','ui3','menuedit']  if os.path.exists(f'{SRC}/layers/{n}.js')]
 # track files (bought cartoon models of Imola / Road Atlanta, made by tools/cartoon_track, kept out of the public repo in project files).
 # PACKS=1 builds them in (Artifact, full build); otherwise players load them with "+ Add track file" so the lite file stays small.
 # DRIVE=1: the Drive Lab test build (src/layers/drivelab.js): lite assets plus only the packs named in DRIVE_TRACKS (default the Nurburgring)
@@ -279,7 +279,8 @@ css=open(f'{SRC}/style.css').read()
 # one typeface everywhere: Inter (SIL OFL, assets/Inter-OFL.txt) built in, so every mode and every computer draws the same letters (the
 # stack used to fall back to whatever the machine had, and some screens named their own fonts)
 import base64 as _b64
-css='@font-face{font-family:"PT Inter";src:url(data:font/woff2;base64,'+_b64.b64encode(open(W+'/assets/inter-latin-wght.woff2','rb').read()).decode()+') format("woff2");font-weight:100 900;font-style:normal;font-display:block}\n'+css+'\n:root{--gt:"PT Inter","Inter","Segoe UI","Helvetica Neue",Arial,sans-serif!important;--mn:var(--gt)!important;--hd:var(--gt)!important}\n*:not(svg):not(svg *){font-family:var(--gt)!important}\n'
+_bc=''.join('@font-face{font-family:"PT Cond";src:url(data:font/woff2;base64,'+_b64.b64encode(open(W+'/assets/bc-'+w+'.woff2','rb').read()).decode()+') format("woff2");font-weight:'+w.split('-')[0]+';font-style:'+w.split('-')[1]+';font-display:block}\n' for w in ['500-normal','600-italic','700-italic','800-italic','900-italic'])
+css=_bc+'@font-face{font-family:"PT Inter";src:url(data:font/woff2;base64,'+_b64.b64encode(open(W+'/assets/inter-latin-wght.woff2','rb').read()).decode()+') format("woff2");font-weight:100 900;font-style:normal;font-display:block}\n'+css+'\n:root{--cd:"PT Cond","Arial Narrow",sans-serif;--gt:"PT Inter","Inter","Segoe UI","Helvetica Neue",Arial,sans-serif!important;--mn:var(--gt)!important;--hd:var(--gt)!important}\n*:not(svg):not(svg *){font-family:var(--gt)!important}\n'
 import base64
 b64=lambda f:base64.b64encode(open(W+'/assets/'+f,'rb').read()).decode()
 ANIM='<script>const ANIM_B64="'+b64('animals.bin')+'",ANIM_META='+open(W+'/assets/animals.json').read()+';</script>'
@@ -306,9 +307,9 @@ for _f in sorted(_g.glob('/mnt/project-files/poly-gt/tracks/*.ptrack')):
   with _gz.open(_f,'rt') as _h:_hd=_h.read(400)
   _m=_re.search(r'"rev":\s*(\d+)',_hd);_r=_re.search(r'"replaces":\s*"(\w+)"',_hd)
   if _m and _r:_rev[_r.group(1)]=int(_m.group(1))
-# UI sound effects Hakan supplied (kept in project files, not in the public repo): built into PACKS builds only
+# UI sound effects Hakan supplied (kept in project files, not in the public repo): built into every build he gets (180 KB, so the lite one has them too)
 UIFX=''
-if os.environ.get('PACKS'):
+if os.environ.get('PACKS') or os.environ.get('BIKES') or os.environ.get('LITE'):
   _u={k:'/mnt/project-files/poly-gt/uifx/UIFX%d.wav'%n for k,n in (('select',2),('click',3),('whoosh',4),('back',5),('move',6),('start',7))}
   if all(os.path.exists(f) for f in _u.values()):UIFX='<script>window.UIFX_B64='+_js.dumps({k:base64.b64encode(open(f,'rb').read()).decode() for k,f in _u.items()})+';</script>'
 PREV='<script>window.PT8_PACKREV='+_js.dumps(_rev)+';</script>'
@@ -320,19 +321,17 @@ if (os.environ.get('PACKS') or os.environ.get('BIKES')) and os.path.exists('/mnt
 # Summer People (Studio Ochi, supplied by Hakan: never commit it): the riders. tools/people/embed.py packs the textures into the GLB
 if (os.environ.get('PACKS') or os.environ.get('BIKES')) and os.path.exists('/mnt/project-files/poly-gt/packs/people.glb'):
   BIKES+='<script>window.PEOPLE_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/people.glb','rb').read()).decode()+'";</script>';print('built in people.glb')
-# Career garage (career.js): Hakan's garage interior and the Studio Ochi Business / Construction People packs (all supplied by Hakan, project files only, never in the repo).
-# Built in with the bikes/people (lite) or PACKS; the garage is skipped here when the Rockport build already carries it
-if os.environ.get('PACKS') or os.environ.get('BIKES'):
-  if os.path.exists('/mnt/project-files/poly-gt/packs/construction.glb'):
-    BIKES+='<script>window.CON_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/construction.glb','rb').read()).decode()+'";</script>';print('built in construction.glb')
-  if os.path.exists('/mnt/project-files/poly-gt/packs/business.glb'):
-    BIKES+='<script>window.BIZ_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/business.glb','rb').read()).decode()+'";</script>';print('built in business.glb')
-  if os.path.exists('/mnt/project-files/poly-gt/packs/garage_lp.bin'):  # Hakan's Garage.zip, baked by tools/garage/bake.py (career hub)
-    BIKES+='<script>window.GAR2_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/garage_lp.bin','rb').read()).decode()+'";</script>';print('built in garage_lp.bin')
-  if os.path.exists('/mnt/project-files/poly-gt/packs/garage_tex.glb'):  # the same garage with its own textures (gltf-transform: weld, simplify, 512 px, quantize), drawn instead of the flat-colour bake
-    BIKES+='<script>window.GAR3_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/garage_tex.glb','rb').read()).decode()+'";</script>';print('built in garage_tex.glb')
-  if os.path.exists('/mnt/project-files/poly-gt/packs/props_lp.bin'):  # Hakan's phone.glb + laptop.glb, baked by tools/garage/props.py (career props)
-    BIKES+='<script>window.GPROP_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/props_lp.bin','rb').read()).decode()+'";</script>';print('built in props_lp.bin')
+# pit crew (Low Poly Airport Ground Crew, Studio Ochi, supplied by Hakan: project files only, outfits toned down): pit.js. PACKS or CREW=1 builds
+if os.path.exists('/mnt/project-files/poly-gt/packs/menupeople.bin'):  # Hakan's posed people pack, baked by tools/menu/people.py (main menu sets)
+  BIKES+='<script>window.MPPL_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/menupeople.bin','rb').read()).decode()+'";</script>';print('built in menupeople.bin')
+if os.path.exists('/mnt/project-files/poly-gt/packs/menuparts.bin'):  # single parts of Hakan's asset pack (tools/menu/parts.py) and the scenes laid out with them (tools/menu/scenes.py)
+  BIKES+='<script>window.MPRT_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/menuparts.bin','rb').read()).decode()+'";window.MENU_SCENES='+open(W+'/assets/menu_scenes.json').read()+';</script>';print('built in menuparts.bin')
+if (os.environ.get('PACKS') or os.environ.get('CREW') or os.environ.get('LITE')) and os.path.exists('/mnt/project-files/poly-gt/packs/crew.glb'):
+  BIKES+='<script>window.CREW_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/crew.glb','rb').read()).decode()+'";</script>';print('built in crew.glb')
+# pit lane props (tyres, tool pack, tool shelf, traffic cones and barricades, supplied by Hakan: project files only; slimmed to base colour maps, tools/slim.py): pit.js
+if (os.environ.get('PACKS') or os.environ.get('CREW') or os.environ.get('LITE')) and os.path.exists('/mnt/project-files/poly-gt/packs/pit-props/traffic.glb'):
+  import json as _j
+  BIKES+='<script>window.PITPROPS_B64='+_j.dumps({k:base64.b64encode(open('/mnt/project-files/poly-gt/packs/pit-props/'+k+'.glb','rb').read()).decode() for k in('tire','tool','shelf','traffic')})+';</script>';print('built in pit props')
 # action stills on the bought model tracks (kept in project files, not in the public repo): PACKS builds only
 if os.environ.get('PACKS'):
   import glob as _gb
@@ -396,6 +395,12 @@ BOOT_CSS=('<style id="ptBootCss">html,body{background:#000!important}body>*:not(
  '#ptBoot.up{padding:calc(52px + 7vh) 0 0 6vw!important}#ptBoot .bp{bottom:36px;width:min(46vw,520px)}#ptBoot .bt{height:3px;border-radius:0;background:#ffffff26;box-shadow:none}#ptBoot .bt u{border-radius:0;background:linear-gradient(90deg,#4f7eab,#9cc6f0);box-shadow:0 0 12px #6fa8e0a0}#ptBoot .bt:after{display:none}#ptBoot .bl{font-weight:500;letter-spacing:.4em;margin-bottom:12px}'
  '#ptBoot.up .bv{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.16) 30%,transparent 48%),radial-gradient(ellipse at 50% 55%,transparent 58%,rgba(0,0,0,.5) 100%),linear-gradient(0deg,rgba(0,0,0,.45),transparent 22%)}'
  '#ptBoot .lg,#ptBoot .st,#ptBoot .ln,#ptBoot .bv{transition:filter 1.2s ease}#ptBoot.bx .lg,#ptBoot.bx .st,#ptBoot.bx .ln{filter:opacity(0)}#ptBoot.bx .bv{filter:opacity(.35)}#ptBoot.lt .bv{filter:opacity(.12)}'
+ # round 73: the loading screen in the game's own look: the picture fills the screen, name and one line bottom left, a thin silver bar under them
+ '#ptBoot,#ptBoot.up{display:block!important;padding:0!important}#ptBoot .gt,#ptBoot .gb,#ptBoot .ln{display:none!important}'
+ '#ptBoot .bv,#ptBoot.up .bv,#ptBoot.bx .bv,#ptBoot.lt .bv{filter:none!important;background:linear-gradient(0deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.62) 20%,rgba(5,7,10,0) 46%),linear-gradient(90deg,rgba(5,7,10,.5),rgba(5,7,10,0) 42%)!important}'
+ '#ptBoot .lg,#ptBoot.up .lg,#ptBoot.bx .lg{filter:none!important;position:absolute!important;left:4.4vw;bottom:calc(5.4vh + 9.6vh);margin:0!important;padding:0!important;font:300 clamp(40px,10.4vh,112px)/1 '+_FN+'!important;letter-spacing:-.025em!important;text-align:left!important;text-shadow:0 2px 30px #0009!important}#ptBoot .lg i,#ptBoot.up .lg i{margin-left:.2em!important;font-weight:600!important;-webkit-text-fill-color:#7cc8ff!important;color:#7cc8ff!important;letter-spacing:-.01em!important}'
+ '#ptBoot .st,#ptBoot.up .st,#ptBoot.bx .st{filter:none!important;position:absolute!important;left:4.5vw;right:38vw;bottom:calc(5.4vh + 5.2vh);margin:0!important;font:400 clamp(13px,2vh,20px)/1.3 '+_FN+'!important;letter-spacing:0!important;text-transform:none!important;color:#d5dce5!important;opacity:1!important;text-shadow:0 1px 10px #000c}#ptBoot .st b{font-weight:600;color:#7cc8ff;margin-right:.5em}'
+ '#ptBoot .bp{left:4.4vw!important;right:4.4vw!important;bottom:5.4vh!important;width:auto!important;transform:none!important}#ptBoot .bl{position:absolute;right:0;bottom:100%;margin:0 0 1.6vh!important;font:400 clamp(12px,1.9vh,18px)/1 '+_FN+'!important;letter-spacing:0!important;color:#d5dce5!important}#ptBoot .bl span{display:none}#ptBoot .bl b{font:500 clamp(14px,2.4vh,24px)/1 '+_FN+'!important;letter-spacing:0!important;color:#fff!important}#ptBoot .bt{height:4px!important;background:#ffffff2b!important}#ptBoot .bt u{background:linear-gradient(180deg,#fff,#c3ccd7)!important;box-shadow:none!important}'
  '@keyframes ptbk{from{transform:scale(1.07) translate(var(--x0),var(--y0))}to{transform:scale(1) translate(0,0)}}@keyframes ptbIn{from{opacity:0}}@keyframes ptbSheen{0%,50%{background-position:175% 0}100%{background-position:-175% 0}}@keyframes ptbRun{to{left:100%}}</style>')
 src=src.replace('<title>Poly Tourismo v7</title>','<title>Poly Tourismo</title>'+BOOT_CSS)
 import glob as _gb2
@@ -425,7 +430,7 @@ WARN=('<div id="ptWarn" onclick="var w=this;if(w.classList.contains(\'s1\'))w.cl
  '<p>If you experience lightheadedness, altered vision, eye or face twitching, jerking or shaking of arms or legs, disorientation, confusion or a momentary loss of awareness, stop playing immediately and consult a doctor.</p></div>'
  '<div class="w2"><div class="sv">'+''.join('<i style="transform:rotate(%ddeg);opacity:%.2f"></i>'%(k*30,.15+.85*k/11) for k in range(12))+'</div>'
  '<p>This game saves your progress automatically.<br>Please do not close the game while this icon is displayed.</p></div></div>')
-src=src.replace('<body>','<body>'+WARN+'<div id="ptBoot"><div class="bs"></div><div class="bv"></div><div class="gt"><b>POLY <i>GT</i></b></div><div class="gb"></div><div class="lg">POLY<i>GT</i></div><div class="st">VERSION '+VERSION+'</div><div class="ln"></div><div class="bp"><div class="bl"><span>LOADING</span><b>0%</b></div><div class="bt"><u></u></div></div></div>'+BOOTBG,1)
+src=src.replace('<body>','<body>'+WARN+'<div id="ptBoot"><div class="bs"></div><div class="bv"></div><div class="gt"><b>POLY <i>GT</i></b></div><div class="gb"></div><div class="lg">Poly<i>GT</i></div><div class="st">Version '+VERSION+'</div><div class="ln"></div><div class="bp"><div class="bl"><span>LOADING</span><b>0%</b></div><div class="bt"><u></u></div></div></div>'+BOOTBG,1)
 # when the warm-up is done: unhide the page and drop the loading screen under the title (or fade it out if there is no title)
 BOOT_JS='<script>(function(){var fin=0;function done(){if(fin)return;fin=1;var b=document.getElementById("ptBoot"),c=document.getElementById("ptBootCss");if(window.PT8_BP)PT8_BP(1);if(c)c.remove();if(!b)return;b.classList.add("rdy");if(!document.getElementById("ptTitle")){b.style.opacity=0;setTimeout(function(){b.remove()},1050)}}function go(){var w=window.PT8_BOOT;(w&&w.then?w:Promise.resolve()).then(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(done,350)})})})}if(document.readyState==="complete")go();else addEventListener("load",go);setTimeout(done,900000)})();</script>'
 GLTF='<script>'+open(W+'/assets/GLTFLoader.r128.js').read()+'</script>'
