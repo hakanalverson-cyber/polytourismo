@@ -69,7 +69,7 @@ s.shot((.4,3.4,13),(0,2.4,-9),(.4,2.5,12),None,40,'l',[('f1',0,0,0),('p918',3.9,
 
 # 2. chinatown after the rain
 s=scene('chinatown','Chinatown','dusk',dict(b='asphalt',r=[[0,0,0,5.5,4.5,2,0]],wet=.9))
-s.side(['temple_red','tea_house','shop_red','temple_red','shop_cream','flats_pink'],10.5,20,-120);s.side(['tea_house','shop_red','temple_red','shop_brown','tea_house','shop_cream'],10.5,16,-120,False)
+s.side(['temple_red','tea_house','shop_red','temple_red','shop_cream','shop_red'],10.5,20,-120);s.side(['tea_house','shop_red','temple_red','shop_cream','tea_house','shop_red'],10.5,16,-120,False)
 s.put('red_gate',0,-20,0,1.75,block=False);s.put('red_gate',0,-62,0,1.75,block=False);s.put('pagoda_tower',-3,-135,0,1.5);s.put('pagoda_palace',26,-140,0,1.3)
 for z in range(6,-90,-16): s.put('lamp_globe',-6.3,z);s.put('lamp_globe',6.3,z-8)
 s.put('noodle_stand',-8.3,-8,90,.7);s.put('scooter',7.7,-9.2,-70);s.put('moped_red',7.9,-11,-75);s.put('bicycle',-7.6,-14.5,10);s.put('maple_red',-8,-30,0,.8);s.put('maple_red',8,-38,0,.8)

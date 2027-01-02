@@ -406,7 +406,8 @@ function carById(n){return P.CARS&&P.CARS.find(c=>c.name===n)}
 let texPix=null;
 function texOf(map){if(!map||!map.image)return null;if(texPix&&texPix.m===map)return texPix;const im=map.image,w=im.width,h=im.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});try{g.drawImage(im,0,0);return texPix={m:map,w,h,d:g.getImageData(0,0,w,h).data,fy:map.flipY}}catch(e){return null}}
 /* lamps the painter drew in the colour of the body, or in pieces too thin to find: [across in car widths, height in metres, half width, half height] */
-const LAMP_FIX={'BUGATTI DIVO':{f:[.364,.65,.1,.03]},'SUBARU BRZ':{f:[.29,.68,.15,.08]},'BMW M1 PROCAR':{f:[.277,.65,.14,.05]},'DODGE CHARGER R/T':{f:[.31,.64,.1,.06]},'PORSCHE 911 CARRERA':{r:[.31,.8,.16,.05]},'MAZDA RX7':{r:[.31,.82,.15,.06]},'PORSCHE 911 GT2 RS':{r:[.31,.77,.16,.04]},'FERRARI ENZO':{r:[.3,.8,.2,.05]},'MITSUBISHI GALANT VR4':{r:[.272,.8,.2,.05]}};
+const LAMP_FIX={'FERRARI F40':{r:[.284,.79,.18,.06]},'DODGE VIPER GTS':{r:[.28,.7,.24,.06]},'DATSUN 240Z':{r:[.29,.7,.1,.1]},'FERRARI 288 GTO':{r:[.262,.74,.2,.05]},'FORD FOCUS RS':{r:[.28,1.2,.05,.12]},'BUGATTI DIVO':{f:[.364,.65,.1,.03]},'SUBARU BRZ':{f:[.29,.68,.15,.08]},'BMW M1 PROCAR':{f:[.277,.65,.14,.05]},'DODGE CHARGER R/T':{f:[.31,.64,.1,.06]},'PORSCHE 911 CARRERA':{r:[.31,.8,.16,.05]},'MAZDA RX7':{r:[.31,.82,.15,.06]},'PORSCHE 911 GT2 RS':{r:[.31,.77,.16,.04]},'FERRARI ENZO':{r:[.3,.8,.2,.05]},'MITSUBISHI GALANT VR4':{r:[.272,.8,.2,.05]}},
+ LAMP_ONE={'DODGE VIPER (GEN 5)':'f','MAZDA RX-7 VEILSIDE':'r'};/* a second pale or red piece that is paint, not a lamp */
 /* the lamps themselves light up: the same faces once more, just in front, in the colour of the light */
 const LMAT={};function lampOn(l,front){const t=l.flatMap(q=>q.tri||[]);if(!t.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(t.flat(),3));const k=front?'f':'r',m=LMAT[k]=LMAT[k]||new THREE.MeshBasicMaterial({color:front?new THREE.Color(2.6,2.35,1.9):new THREE.Color(1.9,.05,.03),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,fog:false,toneMapped:false});const o=new THREE.Mesh(g,m);o.name='lampOn';o.visible=false;o.userData.fx=1;return o}
 function carLamps(outer,dim,name){const L=dim[0],W=dim[1],F=[],B=[],v=[0,1,2].map(()=>new THREE.Vector3()),e1=new THREE.Vector3(),e2=new THREE.Vector3(),n=new THREE.Vector3();outer.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(outer.matrixWorld).invert();
@@ -419,11 +420,14 @@ function carLamps(outer,dim,name){const L=dim[0],W=dim[1],F=[],B=[],v=[0,1,2].ma
  const pieces=l=>{const up=l.map((_,i)=>i),f=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},at=new Map();l.forEach((q,i)=>{for(const c of q[4]){const k=q[6]+'|'+c.map(w=>Math.round(w*400)).join();if(at.has(k))up[f(i)]=f(at.get(k));else at.set(k,i)}});const g=new Map();l.forEach((q,i)=>{const r=f(i);(g.get(r)||g.set(r,[]).get(r)).push(q)});
   return[...g.values()].map(k=>{const A=k.reduce((a,q)=>a+q[3],0),P_=k.flatMap(q=>q[4]),mm=i=>[Math.min(...P_.map(c=>c[i])),Math.max(...P_.map(c=>c[i]))],X=mm(0),Y=mm(1),Z=mm(2);return{k,A,c:[0,1,2].map(i=>k.reduce((a,q)=>a+q[i]*q[3],0)/A),hw:(X[1]-X[0])/2,hh:(Y[1]-Y[0])/2,hd:(Z[1]-Z[0])/2,X,nz:k.reduce((a,q)=>a+Math.abs(q[5])*q[3],0)/A}})};
  const side=(all,s,front)=>{let best=null,bs=0;for(const q of all){const[x,y,z]=q.c;if(x*s<W*.17||y<.3||y>1.12||Math.abs(z)<L*.24||q.A<.0022||q.hw>.4||q.hh>.26||q.hd>.5||q.X[0]*q.X[1]<0||q.nz<.06)continue;const near=all.filter(w=>w!==q&&w.c[0]*s>0&&w.hw<.4&&w.hh<.26&&w.hd<.5&&Math.hypot(w.c[0]-x,w.c[1]-y,w.c[2]-z)<.17).reduce((a,w)=>a+w.A,0),sc=Math.min(q.A+near*.5,.1)*(.35+Math.abs(x)/W*1.4)*(.4+q.nz)*(y<.45?.45:1);if(sc>bs){bs=sc;best=q}}
-  if(!best)return null;const set=all.filter(w=>w===best||(w.c[0]*s>0&&w.hw<.4&&w.hh<.26&&w.hd<.5&&Math.hypot(w.c[0]-best.c[0],w.c[1]-best.c[1],w.c[2]-best.c[2])<.17)),r=[...best.c,best.hw,best.hh];r.tri=set.flatMap(w=>w.k.flatMap(q=>q[4]));return r};
+  if(!best)return null;const set=all.filter(w=>w===best||(w.c[0]*s>0&&w.hw<.4&&w.hh<.26&&w.hd<.5&&Math.hypot(w.c[0]-best.c[0],w.c[1]-best.c[1],w.c[2]-best.c[2])<.17)),r=[...best.c,best.hw,best.hh];r.tri=set.flatMap(w=>w.k.flatMap(q=>q[4]));
+  /* twin lamps: every other pale piece beside it that looks like a lamp of its own. It only counts when the other side of the car has the same one (see pair) */
+  r.more=[];for(const w of all.slice().sort((a,b)=>b.A-a.A)){if(set.includes(w)||w.c[0]*s<W*.1||w.c[1]<.3||w.c[1]>1.12||w.hw>.3||w.hh>.2||w.hd>.5||w.nz<.06||w.X[0]*w.X[1]<0||w.A<Math.max(.0016,best.A*.3)||w.A>best.A*3.2||Math.abs(w.c[1]-best.c[1])>.2||Math.abs(w.c[2]-best.c[2])>.45||Math.hypot(w.c[0]-best.c[0],w.c[1]-best.c[1])>.62||r.more.some(m=>Math.hypot(w.c[0]-m[0],w.c[1]-m[1],w.c[2]-m[2])<.1))continue;const m=[...w.c,w.hw,w.hh];m.tri=w.k.flatMap(q=>q[4]);r.more.push(m)}return r};
  const ray=new THREE.Raycaster(),snap=(x,y,s)=>{ray.set(new THREE.Vector3(x,y,s*9).applyMatrix4(outer.matrixWorld),new THREE.Vector3(0,0,-s).transformDirection(outer.matrixWorld));const h=ray.intersectObject(outer,true)[0];return h?h.point.clone().applyMatrix4(inv).z:null};
  const flip=q=>{const r=[-q[0],q[1],q[2],q[3],q[4]];if(q.tri)r.tri=q.tri.map(c=>[-c[0],c[1],c[2]]);return r};
- const fix=LAMP_FIX[name]||{},pair=(l,s,key)=>{const M=fix[key];if(M){const a=[W*M[0],M[1],snap(W*M[0],M[1],s)||s*L*.44,M[2]||.1,M[3]||.05];return[a,flip(a)]}const g=pieces(l);let a=side(g,1),b=side(g,-1);if(a&&b&&(Math.abs(a[1]-b[1])>.09||Math.abs(a[0]+b[0])>.14||Math.abs(a[2]-b[2])>.14)){if(a.tri.length>=b.tri.length)b=null;else a=null}
-   if(!a&&!b){const x=W*.3,y=s>0?.6:.75,z=snap(x,y,s);a=[x,y,z==null?s*L*.44:z,.1,.05];a[5]=1;b=flip(a);b[5]=1;return[a,b]}return[a||flip(b),b||flip(a)]};
+ const fix=LAMP_FIX[name]||{},pair=(l,s,key)=>{const M=fix[key];if(M){const a=[W*M[0],M[1],snap(W*M[0],M[1],s)||s*L*.44,M[2]||.1,M[3]||.05];return[a,flip(a)]}const g=pieces(l);let a=side(g,1),b=side(g,-1);if(a&&b){const same=(m,n)=>Math.hypot(m[0]+n[0],m[1]-n[1],m[2]-n[2])<.1,ea=a.more,eb=b.more;a.twins=ea.filter(m=>eb.some(n=>same(m,n))).concat(eb.filter(n=>ea.some(m=>same(m,n))))}
+   const ex=a&&b&&LAMP_ONE[name]!==key&&a.twins||[];if(a&&b&&(Math.abs(a[1]-b[1])>.09||Math.abs(a[0]+b[0])>.14||Math.abs(a[2]-b[2])>.14)){if(a.tri.length>=b.tri.length)b=null;else a=null}
+   if(!a&&!b){const x=W*.3,y=s>0?.6:.75,z=snap(x,y,s);a=[x,y,z==null?s*L*.44:z,.1,.05];a[5]=1;b=flip(a);b[5]=1;return[a,b]}return a&&b?[a,b,...ex]:[a||flip(b),b||flip(a)]};
  return{f:pair(F,1,'f'),r:pair(B,-1,'r')}}
 P.carLamps=carLamps;
 function build(sc,id){if(cache[id])return cache[id];const car=P.BYID[id],idx=P.modelOf(id,0),src=typeof CAR_MODELS!=='undefined'&&CAR_MODELS[idx];if(!src)return null;
@@ -473,60 +477,52 @@ const LB={root:null,mir:null,rows:[],sc:null,want:null,gen:-1,ray:null,font:0,bu
 let lbMX=-1,lbMY=-1;for(const n of['pointermove','pointerdown','keydown'])addEventListener(n,e=>{if(n==='pointermove'){if(e.clientX===lbMX&&e.clientY===lbMY)return;lbMX=e.clientX;lbMY=e.clientY}LB.busy=performance.now()},{capture:true,passive:true});
 /* a plate is PW by PH, one row is 1 high. TOP.. the whole stack is centred on the screen */
 P.LBOFF=.115;/* how far the picture moves over to leave the buttons their strip */
-const PW=5.4,PH=.84,PD=.26,STEP=.066,lbFont=(w,px)=>w+' '+px+'px "PT Inter","Inter",Arial,sans-serif';
+const PW=4.9,PH=.8,PD=.16,STEP=.064,lbFont=(w,px)=>w+' '+px+'px "PT Inter","Inter",Arial,sans-serif';
 const pGeo=new THREE.BoxGeometry(PW,PH,PD);pGeo.translate(0,0,-PD/2);pGeo.computeBoundingBox();
-/* not chosen: the word alone, cut out of metal, with a line under it that fades towards the picture. Chosen: a slanted tab of brushed silver with a light in its edge */
-function plateTex(txt,note,on){const W=1620,H=252,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),x0=78;
- if(on){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#ffffff');gr.addColorStop(.46,'#eef1f5');gr.addColorStop(.5,'#dde3ea');gr.addColorStop(1,'#b7c1cd');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  let s=7;const rn=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<520;i++){g.fillStyle=(rn()<.5?'#ffffff':'#5d6a7a')+(rn()<.5?'16':'0c');g.fillRect(rn()*W-300,rn()*H,200+rn()*900,1)}
-  g.fillStyle='#ffffff';g.fillRect(0,0,W,4);g.fillStyle='#7d8a99';g.fillRect(0,H-4,W,4)}
- else{const gr=g.createLinearGradient(0,0,W*.95,0);gr.addColorStop(0,'#ffffff70');gr.addColorStop(1,'#ffffff00');g.fillStyle=gr;g.fillRect(x0,H-9,W-x0,4);g.shadowColor='#000000e0';g.shadowBlur=30}
- g.textBaseline='middle';g.font=lbFont(700,on?142:134);try{g.letterSpacing='1px'}catch(e){}
- if(on)g.fillStyle='#0c1016';else{const t=g.createLinearGradient(0,H*.26,0,H*.78);t.addColorStop(0,'#ffffff');t.addColorStop(.55,'#f3f6fa');t.addColorStop(1,'#aebccf');g.fillStyle=t}
- g.fillText(txt,x0,H*.53);if(!on){g.shadowBlur=8;g.fillText(txt,x0,H*.53)}
- if(on){const w=g.measureText(txt).width;g.strokeStyle='#0c1016';g.lineWidth=11;g.lineCap='square';g.beginPath();g.moveTo(W-92,H*.33);g.lineTo(W-62,H*.51);g.lineTo(W-92,H*.69);g.stroke();
-  if(note){g.font=lbFont(500,68);g.fillStyle='#46525f';g.textAlign='right';if(w+g.measureText(note).width+x0+190<W)g.fillText(note,W-134,H*.55)}}
+/* quiet and straight, like the menus of a big racing sim. Not chosen: a white word over a hairline. Chosen: a flat white slab with dark type. No gloss, no slant, no glow */
+function plateTex(txt,note,on){const W=1470,H=240,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),x0=64;
+ if(on){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#f6f7f9');gr.addColorStop(1,'#e7eaee');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+ else{const gr=g.createLinearGradient(x0,0,W,0);gr.addColorStop(0,'#ffffff5c');gr.addColorStop(.6,'#ffffff2e');gr.addColorStop(1,'#ffffff00');g.fillStyle=gr;g.fillRect(x0,H-4,W-x0,3);g.shadowColor='#000000f0';g.shadowBlur=34}
+ g.textBaseline='middle';g.font=lbFont(on?600:500,114);try{g.letterSpacing='1.5px'}catch(e){}g.fillStyle=on?'#12161c':'#ffffff';g.fillText(txt,x0,H*.53);if(!on)g.fillText(txt,x0,H*.53);
+ if(on&&note){const w=g.measureText(txt).width;g.font=lbFont(400,72);g.fillStyle='#46505c';g.textAlign='right';if(w+g.measureText(note).width+x0+110<W)g.fillText(note,W-56,H*.54)}
  const t=new THREE.CanvasTexture(c);t.anisotropy=R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():8;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t}
 /* S: x how far it is chosen, y how far it is pushed in, z how far it is on the way to its place in the next scene (M), w how far it has come in */
-const SKEW=.2;/* the slant of the tab and the words on it */
 const LVS=`uniform vec4 S;uniform mat4 M;varying vec2 vU;varying vec3 vN;varying vec3 vP;
-void main(){vec3 p=position,n=normal;p.x+=p.y*${SKEW.toFixed(2)};p.z*=mix(.5,1.,S.x);float a=(1.-S.w)*1.35;float ca=cos(a),sa=sin(a);p.yz=mat2(ca,sa,-sa,ca)*p.yz;n.yz=mat2(ca,sa,-sa,ca)*n.yz;p.z-=S.y*.28;p*=1.+.1*S.x;
+void main(){vec3 p=position,n=normal;p.z*=mix(.5,1.,S.x);p.z-=S.y*.14;
  vU=uv;vN=n;vP=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
 const LFS=`uniform vec4 S;uniform sampler2D t0,t1;uniform float T,Dx,Lk;varying vec2 vU;varying vec3 vN;varying vec3 vP;
 vec3 li(vec3 c){return pow(c,vec3(2.2));}
 float wd(vec2 u){vec4 q=texture2D(t0,u);return min(1.,q.b*q.a*1.25);}
 void main(){float h=clamp(S.x,0.,1.);vec3 c;float al=h;
- if(vP.z>.5){/* the word is a block with a side of its own, dark steel that goes down and back */vec4 q=texture2D(t0,vU);float w=min(1.,q.b*q.a*1.25),d=0.,dn=1.;for(int i=1;i<9;i++){float k=float(i),s=wd(vU+vec2(Dx*.0011,.0082)*k)*step(.07,vU.y);if(s>d){d=s;dn=k/8.;}}
-  float sh=q.a*(1.-w)*.85;c=mix(vec3(.004,.006,.01),mix(vec3(.24,.29,.37),vec3(.05,.065,.09),dn),d);c=mix(c,li(q.rgb/max(q.b,.01)*min(q.b*1.0,1.))*1.5*Lk,w);float a0=max(w,max(d*.97,sh));
-  /* the silver runs in from the edge as it is chosen, a light ahead of it */float x=h*1.2-vU.x,e=smoothstep(0.,.05,x);vec3 m=li(texture2D(t1,vU).rgb)*1.06;
-  m*=.9+.2*smoothstep(.0,.9,vU.y);m+=.55*exp(-pow((vU.x+vU.y*.05-T*1.5+.15)*8.,2.));m=mix(vec3(.10,.62,2.9),m,smoothstep(.014,.019,vU.x));
-  c=mix(c,m,e);al=mix(a0,1.,e);float f=exp(-pow(x*16.,2.))*step(.02,h)*(1.-smoothstep(.93,1.,h));c+=vec3(.25,.75,2.2)*f;al=max(al,f);}
- else{float l=.45+.55*abs(vP.y)+.2*vN.y;c=mix(vec3(.30,.35,.42)*l,vec3(.1,.6,2.6),step(.5,-vP.x));}
- al*=smoothstep(0.,.45,S.w);if(al<.01)discard;gl_FragColor=vec4(c,al);}`;
+ if(vP.z>.5){/* the word is a thin block: a short dark side, straight down */vec4 q=texture2D(t0,vU);float w=min(1.,q.b*q.a*1.25),d=0.;for(int i=1;i<5;i++)d=max(d,wd(vU+vec2(Dx*.0007,.0075)*float(i))*step(.05,vU.y));
+  float sh=q.a*(1.-w)*.8;c=mix(vec3(.004,.005,.008),vec3(.07,.08,.1),d);c=mix(c,vec3(1.7)*Lk,w);float a0=max(w,max(d*.9,sh));
+  /* the slab is drawn in from its left edge */float e=smoothstep(0.,.02,h*1.04-vU.x);c=mix(c,li(texture2D(t1,vU).rgb)*1.02,e);al=mix(a0,1.,e);}
+ else c=vec3(.2,.22,.25)*(.5+.5*abs(vP.y)+.15*vN.y);
+ al*=smoothstep(0.,1.,S.w);if(al<.01)discard;gl_FragColor=vec4(c,al);}`;
 function lbRow(txt,note,lock){const U={S:{value:new THREE.Vector4(0,0,0,0)},M:{value:new THREE.Matrix4()},T:{value:9},Dx:{value:1},Lk:{value:lock?.42:1},t0:{value:plateTex(txt,note,0)},t1:{value:plateTex(txt,note,1)}},
   m=new THREE.ShaderMaterial({vertexShader:LVS,fragmentShader:LFS,uniforms:U,transparent:true}),mesh=new THREE.Mesh(pGeo,m);mesh.renderOrder=1000;mesh.frustumCulled=false;const grp=new THREE.Group();grp.add(mesh);grp.userData={f:mesh,mat:m,U,v:0,x:0,on:false,at:-9,press:-9};return grp}
 /* a soft shade behind the plates, on their side only */
 function lbScrim(){const g=new THREE.PlaneGeometry(1,1,16,8);
  const m=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(0)},k:{value:.7}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform vec3 c;uniform float k;void main(){float x=smoothstep(1.,.18,v.x);gl_FragColor=vec4(c,k*x);}',transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide});
  const o=new THREE.Mesh(g,m);o.renderOrder=998;o.frustumCulled=false;return o}
-function lbBuild(sc){const w=LB.want;if(!w)return;if(LB.font<2){if(!LB.font){LB.font=1;const ok=()=>{LB.font=2};try{Promise.all([document.fonts.load(lbFont(700,79),'Quick Play'),document.fonts.load(lbFont(500,46),'37')]).then(ok,ok)}catch(e){ok()}}return}
+function lbBuild(sc){const w=LB.want;if(!w)return;if(LB.font<2){if(!LB.font){LB.font=1;const ok=()=>{LB.font=2};try{Promise.all([document.fonts.load(lbFont(600,79),'Quick Play'),document.fonts.load(lbFont(500,46),'37'),document.fonts.load(lbFont(400,46),'37')]).then(ok,ok)}catch(e){ok()}}return}
  lbDrop();if(LB.root)LB.gh={root:LB.root,rows:LB.rows,t:LB.now,sc};
  LB.root=new THREE.Group();LB.sc=new THREE.Group();LB.root.add(LB.sc);LB.rows=w.main.map((t,i)=>lbRow(t,w.note&&w.note[i],w.lock&&w.lock[i]));LB.rows.forEach(r=>LB.sc.add(r));
  sc.add(LB.root);LB.gen=w.gen;LB.key=lbKey(w);if(!LB.scr)LB.scr=lbScrim();sc.add(LB.scr);lbLayout(true);LB.inT=LB.gh?LB.now+.1:LB.now}
 const lbKey=w=>w.main.join('|')+'|'+(w.note||[]).join('|')+'|'+(w.lock||[]).join();
 function lbDrop(){const g=LB.gh;if(!g)return;LB.gh=null;g.sc.remove(g.root);g.rows.forEach(r=>{const u=r.userData;u.U.t0.value.dispose();u.U.t1.value.dispose();u.mat.dispose()})}
 /* where a row stands on its side: the outer edge in line, the chosen one a little further in and forward */
-const lbTx=(right,on)=>(right?-1:1)*(PW/2+(on?.34:0)),lbTz=on=>on?.3:0;
-function lbLayout(snap){const w=LB.want;if(!w||!LB.root)return;LB.rows.forEach((r,i)=>{const on=i===w.sel,u=r.userData;u.tx=lbTx(LB.r,on);u.tz=lbTz(on);/* the others make room for it */u.ty=-i+(i<w.sel?.1:i>w.sel?-.1:0);if(snap){r.position.x=u.tx;r.position.z=u.tz;r.position.y=u.ty}if(u.on!==on){u.on=on;u.at=LB.now}})}
+const lbTx=(right,on)=>(right?-1:1)*(PW/2+(on?.16:0)),lbTz=on=>on?.12:0;
+function lbLayout(snap){const w=LB.want;if(!w||!LB.root)return;LB.rows.forEach((r,i)=>{const on=i===w.sel,u=r.userData;u.tx=lbTx(LB.r,on);u.tz=lbTz(on);/* the others make room for it */u.ty=-i;if(snap){r.position.x=u.tx;r.position.z=u.tz;r.position.y=u.ty}if(u.on!==on){u.on=on;u.at=LB.now}})}
 /* the block stands in front of the lens, on the side the shot leaves free, turned in a little towards the cars. It keeps its size and place on screen in every shot, however the camera flies, so it can always be read and hit */
 const lbA=new THREE.Vector3(),lbF=new THREE.Vector3(),lbU=new THREE.Vector3(),lbX=new THREE.Vector3(),lbQ=new THREE.Quaternion(),lbY=new THREE.Vector3(0,1,0);
 function lbStand(c,fov,right,e,W,H){const t=Math.tan(fov*Math.PI/360),tw=t*W/H,n=LB.rows.length,step=Math.min(STEP,STEP*W/H/1.5),top=.5-step*(n-1)/2;lbF.set(0,0,-1).applyQuaternion(c.quaternion);lbU.set(0,1,0).applyQuaternion(c.quaternion);lbX.set(1,0,0).applyQuaternion(c.quaternion);
  /* close enough to the lens that the last row never sinks into the floor */
  const fall=lbF.y-lbU.y*t*((top+step*n)*2-1),d=Math.max(.9,Math.min(2.4,fall<0?(c.position.y-.08)/-fall*.8:2.4)),sg=right?1:-1;
- lbA.copy(c.position).addScaledVector(lbF,d).addScaledVector(lbX,sg*1.145*tw*d).addScaledVector(lbU,(1-top*2)*t*d);lbQ.setFromAxisAngle(lbY,-sg*(.24+(e-.5)*.06)).premultiply(c.quaternion);return{t,tw,k:t*d*2*step}}
+ lbA.copy(c.position).addScaledVector(lbF,d).addScaledVector(lbX,sg*1.145*tw*d).addScaledVector(lbU,(1-top*2)*t*d);lbQ.setFromAxisAngle(lbY,-sg*(.15+(e-.5)*.05)).premultiply(c.quaternion);return{t,tw,k:t*d*2*step}}
 function lbPlace(cur,e,c,W,H){if(!LB.root||!cur)return;const right=cur.s==='r';if(LB.r!==right){LB.r=right;lbLayout(true)}
  const o=lbStand(c,cur.f_,right,e,W,H),{t,tw}=o,sg=right?1:-1;LB.root.position.copy(lbA);LB.root.quaternion.copy(lbQ);LB.sc.scale.setScalar(o.k);
- const z=LB.scr,sd=3,wd=.98*tw*sd,N=LB.nx,q=N?ez((LB.now-N.t)/.95):0,sx=N?sg+((N.right?1:-1)-sg)*q:sg;z.quaternion.copy(c.quaternion);z.position.copy(c.position).addScaledVector(lbF,sd).addScaledVector(lbX,sx*(1.25*tw*sd-wd/2));z.scale.set(-sx*wd||1e-4,2.1*t*sd,1);z.material.uniforms.c.value.setHex(0x04060a);z.material.uniforms.k.value=.74}
+ const z=LB.scr,sd=3,wd=.98*tw*sd,N=LB.nx,q=N?ez((LB.now-N.t)/.95):0,sx=N?sg+((N.right?1:-1)-sg)*q:sg;z.quaternion.copy(c.quaternion);z.position.copy(c.position).addScaledVector(lbF,sd).addScaledVector(lbX,sx*(1.25*tw*sd-wd/2));z.scale.set(-sx*wd||1e-4,2.1*t*sd,1);z.material.uniforms.c.value.setHex(0x04060a);z.material.uniforms.k.value=.84}
 /* the flight: work out where every plate will stand on the screen in shot s, seen through that shot's own lens and its shifted frame */
 const nCam=new THREE.PerspectiveCamera();
 function lbAim(s,c,W,H){if(!LB.root)return;const n=nCam,A=s.a,rs=s.s==='r';n.near=c.near;n.far=c.far;n.position.set(...A[0]);n.up.set(0,1,0);n.lookAt(...A[1]);if(s.r)n.rotateZ(s.r*Math.PI/180);n.fov=s.fov;n.aspect=W/H;n.setViewOffset(W,H,(rs?1:-1)*W*P.LBOFF,0,W,H);n.updateMatrixWorld(true);const o=lbStand(n,s.fov,rs,0,W,H),m=new THREE.Matrix4().compose(lbA,lbQ,new THREE.Vector3(o.k,o.k,o.k));

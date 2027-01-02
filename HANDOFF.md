@@ -295,6 +295,15 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - **Menu quality:** `P.studioDPR` never goes below native pixels (up to 1.5x, 5.2 MP) and no setting lowers it. `makePost` needs `THREE.WebGLMultisampleRenderTarget`: r128 ignores `samples` on a plain target.
 - **Lamps:** `carLamps()` in cinema.js finds the lamps from connected pieces of the model, `LAMP_FIX` holds the cars it cannot read. `lampOn()` adds the lit lamp faces (meshes named `lampOn`), shown when the mood has lamps (or `scene.beams`).
 - **Sets** are pack parts only. `panes()` in menuscn.js gives every window pane its own number, so a light fills a whole pane. Ruined pack parts, do not use: tower_a, tower_bent, mill_a, flats_brick_b, diner, shop_a, terrace_a, barrier_a, house_teal, house_big, cabin_porch.
-- **Menu buttons:** `SKEW` slants the plate and its words, the letter side is an 8 step sample in `LFS`, `PW` 5.4, `PD` .26.
-- **Showroom** (`MS.HALL`, `MS.hallShell` in garages.js): `H.tint` darkens the town outside, `H.lit` is the share of lit windows, `H.beams` turns the car lamps on. `show9` turns a new car into place and glides the camera in (`t9`).
+- **Menu buttons:** redone in round 76, see there.
+- **Showroom** (`MS.HALL`, `MS.hallShell` in garages.js): `H.beams` turns the car lamps on. `show9` turns a new car into place and glides the camera in (`t9`). The town outside is gone since round 76.
 - **Brand Central wall:** one grid `.x9mks`, region tabs `[data-rg]` dim the other makers.
+
+## Round 76 (Jan 2, v0.08): real stats, calm buttons, studio, shadows
+- **Real stats:** `src/layers/realstats.js` holds `P.REALS` = `[mph, 0-60 s, 60-0 ft, g]` for every car (add a row for a new car). Top speed and 0 to 60 are published figures, stopping distance and g are road test figures or close estimates. `P.realStat(car, tuning)` feeds Brand Central, Garage, race prep and the barn card. Physics, classes, PP, AI and medals still use `top/acc/grip/brk` and `realspeed.js`.
+- **Dial:** `P.dialMph(raw, car)` translates the old dial reading: unchanged up to 59 mph, then a curve that ends at the real top speed when the car is flat out. Shift hints and revs use the raw reading. Gravel stages keep the old dial. `P.flatBig` (cartoon.js) is the flat-out speed on the full size circuits. Steering and tyre code use the raw dial (`DM`), never this one.
+- **Menu buttons** (cinema.js, `LB`, `plateTex`): white words, the picked one on a flat near white slab. No slant, gloss, glow or chevrons: Hakan called those a mobile game.
+- **Studio** (`MS.hallShell`): dark panelled wall with a soft light wash and a thin floor light line, no city and no glass.
+- **Shadows** (menuscn.js): `feet()` draws soft contact patches under every part that touches the floor; each person carries their own patch, because people who would be cut by the picture are hidden per shot. The key light never sits lower than 40 degrees, otherwise a street lies in one big shadow.
+- **Lamps:** `pair()` also keeps mirrored twin bulbs; `LAMP_ONE` switches that off for cars where the second piece is paint.
+- Chinatown uses only `temple_red`, `tea_house`, `shop_red` and `shop_cream`.

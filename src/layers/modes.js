@@ -233,7 +233,7 @@ hudUpdate=()=>{const Rc=RACE,T=Rc.T;
   if(!e.dataset.b){e.innerHTML=HUDHTML;e.dataset.b=1;const sg=e.querySelector('.segs');for(let k=0;k<SEGS;k++)sg.appendChild(document.createElement('i'))}
   const s=clamp(Math.min(r[2]*innerWidth/860,r[3]*innerHeight/580),.46,1.15);e.style.setProperty('--s',s);
   const q=k=>e.querySelector(k),st=c.cs,mt=c.mt||MATS.road;
-  const DK=(P.dialK?P.dialK():1)*(P.dialS?P.dialS():1),gt=P.gearTops(st).map(v=>v*2.23694*DK),NG=gt.length,topH=gt[NG-1],kmh=Math.round(c.sp*2.23694*DK),maxK=Math.ceil(topH/10)*10+10,gx=c.gear|0;
+  const DK=(P.dialK?P.dialK():1)*(P.dialS?P.dialS():1),rawK=c.sp*2.23694*DK,gt=P.gearTops(st).map(v=>P.dialMph(v*2.23694*DK,st)),NG=gt.length,topH=gt[NG-1],kmh=Math.round(P.dialMph(rawK,st))/* the dial reads real speeds (realstats.js); revs and shift hints work on the raw one */,maxK=Math.ceil(topH/10)*10+10,gx=c.gear|0;
   q('.h8top').style.top=(10+gi*94*s)+'px';{const sp=e.querySelector('.h8spd');sp.style.right=(12+(gi%2)*(236*s))+'px';sp.style.bottom=(12+Math.floor(gi/2)*84*s)+'px'}
   const cut=Rc.mode==='cutup',lap=clamp(Math.floor(c.unw/T.N)+1,1,Rc.laps);
   q('.h8pos').style.display=cut?'none':'';
@@ -252,10 +252,10 @@ hudUpdate=()=>{const Rc=RACE,T=Rc.T;
   sgs.forEach((x,k)=>{const v=(k+.5)/SEGS*maxK;let zi=0;while(zi<NG-1&&v>=gt[zi])zi++;const zb=Math.min(3,Math.floor(k*4/SEGS));x.className=(k<lit?'on ':'')+'z'+zb+(gx===zi?' cur':'')});
   q('.gnum b').textContent=gx+1;{const pp=q('.pips');if(pp.children.length!==NG){pp.innerHTML='<i></i>'.repeat(NG)}pp.querySelectorAll('i').forEach((x,k)=>x.className=k<=gx?'on':'')}
   q('.gnum').className='gnum'+(c.gearFlash>0?' fl':'');
-  const ceilK=st.top*P.GT(st)[gx].top*((c.mt&&c.mt.top)||1)*2.23694*DK,upN=Rc.state==='race'&&!c.fin&&gx<NG-1&&kmh>=ceilK*.84,dnN=kmh<ceilK*.34;let hint='';if(Rc.state==='race'&&!c.fin){if(upN)hint='SHIFT UP';else if(gx>0&&dnN)hint='SHIFT DOWN'}
+  const ceilK=st.top*P.GT(st)[gx].top*((c.mt&&c.mt.top)||1)*2.23694*DK,upN=Rc.state==='race'&&!c.fin&&gx<NG-1&&rawK>=ceilK*.84,dnN=rawK<ceilK*.34;let hint='';if(Rc.state==='race'&&!c.fin){if(upN)hint='SHIFT UP';else if(gx>0&&dnN)hint='SHIFT DOWN'}
   q('.ghint').textContent=hint;
   /* 0.02: the GT5-style gauge: a thin rev arc round the corner with its numbers outside, the gear inside it, the speed under it */
-  {let key2;const cv=q('.gx5'),rv=Math.max(0,Math.min(1.04,.2+.8*kmh/Math.max(1,ceilK))),hm=Rc.cars.filter(h=>h.human).length>1,key=kmh+'|'+gx+'|'+Math.round(rv*200)+'|'+(upN?1:0)+'|'+hm+'|'+(P.isAuto&&P.isAuto(c)?1:0);
+  {let key2;const cv=q('.gx5'),rv=Math.max(0,Math.min(1.04,.2+.8*rawK/Math.max(1,ceilK))),hm=Rc.cars.filter(h=>h.human).length>1,key=kmh+'|'+gx+'|'+Math.round(rv*200)+'|'+(upN?1:0)+'|'+hm+'|'+(P.isAuto&&P.isAuto(c)?1:0);
    {/* telemetry for the gauge: pedals, steering and the real accelerations (from the change in speed and heading), smoothed */const nw=performance.now(),G=c._gq||(c._gq={t:nw,sp:c.sp,yaw:c.yaw,lon:0,lat:0});const dtg=(nw-G.t)/1000;if(dtg>.016){let dy=c.yaw-G.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const lo=(c.sp-G.sp)/dtg/9.81,la=c.sp*dy/dtg/9.81,kk=Math.min(1,dtg*6);G.lon+=(Math.max(-2,Math.min(2,lo))-G.lon)*kk;G.lat+=(Math.max(-2.5,Math.min(2.5,la))-G.lat)*kk;G.t=nw;G.sp=c.sp;G.yaw=c.yaw}
   const I=c.in||{};c._tl={th:+(I.th||0),br:+(I.br||0),st:-(+(I.st||0))/* Nov 16: the physics steers left with a positive value; the gauges want right to be positive */,lon:G.lon,lat:G.lat}}
    const TL=c._tl||{th:0,br:0,st:0,lon:0,lat:0};key2=key+'|'+Math.round(TL.th*20)+'|'+Math.round(TL.br*20)+'|'+Math.round(TL.st*20)+'|'+Math.round(TL.lon*20)+'|'+Math.round(TL.lat*20);

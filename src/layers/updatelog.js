@@ -3,6 +3,13 @@
 'use strict';
 const P=window.PT8;
 P.LOG=[
+ {v:'0.08',d:'Jan 2, 2027',t:'Real car stats, calmer menu',items:[
+  'Every car shows its real figures: top speed in mph, 0 to 60 in seconds, 60 to 0 in feet and cornering in g. A Ferrari Enzo is a 218 mph car again.',
+  'The speedometer and the gear speeds follow: flat out, the dial reads the real top speed of the car you drive. How the cars race against each other has not changed.',
+  'New main menu buttons: plain white words, with one flat light bar on the one you have picked.',
+  'Brand Central and the Garage have a clean studio behind the cars instead of the city, and flat, straight buttons.',
+  'People, houses, trees and lamp posts in the menu all throw a shadow and sit on the ground.',
+  'Cars with two bulbs per side light both of them, and Chinatown has lost the apartment blocks that did not belong there.']},
  {v:'0.07',d:'Jan 2, 2027',t:'New showroom and sharper menus',items:[
  'Main menu always runs at the highest picture quality, with smooth edges, whatever the graphics setting for races is.',
  'Headlights and tail lights sit on the real lamps of every car and the lamps themselves light up.',

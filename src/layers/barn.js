@@ -141,7 +141,7 @@ function tickScene(dt){const N_=BN;N_.t+=dt;const f=fadeEl();
   if(N_.t>5&&!N_.cardUp){N_.cardUp=true;showCard()}if(N_.t>5.2)N_.ph=2}
  if(N_.ph===4&&N_.t>.8){document.body.classList.remove('barnscene');const f2=fadeEl();f2.style.transition='opacity 1s';f2.style.opacity=0;BN=null;RACE.cars.forEach(c=>{if(c.m&&c.m.g)c.m.g.visible=true})}}
 function showCard(){if(!card){card=document.createElement('div');card.id='bnCard';document.body.appendChild(card)}const c=P.BYID[B.cfg.car];
- card.innerHTML=`<small>BARN FIND</small><h2>${c.name}</h2><p>${c.type} &middot; ${Math.round(c.mphG||0)} mph</p><div class="bn-add">Added to your garage</div><span><kbd>SPACEBAR</kbd> Continue</span>`;card.style.display='flex'}
+ card.innerHTML=`<small>BARN FIND</small><h2>${c.name}</h2><p>${c.type} &middot; ${P.realStat(c)?P.realStat(c)[0][2]:''}</p><div class="bn-add">Added to your garage</div><span><kbd>SPACEBAR</kbd> Continue</span>`;card.style.display='flex'}
 const stp=step;step=dt=>{if(BN){tickScene(dt);return}stp(dt);const Rc=RACE;if(!B||B.found||!Rc||Rc.state!=='race'||Rc.cfg.rally){prompt(false);return}
  let near=false;for(const c of Rc.cars)if(c.human&&!c.fin&&Math.hypot(c.x-B.door.x,c.z-B.door.z)<9)near=true;prompt(near)};
 const drw=drawRace;drawRace=function(dt){if(BN&&B){const sy=Math.sin(B.yaw),cy=Math.cos(B.yaw),t=BN.t+(BN.ph>=1?.7:0),dist=15-Math.min(7,t*1.1);
