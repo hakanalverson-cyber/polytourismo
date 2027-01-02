@@ -76,7 +76,7 @@ const evIcon={race:'<svg class="ic" viewBox="0 0 22 22"><path d="M4 20V3h2v2h12l
 root.innerHTML=`
 <section class="v8s" id="s8cards"><div class="hdr"><h2>SELECT <em>MODE</em></h2><div class="sp"></div>${crHTML}</div>
 <div class="cards">
- <div class="card big" data-m="quick"><span class="num">01</span><div class="ico" data-i="ta"></div><div class="tx"><h3>Quickplay</h3><div class="sub">Time attack / races / elimination / split screen</div></div></div>
+ <div class="card big" data-m="quick"><span class="num">01</span><div class="ico" data-i="ta"></div><div class="tx"><h3>Quickplay</h3><div class="sub">Time attack / races / elimination</div></div></div>
  <div class="card big" data-m="rally"><span class="num">02</span><div class="ico" data-i="ra"></div><div class="tx"><h3>Rally</h3><div class="sub">Water fords / new stages / take turns</div></div></div>
  <div class="card big" data-m="track"><span class="num">03</span><div class="ico" data-i="tk"></div><div class="tx"><h3>Track</h3><div class="sub">Tarmac circuit / race cars, 200 mph</div></div></div>
 </div>
@@ -88,10 +88,10 @@ root.innerHTML=`
  <div class="qr" data-m="mp" data-p="1" data-solo="1" data-d="Just you on the track, no opponents. Practice, learn the circuit and get faster."><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="14" r="6"/><path d="M12 40c0-8 5-12 12-12s12 4 12 12"/><path d="M8 44h32" opacity=".55"/></svg><span>Solo Race</span><em>1 player</em></div>
  <div class="qr" data-m="ta" data-d="Just you and the clock. Set a lap time."><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="27" r="14"/><path d="M24 27v-8M24 27l6 4"/><path d="M20 7h8M24 7v6M35 14l3-3"/></svg><span>Time Attack</span><em>Solo</em></div>
  <div class="qr" data-m="elim" data-d="The last car at the end of each lap is out."><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="10" width="8" height="13" rx="2"/><rect x="20" y="10" width="8" height="13" rx="2"/><rect x="31" y="10" width="8" height="13" rx="2" opacity=".35"/><path d="M29 30l12 12M41 30L29 42"/><path d="M9 34h14" opacity=".55"/></svg><span>Elimination</span><em>1 player</em></div>
- <div class="qr" data-m="mp" data-p="2" data-d="Split screen against friends."><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="16" height="26" rx="2"/><rect x="26" y="11" width="16" height="26" rx="2"/><path d="M14 30v-9M11 24l3-3 3 3M34 30v-9M31 24l3-3 3 3"/></svg><span>Versus</span><em>2 to 4 players</em></div>
+ <div class="qr" data-m="mp" data-p="1" data-d="A full race against computer drivers."><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="16" height="26" rx="2"/><rect x="26" y="11" width="16" height="26" rx="2"/><path d="M14 30v-9M11 24l3-3 3 3M34 30v-9M31 24l3-3 3 3"/></svg><span>Race</span><em>Up to 8 cars</em></div>
  <div class="qr" data-m="track" data-d="Race the real-world circuits."><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 34c0-8 6-10 12-10s8-4 8-8 3-6 7-6 4 4 2 8l-4 10c-2 5-6 9-12 9H15c-3 0-5-1-5-3z"/></svg><span>Track</span><em>Circuits</em></div>
  <div class="qr" data-m="rally" data-d="Point to point stages against the clock."><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 38l13-20 8 12 6-6 13 14z"/></svg><span>Rally</span><em>Stages</em></div>
- <div class="qr" data-m="bike" data-d="An endless highway on two wheels: traffic, tricks and split screen."><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="32" r="6.5"/><circle cx="36" cy="32" r="6.5"/><path d="M12 32l8-12h10l6 12M20 20l-2-6h-4M30 20l2-6h6"/></svg><span>Highway Cut-Up</span><em>Bikes</em></div>
+ <div class="qr" data-m="bike" data-d="An endless highway on two wheels: traffic and tricks."><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="32" r="6.5"/><circle cx="36" cy="32" r="6.5"/><path d="M12 32l8-12h10l6 12M20 20l-2-6h-4M30 20l2-6h6"/></svg><span>Highway Cut-Up</span><em>Bikes</em></div>
 </div><div class="qP"><div class="qpv"><canvas id="qpShot" width="1920" height="1080"></canvas><div class="qtn"><small>QUICKPLAY</small><b id="qpName"></b><p id="qpDesc"></p></div></div><canvas id="qpRefl" width="400" height="60"></canvas></div>
 </div>
 <div class="foot8"><button class="btn" data-a="back"><span>&lt; Back</span></button><div class="hint8">Arrows select &middot; Enter start &middot; Esc back</div><span style="width:90px"></span></div></section>
@@ -233,7 +233,7 @@ const mi=(n,l)=>'<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="current
   nMk=()=>new Set(CARS.map(c=>P.makerOf?P.makerOf(c):(c.name||'').split(' ')[0])).size;
  const TABS=[/* Free Roam is vaulted for now (code kept; re-add {k:'free',l:'Free Roam',...} here to bring it back). Highway Cut-Up (bikes.js) takes its place *//* 0.03: Career (career.js) and Quick Play; Track, Rally and Highway Cut-Up are rows on the Quick Play page */{k:'career',l:'Career',i:'career',img:B64(BB,0),cap:()=>P.gcTier?P.gcTier().n:'NEW'},{k:'quick',l:'Quick Play',i:'play',img:B64(BB,3),cap:()=>$$('#s8quick .qr',root).length+' MODES'},
   {k:'garage',l:'Garage',i:'garage',img:B64(PB,7),cap:()=>nOwn()+' / '+CARS.length+' CARS'},{k:'brand',l:'Brand Central',i:'brand',img:B64(PB,5),cap:()=>nMk()+' MAKERS'}];
- const DESC={career:'Your own racing career: a guide books races that pay for new cars.',free:'Drive the Riviera island: coast road, mountain pass and four towns.',bike:'An endless highway on two wheels: traffic, tricks and split screen for two riders.',quick:'Every mode, just for fun: races, Time Attack, Track, Rally and Highway Cut-Up. Pays no credits.',track:'Race the real-world circuits.',rally:'Point to point stages against the clock.',garage:'Your cars, paint and tuning.',brand:'New cars from every maker.',set:'Graphics, sound and controls.'};
+ const DESC={career:'Six series of races. Win them, buy cars, fill your garage.',free:'Drive the Riviera island: coast road, mountain pass and four towns.',bike:'An endless highway on two wheels: traffic and tricks.',quick:'Every mode, just for fun: races, Time Attack, Track, Rally and Highway Cut-Up. Pays no credits.',track:'Race the real-world circuits.',rally:'Point to point stages against the clock.',garage:'Your own garage: decorate it, park your cars, tune them.',brand:'New cars from every maker.',set:'Graphics, sound and controls.'};
  P.menuImgs=TABS.map(t=>t.img).filter(u=>u!=='none');
  /* 0.02: the menu background is the main menu's own action scenes (promo.js), slowly drifting and crossfading behind the glass panel (no showroom) */
  /* the stills the menus use (the main menu's own scenes on the real tracks and the Italian town); each one is drawn into a fresh canvas that fades in over the last.
@@ -253,7 +253,7 @@ const mi=(n,l)=>'<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="current
  {const bg=document.createElement('div');bg.id='v8Bg';root.insertBefore(bg,root.firstChild);let n=Math.random()*8|0,t=0;
   const step=()=>{clearTimeout(t);const x=bg.classList.contains('on')?nextStill(bg,n):null;if(x){n=x.n;stillTo(bg,x.src)}t=setTimeout(step,bg.children.length&&bg.dataset.ph!=='1'?9000:500)};
   P.v8Bg=step}
- const SUBS=[{m:'ta',p:1,n:'Time Trial',i:'clock'},{m:'mp',p:1,n:'Solo Race',i:'race',solo:1},{m:'mp',p:2,n:'Versus',i:'vs'},{m:'elim',p:1,n:'Elimination',i:'elim'},{m:'cutup',n:'Cut-Up',i:'race',lock:1}];/* Nov 13: the Quick Play drop-down under the Quick Play row */
+ const SUBS=[{m:'ta',p:1,n:'Time Trial',i:'clock'},{m:'mp',p:1,n:'Race',i:'race'},{m:'mp',p:1,n:'Solo Race',i:'race',solo:1},{m:'elim',p:1,n:'Elimination',i:'elim'},{m:'cutup',n:'Cut-Up',i:'race',lock:1}];/* Nov 13: the Quick Play drop-down under the Quick Play row */
  const sv=(n,x)=>'<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square">'+x+'</svg>';
  const IX={career:'<path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/><circle cx="12" cy="7.5" r="4"/>',play:'<path d="M7 4.5v15l12-7.5z"/>',rally:'<path d="M2 19l7-11 4 6 3-3 5 8z"/>',track:'<path d="M4 20V4h2v2h12l-3 4 3 4H6v6z"/>',race:'<path d="M4 20V4h2v2h12l-3 4 3 4H6v6z"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 13V8M9 3h6"/>',elim:'<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',cut:'<path d="M3 17l5-10 4 7 3-4 6 7z"/>',vs:'<rect x="3" y="5" width="8" height="14"/><rect x="13" y="5" width="8" height="14"/>',bike:'<circle cx="6" cy="16" r="3.2"/><circle cx="18" cy="16" r="3.2"/><path d="M6 16l4-6h5l3 6M10 10l-1-3H7M15 10l1-3h3"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',log:'<path d="M5 6h14M5 12h14M5 18h9"/>',garage:'<path d="M3 11l9-6 9 6v9H3z"/>',brand:'<path d="M3 12l9-9h7v7l-9 9z"/><circle cx="15" cy="8" r="1.2"/>'};
  const ic=k=>sv(k,IX[k]||'');
@@ -274,7 +274,7 @@ const mi=(n,l)=>'<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="current
  const focus=i=>{setTimeout(()=>{try{paint()}catch(e){}},360);pfOn=false;if(i!==mf){mf=i;md=-1;open=false;P.sfx&&P.sfx('move');try{localStorage.setItem('pt-gxf',i)}catch(e){}}paint()};
  const goMenu=m=>{pickMode(m);ST.ret='menu'};
  const subGo=i=>{const u=SUBS[i];if(u.lock){P.sfx&&P.sfx('back');return}P.sfx&&P.sfx('select');open=false;md=-1;paint();if(u.p)ST.players=u.p;if(u.solo){ST.solo=1;ST.cpus=0}else{if(ST.solo&&!ST.cpus)ST.cpus=3;ST.solo=0}goMenu(u.m)};
- const tabGo=i=>{const k=TABS[i].k;focus(i);if(k==='quick'){open=true;md=md<0?0:md;paint();return}P.sfx&&P.sfx('select');if(k==='career'){if(P.careerEnter)P.careerEnter();return}if(k==='free'){if(P.freeEnter)P.freeEnter();return}if(k==='bike'){if(P.bikeEnter)P.bikeEnter();return}if(k==='set'){$('gxSet').click();return}if(k==='rally'||k==='track')goMenu(k);else openShow(k,{player:0,cap:null,ret:'menu'})};
+ const tabGo=i=>{const k=TABS[i].k;focus(i);if(k==='quick'){open=true;md=md<0?0:md;paint();return}P.sfx&&P.sfx('select');if(k==='career'){if(P.careerEnter)P.careerEnter();return}if(k==='free'){if(P.freeEnter)P.freeEnter();return}if(k==='bike'){if(P.bikeEnter)P.bikeEnter();return}if(k==='set'){$('gxSet').click();return}if(k==='garage'&&P.garageEnter){P.garageEnter();return}if(k==='rally'||k==='track')goMenu(k);else openShow(k,{player:0,cap:null,ret:'menu'})};
  menu.querySelector('.gxpad [data-p="x"]').onclick=()=>{if(mf===QI&&open&&md>=0)subGo(md);else tabGo(mf)};menu.querySelector('.gxpad [data-p="o"]').onclick=()=>{if(open){open=false;md=-1;paint()}};
  let shut=0;const hold=()=>clearTimeout(shut);
  tabs().forEach((t,i)=>{t.onmouseenter=()=>{if(i!==mf)focus(i)};t.onclick=()=>tabGo(i)});
@@ -605,7 +605,7 @@ const carShot=(cv,list,reg,only)=>{if(!P.C10)return;const lk=list.map(s=>s.id+'.
 /* round 25 (Hakan): no player count up front. The car step is a 2 x 2 grid of player frames: P1 is always there, "Add player" (next to
    the car, or the next empty frame) brings the next player in and their settings open in that frame; the x on a frame takes them out */
 const PCOLS=['#f1f3f5','#f2c76b','#7fd68a','#ef6a5a'],MAXP=4;
-const multiOK=m=>m!=='ta';
+const multiOK=()=>false;/* round 77 (Hakan): the game is for one player */
 const KEYN=p=>p===0?'W A S D':p===1?(P.p2Keys==='numpad'?'Numpad 8 4 5 6':'Arrow keys'):p===2?'I J K L':'T F G H';
 function addPlayer(){const m=ST.mode;if(!multiOK(m)||ST.players>=MAXP)return;wipe();ST.players++;if((m==='mp'||m==='elim'||m==='track')&&ST.players+(ST.cpus||0)>8)ST.cpus=8-ST.players;
  GXS.cf=ST.players-1;GXS.fp=ST.players-1;GXS.newP=ST.players-1;P.sfx&&P.sfx('select');renderSetup();GXS.newP=null}
@@ -1082,7 +1082,7 @@ function x9Render(){const sh=$('s8show');let el=$('x9');
    else if(b=q('[data-cl]')){X9W.cls=X9W.cls===b.dataset.cl?'':b.dataset.cl;P.sfx&&P.sfx('select');x9Wall(el)}
    else if(b=q('[data-ms]'))x9TabStep(+b.dataset.ms);
    else if(b=q('[data-st]'))x9Step(+b.dataset.st);else if(b=q('[data-tab]'))x9SetTab(b.dataset.tab);else if(b=q('[data-car]')){if(b.dataset.car!==SR.id)x9Pick(b.dataset.car);else if(SR.kind!=='brand')$('shAct').click()}
-   else if(q('[data-main]')){const m=q('[data-main]').dataset.main;if(m==='buyin'){const id=SR.id;openShow('brand',{ret:SR.ret,car:id})}else if(m==='togar'){SR.got=null;const id=SR.id;openShow('garage',{player:0,cap:null,ret:SR.ret});SR.id=id;SR.t9='MINE';renderShow()}else $('shAct').click()}
+   else if(q('[data-main]')){const m=q('[data-main]').dataset.main;if(m==='full'){P.garageEnter();return}if(m==='buyin'){const id=SR.id;openShow('brand',{ret:SR.ret,car:id})}else if(m==='togar'){SR.got=null;const id=SR.id;openShow('garage',{player:0,cap:null,ret:SR.ret});SR.id=id;SR.t9='MINE';renderShow()}else $('shAct').click()}
    else if(q('[data-tune]')){SR.tn9=!SR.tn9;SR.lv=false;P.sfx&&P.sfx('select');renderShow()}
    else if(q('[data-lv]')){SR.lv=!SR.lv;SR.tn9=false;P.sfx&&P.sfx('select');renderShow()}
    else if(b=q('[data-p]'))$$('#shTabs button',root)[+b.dataset.p].click();
@@ -1098,7 +1098,7 @@ function x9Render(){const sh=$('s8show');let el=$('x9');
  const tn=!brand&&owned?P.tuneGet(car.id,SR.alt):null,sb=statBars(car,tn),act=$('shAct'),off=act.classList.contains('off');
  let main=act.textContent.trim().replace(/ >$/,''),mode='act',note='';if(!brand&&!owned&&!SR.flow&&SR.ret==='menu'&&!car.barn&&!SR.rally&&!SR.trk){main='See it in Brand Central';mode='buyin'}
  if(brand&&owned&&SR.ret==='menu'){main='Open in Garage';mode='togar'}
- if(brand&&!owned){const left=sv.cr-car.price;note=left>=0?`You will have ${fmtCr(left)} left`:`You need ${fmtCr(-left)} more`;main=left>=0?'Buy this car':'Not enough credits'}
+ if(brand&&!owned){const left=sv.cr-car.price;note=left>=0?`You will have ${fmtCr(left)} left`:`You need ${fmtCr(-left)} more`;main=left>=0?'Buy this car':'Not enough credits';if(P.garageFull&&P.garageFull(car.id)){main='Your garage is full';mode='full';note=`${P.HOME.cap()} of ${P.HOME.cap()} places taken. Sell a car or move to a bigger garage.`}}
  const dis=mode==='act'&&off,lvOk=!brand&&owned&&!!P.LV,ptabs=$$('#shTabs button',root);
  el.querySelector('.x9info').innerHTML=`${brand&&!SR.direct?`<div class="x9nav"><button data-a="back"><i></i>All makers</button><span></span><button data-ms="-1" aria-label="Previous maker"><i></i></button><button data-ms="1" aria-label="Next maker"><i class="r"></i></button></div>`:''}
  <div class="x9mk">${P.LOGO?P.LOGO(mk,40):''}<span>${x9Nice(mk)}</span></div><h1 class="x9nm ${model.length>14?'long':''}">${model}</h1>
@@ -1289,14 +1289,14 @@ addEventListener('keydown',e=>{
 /* ================= frame loop ================= */
 const MENU_BG=['s8cards','s8quick','s8pick','s8rally','s8setup','s8career','s8res'];let CVH=false;
 /* screens without a picture of their own stand in the showroom, with your car on the turntable */
-const roomBehind=()=>{if(RACE||!window.__cin||!window.__cin.show9)return false;if(scr==='ptOptions'||scr==='s8cards'||scr==='s8quick'||scr==='s8res')return true;const p=scr==='s8pick'||scr==='s8rally'?$(scr):null;return!!p&&p.classList.contains('none')};
+const roomBehind=()=>{if(RACE||!window.__cin||!window.__cin.show9)return false;if(scr==='s8cards'||scr==='s8quick'||scr==='s8res')return true;const p=scr==='s8pick'||scr==='s8rally'?$(scr):null;return!!p&&p.classList.contains('none')};
 frame=function(n){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;dtf=dt;T0+=dt;
  {const mn=MENU_BG.includes(scr)&&!(RACE&&scr==='s8res')&&!roomBehind();if(mn!==CVH){CVH=mn;R.domElement.style.visibility=mn?'hidden':''}}
  if(RACE&&(scr==='game'||scr==='pause'||scr==='s8res')){if(!paused)step(dt);drawRace(dt);if(scr==='game')hudUpdate()}
  else if(scr==='s8show'){/* Brand Central's maker list covers the studio with its stills: don't render the studio behind it */let ok=false;const C=window.__cin;if(!SR.lv&&C&&C.show9){studioOff();ok=C.show9(SR.id,x9View())}if(!ok){window.__cin&&window.__cin.off&&window.__cin.off();drawShow(dt)}}
  /* 0.02: no studio render behind any menu screen: the main menu, Quickplay and the race setup bring their own stills, the cards, circuit select and race office
     sit on the same stills (#v8Bg). The canvas is hidden there, so an old frame can never show through while a screen fades in */
- else if(scr==='menu'){/* round 51 (Hakan: bring the old 3D main menu viewer back): the cinematic studio shoots with every car and its mirror reflection */if(P.menuCin!==false)try{if(typeof menuScene==='function'){P.cinMS=P.cinMS||menuScene();P.cinMS.tick(Math.max(0,T0));if(P.cinMS.draw)P.cinMS.draw();else{R.setScissorTest(false);R.setViewport(0,0,R.domElement.width,R.domElement.height);R.render(P.cinMS.sc,P.cinMS.cam)}}}catch(e){P.menuCin=false;console.warn('menu cinema',e)}if(P.menuCin===false&&P.menu3dOn)try{drawMenu3d(dt)}catch(e){P.menu3dOn=false;console.warn('menu3d',e)}}
+ else if(scr==='menu'||scr==='ptOptions'&&!RACE){/* round 51 (Hakan: bring the old 3D main menu viewer back): the cinematic studio shoots with every car and its mirror reflection */if(P.menuCin!==false)try{if(typeof menuScene==='function'){P.cinMS=P.cinMS||menuScene();P.cinMS.tick(Math.max(0,T0));if(P.cinMS.draw)P.cinMS.draw();else{R.setScissorTest(false);R.setViewport(0,0,R.domElement.width,R.domElement.height);R.render(P.cinMS.sc,P.cinMS.cam)}}}catch(e){P.menuCin=false;console.warn('menu cinema',e)}if(P.menuCin===false&&P.menu3dOn)try{drawMenu3d(dt)}catch(e){P.menu3dOn=false;console.warn('menu3d',e)}}
  else if(roomBehind()){studioOff();const s=selCar(0);window.__cin.show9(s.id,{turn:0,mk:makerOf(BYID[s.id]),rest:[],x:.2,y:.03,far:1.06})}
  else if(MENU_BG.includes(scr)){}};
 /* pause menu */

@@ -492,7 +492,7 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
  const tick=()=>{try{mk();if(!bar)return;const on=typeof scr!=='undefined'&&scr!=='game'&&scr!=='pause'&&P.bootDone&&!document.body.classList.contains('ptTitle')&&!document.body.classList.contains('gxAsking')&&!document.getElementById('ps3Reg');document.body.classList.toggle('pxOn',!!on);if(!on)return;
   const sv=P.SV(),n=(sv.name||'').trim();const dv=$('pxDv');const h=(n||'New driver')+(sv.lic?'|'+sv.lic.no:'');if(dv.dataset.h!==h){dv.dataset.h=h;dv.innerHTML=(n||'New driver')+(sv.lic?'<small>No. '+sv.lic.no+'</small>':'')}
   $('pxCr').textContent=fmt(sv.cr);const d=new Date();$('pxDt').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(/,/g,'').toUpperCase();$('pxTm').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  let t='';if(scr==='menu')t='';else if(scr==='s8show')t=(P.SR&&P.SR.kind==='brand')?'Brand Central':'Garage';else if(scr==='s8career')t='Career';else if(TITLES[scr])t=TITLES[scr];else{const h2=document.querySelector('#'+scr+' .hdr h2');t=h2?h2.textContent.replace(/\s+/g,' ').trim():''}
+  let t='';if(scr==='menu')t='';else if(scr==='s8show')t=(P.SR&&P.SR.kind==='brand')?'Brand Central':'Garage';else if(scr==='s8career')t=P.gcTitle?P.gcTitle():'Career';else if(TITLES[scr])t=TITLES[scr];else{const h2=document.querySelector('#'+scr+' .hdr h2');t=h2?h2.textContent.replace(/\s+/g,' ').trim():''}
   const sc=$('pxSc');if(t!==last){last=t;sc.textContent=t;sc.style.display=t?'':'none'}}catch(e){}};
  setInterval(tick,400);tick()}
 /* ---- colour themes are gone (round 47): one look ---- */
@@ -502,7 +502,7 @@ P.registerDriver=(done,opt)=>{if(live)return;opt=opt||{};const cur=(P.SV().name|
 /* ---- main menu, round 51: nothing but the cinematic studio shoots behind a plain list. Every action still calls the game's own (hidden) buttons ---- */
 {const $=id=>document.getElementById(id),sfx=n=>{try{P.sfx&&P.sfx(n)}catch(e){}};
  let M=null,ci=0,ii=0,lvl=0,cats=[],built=false,shown='';
- const DESC={career:'Your own racing career. Vince books the races, Nina keeps the car alive, the winnings buy the next one.',quick:'Every mode just for fun. Pays no credits.',garage:'Your cars, their paint and their tuning.',brand:'Every maker, every new car and what it costs.',driver:'The name on your licence, used by the whole career.',set:'Controls, graphics and sound.',log:'What changed in each version of the game.'};
+ const DESC={career:'Six series of races, from the Sunday Cup to the World Final.',quick:'Every mode just for fun. Pays no credits.',garage:'Your own garage. Decorate it, park your cars, tune them.',brand:'Every maker, every new car and what it costs.',driver:'The name on your licence, used by the whole career.',set:'Controls, graphics and sound.',log:'What changed in each version of the game.'};
  const build=()=>{const menu=$('menu'),dock=$('gxDock'),drop=$('gxDrop');if(!menu||!dock||built)return;const old=[...dock.querySelectorAll('.gxm')];if(!old.length)return;built=true;
   const NM={career:'Career',quick:'Quick Play',garage:'Garage',brand:'Brand Central'},GO={career:'Enter career',garage:'Open garage',brand:'Browse brands'};
   cats=old.map((b,i)=>({k:b.dataset.k||'t'+i,n:NM[b.dataset.k]||(b.querySelector('b')?b.querySelector('b').textContent:'').replace(/NEW$/,'').trim(),old:b,items:()=>[{l:GO[b.dataset.k]||'Open',go:()=>b.click()}]}));

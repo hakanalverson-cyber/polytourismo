@@ -3,6 +3,14 @@
 'use strict';
 const P=window.PT8;
 P.LOG=[
+ {v:'0.09',d:'Jan 2, 2027',t:'Build your own garage, new career',items:[
+  'Your garage is yours to build. 327 props in one style, 18 tools, a grid, lights, paint for every wall and prop, layouts you can save and share, and Ctrl+Z for everything.',
+  'Seven garages, from a brick lock-up for 2 cars to a two-floor showroom for 12. You own one at a time and trade it in when you move.',
+  'ADD CAR HERE spots: move them, turn them, pack them away under Owned. Fly around with WASD and the mouse.',
+  'The career starts again from zero: six series, thirty events, medals and prize props. No story and no people to click through.',
+  'The game is single player now.',
+  'Brand Central and the Garage have a new showroom: a flat stone floor, and a walnut deck with more cars of the same maker.',
+  'Settings slides in over the menu, the tutorial is gone from it, and Esc always brings you back, in full screen too.']},
  {v:'0.08',d:'Jan 2, 2027',t:'Real car stats, calmer menu',items:[
   'Every car shows its real figures: top speed in mph, 0 to 60 in seconds, 60 to 0 in feet and cornering in g. A Ferrari Enzo is a 218 mph car again.',
   'The speedometer and the gear speeds follow: flat out, the dial reads the real top speed of the car you drive. How the cars race against each other has not changed.',

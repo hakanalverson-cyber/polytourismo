@@ -175,7 +175,7 @@ src=src[:j0]+newcc+src[j1:]
 
 # ---- v9e: auto-shift option, reverse tracks ----
 src=rep(src,"hillHold:true,cameraDistance:1,","hillHold:true,autoShift:false,handling:'ARCADE',abs:true,tc:true,perfPreset:'ULTRA',dof:true,ao:true,maxDensity:2,shadowRate:1,shadowRes:2048,adaptRes:false,showFps:false,hud1p:'TRIM',cameraDistance:1,")
-src=rep(src,"['hillHold','HILL HOLD']","['hillHold','HILL HOLD'],\n  ['autoShift','AUTO SHIFT'],\n  ['handling','HANDLING',['ARCADE','SIM']],\n  ['abs','ABS BRAKES'],\n  ['tc','TRACTION CONTROL'],\n  ['shortcutPenalty','SHORTCUT PENALTY'],\n  ['@tutorial','TUTORIAL','@btn','PLAY']")
+src=rep(src,"['hillHold','HILL HOLD']","['hillHold','HILL HOLD'],\n  ['autoShift','AUTO SHIFT'],\n  ['handling','HANDLING',['ARCADE','SIM']],\n  ['abs','ABS BRAKES'],\n  ['tc','TRACTION CONTROL'],\n  ['shortcutPenalty','SHORTCUT PENALTY']")
 src=rep(src,"\n AUDIO:[","\n HUD:[\n  ['hud1p','SINGLE PLAYER HUD',['FULL','TRIM']]],\n PERFORMANCE:[\n  ['perfPreset','PRESET',['MINIMUM','LOW','MEDIUM','HIGH','ULTRA','CUSTOM']],\n  ['maxDensity','MAX PIXEL DENSITY',1,2,.25],\n  ['resolution','RENDER SCALE',.5,1,.05],\n  ['shadows','SHADOWS'],\n  ['dof','DEPTH OF FIELD'],\n  ['ao','AMBIENT OCCLUSION'],\n  ['shadowRate','SHADOW UPDATE EVERY N FRAMES',1,4,1],\n  ['shadowRes','SHADOW QUALITY',[512,1024,1536,2048]],\n  ['effects','PARTICLES',[0,1,2]],\n  ['fogReach','FOG DISTANCE',350,1100,50],\n  ['showFps','SHOW FPS']\n ],\n AUDIO:[")
 src=rep(src,"function apply(){\n  rs();","function apply(){\n  if(window.PT8&&PT8.perfPre)PT8.perfPre();\n  rs();")
 src=rep(src,"          apply();\n        };\n      }else{","          apply();if(tab==='PERFORMANCE')render();\n        };\n      }else{")
@@ -254,7 +254,7 @@ src=rep(src,"let bi=c.idx,bd=1e9;for(let k=-6;k<=30;k++){","let bi=c.idx,bd=1e9;
 src=rep(src,"c.wrong=hd<-3&&live?c.wrong+dt:0;","c.wrong=!T.free&&hd<-3&&live?c.wrong+dt:0;")
 src=rep(src,"if(live&&(c.y<T.y[c.idx]-12||Math.abs(c.roll)>.68","if(live&&((!T.free&&c.y<T.y[c.idx]-12)||Math.abs(c.roll)>.68")
 src=rep(src," if(!live)return;\n const sf=T.surf(c.x,c.z,c.y);"," if(!live||T.free)return;\n const sf=T.surf(c.x,c.z,c.y);")
-parts=[open(f'{SRC}/layers/{n}.js').read() for n in ['core','frmodels','frdress','frtown','frisland','frisdress','frworld','frwater','freeroam','cars10','audio','modes','tracks','hpack','tracks2','extra','race2','elim','tod','bridge','props','bld','stages','trees_q','propkit','scenery','ra_data','tracks3','imola_data','tracks4','ring_data','ring_forest','tracks5','tracks6','trackfix','cartoon','logos','weather','ambience','menuaudio','tutorial','updatelog','hud2','shade','ui','promo','menuscn','garages','cinema','menusets','rally','trackmode','realspeed','barn','animals','franimals','frlife','frrock','clean','solid','damage','grip','airline','ride','snap','perf','econ','realstats','frhud','title','brandbg','uifx','fade','arcade','drivelab','bkworld','bkpeople','bikes','career','menufx','lightfx','mood','post','sim','sky','rallymaps','rallyui','skyx','tunnelfix','propsolid','mapfix','prep','engwk','rallyprops','snowfx','distbar','finale','camsys','ra','gtlook','looknorm','gtmap','gthud','pit','ps3','ui3','menuedit']  if os.path.exists(f'{SRC}/layers/{n}.js')]
+parts=[open(f'{SRC}/layers/{n}.js').read() for n in ['core','frmodels','frdress','frtown','frisland','frisdress','frworld','frwater','freeroam','cars10','audio','modes','tracks','hpack','tracks2','extra','race2','elim','tod','bridge','props','bld','stages','trees_q','propkit','scenery','ra_data','tracks3','imola_data','tracks4','ring_data','ring_forest','tracks5','tracks6','trackfix','cartoon','logos','weather','ambience','menuaudio','tutorial','updatelog','hud2','shade','ui','promo','menuscn','garages','cinema','menusets','rally','trackmode','realspeed','barn','animals','franimals','frlife','frrock','clean','solid','damage','grip','airline','ride','snap','perf','econ','realstats','frhud','title','brandbg','uifx','fade','arcade','drivelab','bkworld','bkpeople','bikes','homes','decor','career2','menufx','lightfx','mood','post','sim','sky','rallymaps','rallyui','skyx','tunnelfix','propsolid','mapfix','prep','engwk','rallyprops','snowfx','distbar','finale','camsys','ra','gtlook','looknorm','gtmap','gthud','pit','ps3','ui3','menuedit']  if os.path.exists(f'{SRC}/layers/{n}.js')]
 # track files (bought cartoon models of Imola / Road Atlanta, made by tools/cartoon_track, kept out of the public repo in project files).
 # PACKS=1 builds them in (Artifact, full build); otherwise players load them with "+ Add track file" so the lite file stays small.
 # DRIVE=1: the Drive Lab test build (src/layers/drivelab.js): lite assets plus only the packs named in DRIVE_TRACKS (default the Nurburgring)
@@ -307,9 +307,9 @@ for _f in sorted(_g.glob('/mnt/project-files/poly-gt/tracks/*.ptrack')):
   with _gz.open(_f,'rt') as _h:_hd=_h.read(400)
   _m=_re.search(r'"rev":\s*(\d+)',_hd);_r=_re.search(r'"replaces":\s*"(\w+)"',_hd)
   if _m and _r:_rev[_r.group(1)]=int(_m.group(1))
-# UI sound effects Hakan supplied (kept in project files, not in the public repo): built into PACKS builds only
+# UI sound effects Hakan supplied (kept in project files, not in the public repo): built into every build he gets (180 KB, so the lite one has them too)
 UIFX=''
-if os.environ.get('PACKS'):
+if os.environ.get('PACKS') or os.environ.get('BIKES') or os.environ.get('LITE'):
   _u={k:'/mnt/project-files/poly-gt/uifx/UIFX%d.wav'%n for k,n in (('select',2),('click',3),('whoosh',4),('back',5),('move',6),('start',7))}
   if all(os.path.exists(f) for f in _u.values()):UIFX='<script>window.UIFX_B64='+_js.dumps({k:base64.b64encode(open(f,'rb').read()).decode() for k,f in _u.items()})+';</script>'
 PREV='<script>window.PT8_PACKREV='+_js.dumps(_rev)+';</script>'
@@ -319,17 +319,8 @@ BIKES=''
 if (os.environ.get('PACKS') or os.environ.get('BIKES')) and os.path.exists('/mnt/project-files/poly-gt/packs/bikes.pack'):
   BIKES='<script>window.BIKES_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/bikes.pack','rb').read()).decode()+'";</script>';print('built in bikes.pack')
 # Summer People (Studio Ochi, supplied by Hakan: never commit it): the riders. tools/people/embed.py packs the textures into the GLB
-# pictures of the career's garages for the garage shop (screenshots of garages.js, tools in HANDOFF)
-BIKES+='<script>window.GRG_PIC={'+','.join('"'+k+'":"data:image/jpeg;base64,'+base64.b64encode(open(W+'/assets/garages/'+k+'.jpg','rb').read()).decode()+'"' for k in ['shop','dock','sky'])+'};</script>'
 if (os.environ.get('PACKS') or os.environ.get('BIKES')) and os.path.exists('/mnt/project-files/poly-gt/packs/people.glb'):
   BIKES+='<script>window.PEOPLE_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/people.glb','rb').read()).decode()+'";</script>';print('built in people.glb')
-# Career garage (career.js): Hakan's garage interior and the Studio Ochi Business / Construction People packs (all supplied by Hakan, project files only, never in the repo).
-# Built in with the bikes/people (lite) or PACKS; the garage is skipped here when the Rockport build already carries it
-if os.environ.get('PACKS') or os.environ.get('BIKES'):
-  if os.path.exists('/mnt/project-files/poly-gt/packs/career_cast.bin'):  # Nina and Vince out of Hakan's posed people pack, given bones by tools/career/cast.py
-    BIKES+='<script>window.CAST_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/career_cast.bin','rb').read()).decode()+'";</script>';print('built in career_cast.bin')
-  if os.path.exists('/mnt/project-files/poly-gt/packs/props_lp.bin'):  # Hakan's phone.glb + laptop.glb, baked by tools/garage/props.py (career props)
-    BIKES+='<script>window.GPROP_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/props_lp.bin','rb').read()).decode()+'";</script>';print('built in props_lp.bin')
 # pit crew (Low Poly Airport Ground Crew, Studio Ochi, supplied by Hakan: project files only, outfits toned down): pit.js. PACKS or CREW=1 builds
 if os.path.exists('/mnt/project-files/poly-gt/packs/menupeople.bin'):  # Hakan's posed people pack, baked by tools/menu/people.py (main menu sets)
   BIKES+='<script>window.MPPL_B64="'+base64.b64encode(open('/mnt/project-files/poly-gt/packs/menupeople.bin','rb').read()).decode()+'";</script>';print('built in menupeople.bin')
@@ -421,8 +412,6 @@ BOOTBG=('<script>window.PT8_BOOTBG='+_js.dumps(_bl)+';'
  '(function(){var b=document.getElementById("ptBoot"),s=b&&b.querySelector(".bs"),L=window.PT8_BOOTBG,i=Math.random()*L.length|0,P0=0,r=function(){return(Math.random()*3-1.5).toFixed(2)+"%"};'
  'window.PT8_BP=function(f){f=Math.max(P0,Math.min(1,f));P0=f;if(!b)return;var u=b.querySelector(".bt u"),t=b.querySelector(".bl b");if(u)u.style.width=(f*100).toFixed(1)+"%";if(t)t.textContent=Math.round(f*100)+"%"};'
  'if(!s)return;function nx(){if(!b.isConnected)return;if(!L.length){setTimeout(nx,300);return}i=(i+1)%L.length;var x=L[i],m=x.charAt(1)===","?x.charAt(0):"";if(m)x=x.slice(2);b.classList.toggle("bx",m==="b"||m==="w");b.classList.toggle("lt",m==="w");b.classList.toggle("up",m==="u");var e=document.createElement("div");e.style.backgroundImage="url(data:image/jpeg;base64,"+x+")";["--x0","--y0"].forEach(function(k){e.style.setProperty(k,r())});s.appendChild(e);void e.offsetWidth;e.className="on";var o=[].slice.call(s.children).filter(function(c){return c!==e});setTimeout(function(){o.forEach(function(c){c.remove()})},1800);window.PT8_BOOTI=i;setTimeout(nx,6500)}nx()})();</script>')
-import glob as _gb3
-BOOTBG+='<script>window.GC_BOOTBG='+_js.dumps([base64.b64encode(open(f,'rb').read()).decode() for f in sorted(_gb3.glob(W+'/assets/careerbg/*.jpg'))])+';</script>'
 # 0.02: PS3-style boot cards over the loading screen: a photosensitive seizure warning, then the autosave notice. CSS keeps the timing
 # (the page is busy reading the file in while they show); a key or click skips the current card (title.js / the onclick below)
 WARN=('<div id="ptWarn" onclick="var w=this;if(w.classList.contains(\'s1\'))w.classList.add(\'s2\');else w.classList.add(\'s1\')"><style>'
