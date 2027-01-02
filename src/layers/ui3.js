@@ -91,10 +91,10 @@ html body#pg .gxSoloI .gxKV{display:flex!important;align-items:baseline!importan
 html body#pg .gxSoloI .gxKV span{text-align:left!important}html body#pg .gxSoloI .gxKV b{font:600 clamp(13px,2vh,18px)/1 var(--gt)!important;color:#fff!important}
 html body#pg .gxSoloI .gxPTag{display:none!important}
 html body#pg .gxSoloI .gxPD{margin:2vh 0 0!important;padding:0!important;border:0!important;gap:1.5vh!important}
-html body#pg .gxSoloI .gxPR{grid-template-columns:5.2em 1fr 2.6em!important;font:400 clamp(12px,1.85vh,17px)/1 var(--gt)!important}
+html body#pg .gxSoloI .gxPR{grid-template-columns:5.2em 1fr 4.4em!important;font:400 clamp(12px,1.85vh,17px)/1 var(--gt)!important}
 html body#pg .gxSoloI .gxPR span{font:inherit!important;letter-spacing:0!important;text-transform:none!important;color:#ffffffb8!important}
 html body#pg .gxSoloI .gxPR u{height:4px!important;background:#ffffff30!important}html body#pg .gxPR u i{background:#fff!important;box-shadow:none!important}
-html body#pg .gxSoloI .gxPR b{font:600 1em/1 var(--gt)!important}
+html body#pg .gxPR b,html body#pg .gxPR span{white-space:nowrap}html body#pg .gxSoloI .gxPR b{font:600 1em/1 var(--gt)!important}
 html body#pg .gxP.solo .gxSB{position:absolute!important;left:0!important;right:0!important;bottom:0!important;margin:0!important;gap:0!important;padding:0 var(--px)!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important;background:#000000b8!important;box-shadow:inset 0 1px 0 #ffffff2e!important}
 html body#pg .gxP.solo .gxSB button{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;display:grid!important;grid-template-columns:auto 1fr!important;column-gap:14px!important;align-items:center!important;align-content:center!important;height:clamp(58px,9.6vh,92px)!important;padding:0 1.4vw!important;color:#fff!important;border-right:1px solid #ffffff24!important;transition:background .12s!important}
 html body#pg .gxP.solo .gxSB button:first-child{border-left:1px solid #ffffff24!important}
@@ -335,7 +335,7 @@ html body#pg .gxP:not(.solo) .gxPm{display:none!important}
 html body#pg .gxP:not(.solo) .gxPI{gap:0!important}html body#pg .gxP:not(.solo) h3{margin:1.1vh 0 0!important;font:400 clamp(20px,4.4vh,46px)/1 var(--gt)!important;letter-spacing:-.005em!important;text-transform:none!important;text-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body#pg .gxP:not(.solo) .gxPT{margin:1.4vh 0 0!important;gap:16px!important}html body#pg .gxP:not(.solo) .gxPT i,html body#pg .gxP:not(.solo) .gxPT em{all:unset!important;font:400 clamp(12px,1.8vh,16px)/1 var(--gt)!important;color:#fff!important;text-transform:capitalize!important}
 html body#pg .gxP:not(.solo) .gxPT em{background:var(--sel)!important;padding:.7vh 10px!important;font-weight:600!important}
-html body#pg .gxP:not(.solo) .gxPD{margin:1.8vh 0 0!important;gap:1.1vh!important;width:min(100%,250px)!important}html body#pg .gxP:not(.solo) .gxPR{grid-template-columns:3.6em 1fr 2.2em!important;font:400 clamp(11px,1.7vh,15px)/1 var(--gt)!important}
+html body#pg .gxP:not(.solo) .gxPD{margin:1.8vh 0 0!important;gap:1.1vh!important;width:min(100%,250px)!important}html body#pg .gxP:not(.solo) .gxPR{grid-template-columns:5em 1fr 4.3em!important;font:400 clamp(11px,1.7vh,15px)/1 var(--gt)!important}
 html body#pg .gxP:not(.solo) .gxPR span{font:inherit!important;letter-spacing:0!important;text-transform:none!important;color:#ffffffb8!important}html body#pg .gxP:not(.solo) .gxPR b{font:600 1em/1 var(--gt)!important}
 html body#pg .gxP:not(.solo) .gxPSet{gap:0!important;margin-top:auto!important;box-shadow:inset 0 1px 0 #ffffff2e!important}
 html body#pg .gxP:not(.solo) .gxPSet label,html body#pg .gxP:not(.solo) .gxPB{height:clamp(38px,6vh,58px)!important;padding:0 14px 0 0!important;background:none!important;box-shadow:none!important;border:0!important}html body#pg .gxP:not(.solo) .gxPB{padding:0 0 0 14px!important;border-left:1px solid #ffffff2e!important}
