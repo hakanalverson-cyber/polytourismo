@@ -6,7 +6,8 @@ P.LOG=[
  {v:'0.09',d:'Jan 2, 2027',t:'Build your own garage, new career',items:[
   'Your garage is yours to build. 327 props in one style, 18 tools, a grid, lights, paint for every wall and prop, layouts you can save and share, and Ctrl+Z for everything.',
   'Seven garages, from a brick lock-up for 2 cars to a two-floor showroom for 12. You own one at a time and trade it in when you move.',
-  'ADD CAR HERE spots: move them, turn them, pack them away under Owned. Fly around with WASD and the mouse.',
+  'ADD CAR HERE spots: move them, turn them, pack them away under Owned. Fly around with WASD and the mouse. Tab closes and opens the toolbox.',
+  'The Mercedes E63 AMG is now what it looks like: a C63 AMG coupe, with its own figures.',
   'The career starts again from zero: six series, thirty events, medals and prize props. No story and no people to click through.',
   'The game is single player now.',
   'Brand Central and the Garage have a new showroom: a flat stone floor, and a walnut deck with more cars of the same maker.',
