@@ -3,18 +3,22 @@
 (function menuscn(){
 'use strict';
 const P=window.PT8,MS=P.MS={},V3=THREE.Vector3,C=(h,k)=>{const c=new THREE.Color(h);return c.setRGB(Math.pow(c.r,2.2),Math.pow(c.g,2.2),Math.pow(c.b,2.2)).multiplyScalar(k==null?1:k)};
+/* every window of a building gets a number of its own (k from .6 to 1.4 in place of 1), so a light fills a whole pane and never half of two. Faces that touch are one pane; a whole glass front is cut by storey and bay */
+function panes(p,k,ix){const up=new Map(),f=a=>{let r=a;while(up.get(r)!==r)r=up.get(r);up.set(a,r);return r},key=i=>Math.round(p[i*3]*50)+','+Math.round(p[i*3+1]*50)+','+Math.round(p[i*3+2]*50),T=[];
+ for(let t=0;t<ix.length;t+=3){if(k[ix[t]]!==1||k[ix[t+1]]!==1||k[ix[t+2]]!==1)continue;const q=[key(ix[t]),key(ix[t+1]),key(ix[t+2])];for(const s of q)if(!up.has(s))up.set(s,s);up.set(f(q[1]),f(q[0]));up.set(f(q[2]),f(q[0]));T.push([t,q[0]])}
+ const box=new Map();for(const[t,q]of T){const r=f(q);let b=box.get(r);if(!b)box.set(r,b=[1e9,1e9,1e9,-1e9,-1e9,-1e9]);for(let i=0;i<3;i++)for(let j=0;j<3;j++){const w=p[ix[t+i]*3+j];if(w<b[j])b[j]=w;if(w>b[j+3])b[j+3]=w}}
+ const h=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)};
+ for(const[t,q]of T){const b=box.get(f(q)),big=b[4]-b[1]>4.5||Math.hypot(b[3]-b[0],b[5]-b[2])>7;if(big)continue;const v=.604+.79*h(Math.round(b[0]*10),Math.round(b[1]*10),Math.round(b[2]*10));for(let i=0;i<3;i++)k[ix[t+i]]=v}}
 /* ---------- the parts ---------- */
 let LIB=null;
 MS.lib=()=>{if(LIB)return LIB;LIB={};const b64=window.MPRT_B64;if(!b64)return LIB;const raw=atob(b64),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);window.MPRT_B64='';
  const n=new DataView(u.buffer).getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n)));let o=4+n;const LUT=[];for(let i=0;i<256;i++)LUT.push(Math.pow(i/255,2));
  for(const [key,name,group,nv,nt,sc] of meta){const a=o;o+=nv*6;o+=(4-nv*6%4)%4;const b=o;o+=nv*4;const w=nv>65535?4:2,c=o;o+=nt*3*w;o+=(4-nt*3*w%4)%4;
   LIB[key]={key,name,group,nt,g:null,geo(){if(this.g)return this.g;const q=new Int16Array(u.buffer.slice(a,a+nv*6)),p=new Float32Array(nv*3),col=new Float32Array(nv*3),k=new Float32Array(nv);for(let i=0;i<nv;i++){for(let j=0;j<3;j++){p[i*3+j]=q[i*3+j]*sc;col[i*3+j]=LUT[u[b+i*4+j]]}k[i]=u[b+i*4+3]}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('k',new THREE.BufferAttribute(k,1));g.setIndex(new THREE.BufferAttribute(new(w===4?Uint32Array:Uint16Array)(u.buffer.slice(c,c+nt*3*w)),1));g.computeBoundingBox();return this.g=g},
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('k',new THREE.BufferAttribute(k,1));g.setIndex(new THREE.BufferAttribute(new(w===4?Uint32Array:Uint16Array)(u.buffer.slice(c,c+nt*3*w)),1));panes(p,k,g.index.array);g.computeBoundingBox();return this.g=g},
    get size(){const s=new V3();this.geo().boundingBox.getSize(s);return s},
    /* where its lamps hang, one point for each side */
    get lamps(){if(this.l)return this.l;const g=this.geo(),p=g.attributes.position,k=g.attributes.k,s=[[0,0,0,0],[0,0,0,0]],wide=/double|dark|wide/.test(key);if(/^lamp/.test(key))for(let i=0;i<p.count;i++)if(k.getX(i)>1.5){const q=s[wide&&p.getX(i)>0?1:0];q[0]+=p.getX(i);q[1]+=p.getY(i);q[2]+=p.getZ(i);q[3]++}return this.l=s.filter(q=>q[3]).map(q=>[q[0]/q[3],q[1]/q[3],q[2]/q[3]])}}}
- /* our own city buildings (menucity.js) */
- for(const q of P.CITY||[])LIB[q.key]={key:q.key,name:q.name,group:'City',lamps:[],g:null,nt:0,geo(){if(this.g)return this.g;const m=q.make(),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(m.c,3));g.setAttribute('k',new THREE.Float32BufferAttribute(m.k,1));g.setIndex(m.ix);this.nt=m.ix.length/3;g.computeBoundingBox();return this.g=g},get size(){const s=new V3();this.geo().boundingBox.getSize(s);return s}};
  return LIB};
 /* ---------- moods: the sky, the light it throws and how much of the town is lit ----------
    sky: colour stops [height 0..1, colour]; sun: [turn, height] in degrees, turn 0 is behind the cars, 90 to the right */
@@ -115,7 +119,7 @@ function merged(list){let nv=0,ni=0;const L=MS.lib(),a=[];for(const q of list){c
 /* how much of a hull is under water (height of its painted waterline), so a boat floats instead of standing on the sea */
 MS.afloat=(k,size,f)=>{const w={yacht:4.6,sailboat:2.75,cargo_ship:5.5,tugboat:2.15,speedboat:.85}[k];return w&&f&&f.sea?(f.sea[1]==='beach'?-.03:-1.5)-w*size:0};
 MS.partMatrix=partM;MS.dome=dome;MS.halos=halos;MS.merged=merged;MS.C=C;MS.sea=sea;
-MS.build=(S,g,edit)=>{const M=MOODS[S.mood]||MOODS.day,f=S.floor||{b:'asphalt'},L=MS.lib(),mat=MS.mat();mat.userData.u.uLit.value=M.lit||0;mat.userData.u.uLamp.value=M.lamp||0;const ticks=[];
+MS.build=(S,g,edit)=>{const M=MOODS[S.mood]||MOODS.day,f=S.floor||{b:'asphalt'},L=MS.lib(),mat=MS.mat();if(S.tint)mat.color.copy(C(S.tint));mat.userData.u.uLit.value=S.lit||M.lit||0;mat.userData.u.uLamp.value=M.lamp||0;const ticks=[];
  g.add(dome(M,S.sun||M.sun));
  const lamps=[],hal=[];for(const q of S.parts){const e=L[q[0]];if(!e)continue;if(M.lamp&&e.lamps.length){const m=partM(q).clone();for(const l of e.lamps){const v=new V3(...l).applyMatrix4(m);lamps.push([v.x,v.y,v.z]);hal.push([v.x,v.y-.1,v.z,1.9,0xffc27a,1.1*M.lamp])}}}
  lamps.sort((a,b)=>a[0]*a[0]+a[2]*a[2]-b[0]*b[0]-b[2]*b[2]);
@@ -133,7 +137,7 @@ MS.light=(S,o)=>{const M=MOODS[S.mood]||MOODS.day,d=sunDir(M.ks||S.sun||M.sun);o
  /* the two lamps stand by the camera like a photographer's: the cars' near side is never black, the street behind keeps its mood */
  const q=o.shot,c0=q&&q.cars[0];if(q&&c0){const a=new V3(...q.a[0]),t=new V3(c0[1],.8,c0[2]),v=t.clone().sub(a).setY(0).normalize(),sd=new V3(-v.z,0,v.x),k=M.fill||1;o.p1.color.copy(C(M.lamp?0xffe0bc:0xfff4e4));o.p1.position.copy(a).addScaledVector(sd,-3.5).addScaledVector(v,-1);o.p1.position.y=4.6;o.p1.intensity=1.25*k;o.p1.distance=26;o.p1.decay=1;
   o.p2.color.copy(C(M.lamp?0xccd6f4:0xdce8ff));o.p2.position.copy(a).addScaledVector(sd,5).addScaledVector(v,2);o.p2.position.y=3.6;o.p2.intensity=(M.lamp?.5:.7)*k;o.p2.distance=24;o.p2.decay=1}
- if(S.hall){o.hemi.color.copy(C(0xb4bde6));o.hemi.groundColor.copy(C(0x2a2628));o.hemi.intensity=.7;o.key.color.copy(C(0xfff1de));o.key.intensity=1.5;o.key.position.set(4,24,9);o.key.target.position.set(0,0,0);o.rim.color.copy(C(0xff9f78));o.rim.intensity=.9;o.rim.position.set(-11,6,-9);o.p1.color.copy(C(0xffe6c8));o.p1.position.set(6,4.2,8);o.p1.intensity=.95;o.p2.color.copy(C(0xb4c6ff));o.p2.position.set(-7,3.5,6);o.p2.intensity=.7;const c=o.key.shadow.camera;if(c.right!==9){c.left=-9;c.right=9;c.top=12;c.bottom=-9;c.near=4;c.far=50;c.updateProjectionMatrix()}o.key.shadow.bias=-.0004;o.key.shadow.normalBias=.02;o.key.shadow.radius=6;return}
+ if(S.hall){o.hemi.color.copy(C(0xc9d3e4));o.hemi.groundColor.copy(C(0x2a2628));o.hemi.intensity=.62;o.key.color.copy(C(0xfff4e6));o.key.intensity=2.1;o.key.position.set(4,24,9);o.key.target.position.set(0,0,0);o.rim.color.copy(C(0x86b8ff));o.rim.intensity=1.5;o.rim.position.set(-11,6,-9);o.p1.color.copy(C(0xffe6c8));o.p1.position.set(6,4.2,8);o.p1.intensity=1.25;o.p2.color.copy(C(0xb4c6ff));o.p2.position.set(-7,3.5,6);o.p2.intensity=.7;const c=o.key.shadow.camera;if(c.right!==9){c.left=-9;c.right=9;c.top=12;c.bottom=-9;c.near=4;c.far=50;c.updateProjectionMatrix()}o.key.shadow.bias=-.0004;o.key.shadow.normalBias=.02;o.key.shadow.radius=6;return}
  const c=o.key.shadow.camera;if(c.right!==44){c.left=-44;c.right=44;c.top=44;c.bottom=-44;c.near=4;c.far=190;c.updateProjectionMatrix()}o.key.shadow.bias=-.0004;o.key.shadow.normalBias=.025;o.key.shadow.radius=M.cloud&&M.kp<1.6?5:2.2};
 MS.envScene=S=>{if(S.hall)return MS.hallEnv();const M=MOODS[S.mood]||MOODS.day,sc=new THREE.Scene(),d=dome(M,S.sun||M.sun);d.material=d.material.clone();d.material.uniforms.sk.value=Math.min(1.2,M.sk||0);sc.add(d);const b=BASES[(S.floor||{}).b]||BASES.asphalt,gr=new THREE.Mesh(new THREE.CircleGeometry(9,32),new THREE.MeshBasicMaterial({color:C(b[1],.35+.3*Math.min(1,M.kp/3))}));gr.rotation.x=-Math.PI/2;gr.position.y=-.6;sc.add(gr);
  /* something for the paint to mirror when the sky is dark */
@@ -144,7 +148,7 @@ MS.heads=(S,cars,dims,lamps)=>{const M=MOODS[S.mood]||MOODS.day,on=M.lamp&&!S.no
   const q=lamps&&lamps(i)||{f:[[W*.37,.6,L*.475,.1,.06],[-W*.37,.6,L*.475,.1,.06]],r:[[W*.37,.72,-L*.485,.1,.06],[-W*.37,.72,-L*.485,.1,.06]]},put=(p,s,c,k,o)=>{const w=o<0?-1:1;l.push([x+p[0]*dz+(p[2]+o)*dx,p[1],z-p[0]*dx+(p[2]+o)*dz,Math.max(.2,Math.min(.46,s+p[3]*.9)),c,k,dx*w,dz*w])};
   for(const p of q.f)put(p,.24,0xfff0d0,1.25,.05);for(const p of q.r)put(p,.13,0xff2010,1.05,-.04)});return{f,h:halos(l)}};
 /* ---------- the showroom behind the Garage and Brand Central: polished floor, a backlit wall with the maker's sign, light tubes overhead, the town at night behind the glass ---------- */
-const HALL={id:'hall',mood:'night',floor:{b:'dark',wet:1,polish:1},nolights:1,hall:1,parts:[['city_glass',-34,-62,0,1],['city_deco',-60,-80,20,1],['city_slab',-14,-98,0,1],['city_grid',-82,-58,40,1],['city_ribbon',-54,-38,30,1],['city_tall',-98,-120,0,1],['city_brick_a',-30,-34,0,1],['city_tall',-34,-132,0,.9],['city_deco',-76,-124,0,1.1],['city_brick_b',-70,-28,60,1]],ppl:[]};
+const HALL={id:'hall',mood:'night',floor:{b:'dark',wet:1,polish:1},nolights:1,hall:1,parts:[['tower_c',-34,-62,0,1],['tower_slim',-58,-80,20,1],['tower_f',-22,-96,0,1],['tower_b',-78,-58,40,1],['offices_curved',-50,-40,30,1],['tower_tall',-96,-120,0,1],['flats_brick_d',-30,-34,0,1],['tower_d',-112,-86,60,1],['tower_e',-70,-130,0,1],['flats_brick_a',-66,-30,60,1]],ppl:[]};
 MS.HALL=HALL;
 /* the room itself is drawn in garages.js, out of the same walls as the career's garages (MS.hallShell, MS.hallEnv) */
 const LG={};function logoTex(mk,cb){if(LG[mk])return cb(LG[mk]);const d=document.createElement('div');d.innerHTML=P.LOGO?P.LOGO(mk,256):'';const el=d.querySelector('svg,img');if(!el)return cb(null);let src;if(el.tagName.toLowerCase()==='img')src=el.src;else{el.setAttribute('xmlns','http://www.w3.org/2000/svg');src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(el.outerHTML)}

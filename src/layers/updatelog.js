@@ -3,6 +3,13 @@
 'use strict';
 const P=window.PT8;
 P.LOG=[
+ {v:'0.07',d:'Jan 2, 2027',t:'New showroom and sharper menus',items:[
+ 'Main menu always runs at the highest picture quality, with smooth edges, whatever the graphics setting for races is.',
+ 'Headlights and tail lights sit on the real lamps of every car and the lamps themselves light up.',
+ 'Main menu places are built from the asset packs again, with only things that belong there. The harbour is now a marina and the winter town has timber houses.',
+ 'New main menu buttons: thicker slanted letters and a brushed silver tab with a blue light in its edge.',
+ 'Brand Central: a new showroom high above the city at night, a lit stage, and cars that turn into place with their lights on.',
+ 'Brand Central: bigger maker logos in one clean wall, region tabs, and buttons that match the main menu.']},
  {v:'0.06',d:'Jan 1, 2027',t:'Cleaner main menu and career',items:[
  'Main menu: the buttons are slim 3D words on the edge of the picture and only the chosen one has a silver tab, so the cars stay in view. They change sides together with the wipe.',
  'Main menu: new city buildings with straight rows of windows and lit shops, no more close-ups, and nobody stands under the buttons or in front of the first car.',

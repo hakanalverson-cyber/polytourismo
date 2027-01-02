@@ -283,10 +283,18 @@ Hakan bought "Cartoon Race Track Imola" and "Cartoon Race Track Atlanta" (Retro 
 - `.hud` has `pointer-events:none` for the race: a clickable panel with that class needs `auto` (the career panels were dead to the mouse because of it). Test buttons with a real mouse, not with `.click()`.
 
 ## Round 74 (Jan 1, v0.06): cleaner main menu and career
-- **City buildings** are our own now: `src/layers/menucity.js` draws ten of them from one table (`scenes.py` reads the same table for the sizes). Their windows carry their own number in the vertex attribute `k` (.6 to 1.4), so a light always fills a whole window. Pack towers and flats are not used in new scenes.
+- **City buildings** were our own for one round (`menucity.js`); they are gone again since round 75.
 - **Buttons** (cinema.js): a strip of 5 x .84 plates at the edge, `P.LBOFF` is how far the picture moves over for them. Not chosen = only the word (transparent texture with a side of its own), chosen = silver tab.
 - **Framing:** `fit(s)` in cinema.js turns and widens every built-in shot until the first car is clear of the strip, and hides people under the words, at the edge or in front of the car. Scenes the player made are left alone. `under()` makes `next()` avoid shots with a car under the strip.
 - **Wipe:** the old picture is held with its buttons, the new ones come in with the wipe (`ST.dir`). To look at it, freeze `__cin.ST.mix` with a getter; do not change `PT8.STUK` while it runs, a new size drops the held picture.
 - **Lamp glows** have a direction (`dr` in `MS.halos`) and fade out from the side. Lamps by the camera do not light the floor.
 - **Career:** hud strip `.hudB`, `P.careerLeave` (loading screen on the way out), `lapPlace()` puts the laptop on the hood, label in `#gcBays button.pc`.
 - Boats: `MS.afloat` gives the height of the waterline.
+
+## Round 75 (Jan 2, v0.07): ultra menu, lamps, pack sets, showroom
+- **Menu quality:** `P.studioDPR` never goes below native pixels (up to 1.5x, 5.2 MP) and no setting lowers it. `makePost` needs `THREE.WebGLMultisampleRenderTarget`: r128 ignores `samples` on a plain target.
+- **Lamps:** `carLamps()` in cinema.js finds the lamps from connected pieces of the model, `LAMP_FIX` holds the cars it cannot read. `lampOn()` adds the lit lamp faces (meshes named `lampOn`), shown when the mood has lamps (or `scene.beams`).
+- **Sets** are pack parts only. `panes()` in menuscn.js gives every window pane its own number, so a light fills a whole pane. Ruined pack parts, do not use: tower_a, tower_bent, mill_a, flats_brick_b, diner, shop_a, terrace_a, barrier_a, house_teal, house_big, cabin_porch.
+- **Menu buttons:** `SKEW` slants the plate and its words, the letter side is an 8 step sample in `LFS`, `PW` 5.4, `PD` .26.
+- **Showroom** (`MS.HALL`, `MS.hallShell` in garages.js): `H.tint` darkens the town outside, `H.lit` is the share of lit windows, `H.beams` turns the car lamps on. `show9` turns a new car into place and glides the camera in (`t9`).
+- **Brand Central wall:** one grid `.x9mks`, region tabs `[data-rg]` dim the other makers.
